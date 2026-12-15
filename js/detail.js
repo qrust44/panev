@@ -15,9 +15,13 @@ const ticked = {};
 export const DIET_BADGES = ["vegan", "veg", "pesc", "gf", "df", "lowcarb", "keto", "paleo", "carni", "fruit", "hp"];
 export const badgeOK = (r, b) => b === "gf" || b === "df" || b === "hp" ? r.tags.includes(b) : !!r.fits[b];
 
+// English names are plural ("Peppers"); one piece reads "1 pepper", not "1 Peppers".
+const one = s => /[^s]s$/.test(s) ? s.replace(/(o)es$|s$/, "$1") : s;
 export function ingLine(g, k) {
   const f = FOODS[g.f];
-  return { label: f ? L2([f.cs, f.en]) : g.name, amount: qty(g.f ? g : { ...g, f: null }, k, getLang(), ST.units) };
+  let label = f ? L2([f.cs, f.en]) : g.name;
+  if (f && getLang() === "en" && g.u === "pc" && !f.pw && g.q != null && g.q * k <= 1) label = one(label);
+  return { label, amount: qty(g.f ? g : { ...g, f: null }, k, getLang(), ST.units) };
 }
 
 export function renderDetail(id) {
