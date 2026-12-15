@@ -1,0 +1,85 @@
+// The recipe library and everything worked out from ingredients: nutrition per serving, which diets a
+// recipe fits, allergens, the weight of a portion and how much of it is fruit and veg.
+import { FOODS, DIET_KINDS, isFV, norm } from "./foods.js";
+import B from "../data/1-breakfast.js";
+import S from "../data/2-soups.js";
+import CZ from "../data/3-czech.js";
+import IT from "../data/4-italian.js";
+import AS from "../data/5-asian.js";
+import W from "../data/6-world.js";
+import SA from "../data/7-salads-sides.js";
+import FI from "../data/8-fish-special.js";
+import DE from "../data/9-desserts.js";
+import SN from "../data/10-snacks-drinks.js";
+
+// Units an amount can be in. "tt" = to taste (no amount).
+export const FRY = 0.15;
+export const UNITS = ["g", "ml", "pc", "tbsp", "tsp", "pinch", "tt"];
+
+// "onion 1pc", "salt tt", "milk 250ml", "parsley 1tbsp?" (? = optional), "egg 2" (the food's own unit),
+// "oil 300ml~" (~ = oil for frying: you buy it all, but only about FRY of it ends up in the food).
+export function parseIng(s) {
+  const m = String(s).trim().match(/^([a-z_]+)(?:\s+(?:(tt)|([\d.]+)(g|ml|pc|tbsp|tsp|pinch)?))?(~)?(\?)?$/);
+  if (!m || !FOODS[m[1]]) throw new Error("Bad ingredient: " + s);
+  const f = FOODS[m[1]];
+  return { f: m[1], q: m[2] || m[3] == null ? null : +m[3], u: m[2] ? "tt" : m[4] || f.unit, opt: !!m[6], ...(m[5] ? { fry: true } : {}) };
+}
+
+// Grams of one ingredient line (ml count as grams: close enough for food).
+export function grams(ing, serv = 1) {
+  const f = FOODS[ing.f];
+  if (!f) return 0;
+  if (ing.q == null) return ing.f === "salt" ? 0.75 * serv : ing.f === "pepper" ? 0.15 * serv : 0;
+  const tb = f.tb || 15;
+  return ing.q * ({ g: 1, ml: 1, pc: f.pc || 0, tbsp: tb, tsp: tb / 3, pinch: 0.4 }[ing.u] ?? 1);
+}
+
+const KEYS = ["kcal", "p", "c", "f", "fib", "sug", "salt"];
+const r1 = v => Math.round(v * 10) / 10;
+
+// Everything a recipe card needs, worked out once.
+export function prep(r, own = false) {
+  const ings = r.i.map(x => typeof x === "string" ? parseIng(x) : x);
+  const sum = Object.fromEntries(KEYS.map(k => [k, 0]));
+  let total = 0, fv = 0, known = 0, unknown = 0;
+  const kinds = new Set(), flags = new Set();
+  for (const ing of ings) {
+    const f = FOODS[ing.f];
+    if (!f) { unknown++; continue; }
+    if (!ing.opt) { kinds.add(f.kind); f.flags.forEach(x => flags.add(x)); }
+    if (ing.opt) continue;
+    known++;
+    const g = grams(ing, r.s) * (ing.fry ? FRY : 1);
+    for (const k of KEYS) sum[k] += f.n[k] * g / 100;
+    if (f.kind !== "water" || r.m === "soup" || r.m === "drink") total += g * f.cook;
+    if (isFV(f)) fv += g;
+  }
+  const per = Object.fromEntries(KEYS.map(k => [k, k === "kcal" ? Math.round(sum[k] / r.s) : r1(sum[k] / r.s)]));
+  const portion = Math.round(total / r.s);
+  const net = per.c - per.fib;
+  const fits = {};
+  for (const [d, allowed] of Object.entries(DIET_KINDS)) fits[d] = !allowed || [...kinds].every(k => allowed.includes(k));
+  fits.lowcarb = net <= 25 && per.sug <= 12 && per.kcal > 0;
+  fits.keto = net <= 10 && per.kcal > 0 && !kinds.has("grain") && !kinds.has("sugar");
+  // Free-text ingredients in your own recipes: we can't know, so they never claim a diet they might break.
+  if (unknown) for (const d of ["pesc", "veg", "vegan", "paleo", "carni", "fruit"]) fits[d] = fits[d] && !!r.diet?.includes(d);
+  const steps = r.st.map(s => ({ t: [s[0], s[1] ?? s[0]], min: s[2] || 0, ings: typeof s[3] === "string" ? s[3].split(" ").filter(Boolean).map(Number) : s[3] || null }));
+  // Own recipes don't say which ingredients go in which step: find them by name in the step's text.
+  if (own) for (const st of steps) if (!st.ings) st.ings = ings.map((g, i) => [g, i]).filter(([g]) => { const nm = norm(g.f ? FOODS[g.f]?.cs + " " + FOODS[g.f]?.en : g.name).split(/[\s,()]+/).filter(w => w.length > 3).map(w => w.slice(0, Math.max(4, w.length - 2))); return nm.some(w => norm(st.t[0]).includes(w)); }).map(([, i]) => i);
+  const tags = new Set((r.k || "").split(" ").filter(Boolean));
+  if (r.t <= 30) tags.add("quick");
+  if (!flags.has("G") && !unknown) tags.add("gf");
+  if (!flags.has("M") && !unknown) tags.add("df");
+  if (per.p >= 25 && per.p * 4 >= per.kcal * 0.2) tags.add("hp");
+  if (per.kcal <= 450 && ["main", "soup", "salad", "breakfast"].includes(r.m)) tags.add("light");
+  const names = r.n;
+  return {
+    ...r, own, ings, steps, per, portion, fvp: total ? r1(fv / total) : 0, fits, flags: [...flags], kinds: [...kinds], tags: [...tags], net: r1(net),
+    hay: norm([names[0], names[1], ...ings.map(g => g.f ? FOODS[g.f].cs + " " + FOODS[g.f].en : g.name)].join(" ")),
+    nameHay: norm(names[0] + " " + names[1])
+  };
+}
+
+const RAW = [...B, ...S, ...CZ, ...IT, ...AS, ...W, ...SA, ...FI, ...DE, ...SN];
+export const LIB = RAW.map(r => prep(r));
+export const LIB_BY_ID = Object.fromEntries(LIB.map(r => [r.id, r]));

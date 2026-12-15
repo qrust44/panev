@@ -1,0 +1,34 @@
+/* Panev offline copy. All of the app, recipes included, is kept in the browser, so it opens and cooks
+   without internet. Nothing goes out: Panev has no server. Bump V when any file changes. */
+const V = "panev-1.0.0";
+const CORE = [
+  "./", "index.html", "app.css", "manifest.webmanifest",
+  "js/app.js", "js/core.js", "js/i18n.js", "js/foods.js", "js/recipes.js", "js/units.js", "js/store.js",
+  "js/home.js", "js/detail.js", "js/cook.js", "js/shop.js", "js/settings.js", "js/onboard.js", "js/editor.js",
+  "data/1-breakfast.js", "data/2-soups.js", "data/3-czech.js", "data/4-italian.js", "data/5-asian.js",
+  "data/6-world.js", "data/7-salads-sides.js", "data/8-fish-special.js", "data/9-desserts.js", "data/10-snacks-drinks.js",
+  "vendor/qrcode.js",
+  "fonts/bricolage-grotesque-latin-800-normal.woff2", "fonts/bricolage-grotesque-latin-ext-800-normal.woff2",
+  "fonts/instrument-sans-latin-400-normal.woff2", "fonts/instrument-sans-latin-ext-400-normal.woff2",
+  "fonts/instrument-sans-latin-600-normal.woff2", "fonts/instrument-sans-latin-ext-600-normal.woff2",
+  "fonts/instrument-sans-latin-700-normal.woff2", "fonts/instrument-sans-latin-ext-700-normal.woff2",
+  "icons/favicon.svg", "icons/hrot-star.svg", "icons/favicon-64.png", "icons/favicon-32.png", "icons/favicon-180.png",
+  "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png"
+];
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(V).then(c => c.addAll(CORE.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
+});
+self.addEventListener("activate", e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("panev-") && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+// Own files: answer from the copy at once, refresh it in the background.
+self.addEventListener("fetch", e => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== "GET" || u.origin !== location.origin || !u.pathname.startsWith(new URL("./", location).pathname)) return;
+  e.respondWith(caches.open(V).then(async c => {
+    const hit = await c.match(e.request, { ignoreSearch: true }) || (e.request.mode === "navigate" ? await c.match("./") : null);
+    const net = fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => null);
+    if (hit) { e.waitUntil(net); return hit; }
+    return (await net) || new Response("Offline", { status: 503 });
+  }));
+});

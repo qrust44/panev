@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Panev – recipes &amp; cooking</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Panev is a free, private recipe app for your phone. Over 150 recipes for every way of eating, step-by-step cooking mode with timers, a shopping list and nutrition per serving. No account, works offline.">
+<meta name="theme-color" content="#F7F1E8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Panev">
+<meta property="og:title" content="Panev – recipes &amp; cooking">
+<meta property="og:description" content="Good food, step by step. A free, private recipe app that lives on your phone.">
+<meta property="og:image" content="https://panev.hrot.org/icons/icon-512.png">
+<meta property="og:url" content="https://panev.hrot.org/">
+<meta property="og:site_name" content="Hrot">
+<link rel="canonical" href="https://panev.hrot.org/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png?v=1" sizes="32x32" type="image/png">
+<link rel="icon" href="icons/favicon-180.png?v=1" sizes="180x180" type="image/png">
+<link rel="icon" href="icons/icon-192.png?v=1" sizes="192x192" type="image/png">
+<link rel="icon" href="icons/favicon.svg?v=1" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=1">
+<link rel="shortcut icon" href="icons/favicon-32.png?v=1">
+<link rel="preload" href="fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+<style>
+/* The intro (from the brand's Splash board): a 390 × 844 stage, centred and scaled to the screen.
+   Base styles are the final frame; the keyframes run from the big pan to the logo. */
+#splash{position:fixed;inset:0;z-index:100;background:#E4572E;overflow:hidden;transition:opacity .35s}
+#splash.out{opacity:0;pointer-events:none}
+#splash .stage{position:absolute;left:50%;top:50%;width:390px;height:844px;transform:translate(-50%,-50%) scale(var(--k,1))}
+#splash .stage *{animation-duration:4.2s;animation-fill-mode:both;animation-play-state:paused;animation-iteration-count:1}
+#splash.go .stage *{animation-play-state:running}
+.pn-grp{animation-name:pnGrp;animation-timing-function:cubic-bezier(.5,0,.2,1)}
+.pn-egg{animation-name:pnEgg;animation-timing-function:ease-out}
+.pn-yolk{animation-name:pnYolk;animation-timing-function:cubic-bezier(.5,0,.2,1)}
+.pn-hdl{animation-name:pnHdl;animation-timing-function:cubic-bezier(.5,0,.2,1)}
+.pn-txt{animation-name:pnTxt;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+@keyframes pnGrp{0%{transform:translate(61.58px,-23.70px) scale(2.22);opacity:0}7%{transform:translate(61.58px,-23.70px) scale(4.62);opacity:1}10%,36%{transform:translate(61.58px,-23.70px) scale(4.44);opacity:1}58%,100%{transform:translate(0,0) scale(1);opacity:1}}
+@keyframes pnEgg{0%,8%{transform:scale(0)}14%{transform:scale(1.79)}18%,36%{transform:scale(1.66)}58%,100%{transform:scale(1)}}
+@keyframes pnYolk{0%,16%{transform:translateY(-67.55px) scale(1.18);opacity:0}17%{opacity:1}21%{transform:translateY(0) scale(1.35,1.02)}24%{transform:translateY(-2.25px) scale(1.14,1.23)}27%,36%{transform:translateY(0) scale(1.18);opacity:1}58%,100%{transform:translateY(0) scale(1);opacity:1}}
+@keyframes pnHdl{0%,36%{transform:translate(0px,0px) rotate(35deg) translateY(-50%);width:163.92px;height:8.90px}58%,100%{transform:translate(-17.16px,0px) rotate(90deg) translateY(-50%);width:36.01px;height:12.51px}}
+@keyframes pnTxt{0%,50%{opacity:0;transform:translateX(-14px)}62%,100%{opacity:1;transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){#splash .stage *{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="splash" aria-hidden="true"><div class="stage">
+<div class="pn-txt" style="position:absolute;left:80px;top:381.49px"><svg viewBox="0 -566 2868 761" style="width:230px;height:auto;display:block"><path fill="#1F1A17" d="M764 14Q720 14 686-3.5Q652-21 633-54.5Q614-88 614-136Q614-181 631.5-210.5Q649-240 682.5-257.5Q716-275 763-286.5Q810-298 870-307Q899-312 918.5-316.5Q938-321 948-331Q958-341 958-360Q958-385 940-403Q922-421 882-421Q854-421 831.5-411Q809-401 793-382Q777-363 769-336L627-378Q640-420 663.5-451Q687-482 720-502.5Q753-523 795.5-532.5Q838-542 886-542Q966-542 1016.5-516.5Q1067-491 1091.5-437.5Q1116-384 1116-300L1116-219Q1116-183 1117.5-146.5Q1119-110 1121.5-73.5Q1124-37 1128 0L986 0Q982-23 978-55.5Q974-88 972-122L953-122Q939-84 912.5-52.5Q886-21 848.5-3.5Q811 14 764 14M837-100Q855-100 873.5-106.5Q892-113 909-124.5Q926-136 940-153Q954-170 961-190L959-253Q950-248 939-245Q916-238 892.5-234Q869-230 846.5-225.5Q824-221 806.5-214Q789-207 779-195Q769-183 769-162Q769-134 788-117Q807-100 837-100M1356 0L1195 0L1195-528L1325-528L1327-373L1347-373Q1360-429 1384-467Q1408-505 1445-523.5Q1482-542 1532-542Q1625-542 1673.5-477Q1722-412 1722-270L1722 0L1560 0L1560-252Q1560-334 1536.5-371.5Q1513-409 1467-409Q1429-409 1404.5-386Q1380-363 1368-325Q1356-287 1356-240M2049 14Q1983 14 1931-3.5Q1879-21 1842.5-55Q1806-89 1787-139Q1768-189 1768-254Q1768-317 1786.5-370Q1805-423 1839.5-461.5Q1874-500 1924.5-521Q1975-542 2038-542Q2102-542 2150.5-521.5Q2199-501 2230.5-461Q2262-421 2277-363.5Q2292-306 2287-232L1923-229Q1928-168 1958-138Q1993-101 2048-101Q2075-101 2093-108.5Q2111-116 2122.5-127.5Q2134-139 2140.5-153Q2147-167 2151-180L2291-150Q2283-113 2265.5-83Q2248-53 2218.5-31Q2189-9 2147.5 2.5Q2106 14 2049 14M1927-313L2140-315Q2140-340 2132-359Q2119-390 2094-404.5Q2069-419 2040-419Q2005-419 1978.5-400Q1952-381 1937-345Q1931-331 1927-313M2686 0L2464 0L2291-527L2470-527L2570-126L2587-126L2689-527L2860-527"/></svg></div>
+<div class="pn-grp" style="position:absolute;left:103.42px;top:405.70px;width:0;height:0">
+<div class="pn-hdl" style="position:absolute;left:0;top:0;transform-origin:0 0;transform:translate(-17.16px,0px) rotate(90deg) translateY(-50%);width:36.01px;height:12.51px;border-radius:0 999px 999px 0;background:#1F1A17"><div style="position:absolute;right:3.37px;top:50%;width:5.77px;height:5.77px;margin-top:-2.89px;border-radius:50%;background:#E4572E"></div></div>
+<div style="position:absolute;left:-23.42px;top:-23.42px;width:46.83px;height:46.83px;border-radius:50%;background:#1F1A17"></div>
+<div class="pn-egg" style="position:absolute;left:-11.71px;top:-11.71px;width:23.42px;height:23.42px;border-radius:50%;background:#FFF8EC"></div>
+<div class="pn-yolk" style="position:absolute;left:-5.93px;top:-5.93px;width:11.87px;height:11.87px;border-radius:50%;background:#FFC23A"></div>
+</div></div></div>
+<script>
+/* The intro plays once, on a phone, and starts when it's really on screen (fonts ready, first frame),
+   not when the page began loading. app.js removes it when it's done (window.__spT0). */
+(() => {
+  const sp = document.getElementById("splash"); if (!sp) return;
+  const ua = navigator.userAgent, mob = /iPhone|iPad|iPod|Android|Mobile|Mobi/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const sa = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (!mob && !sa) { window.__spSkip = 1; sp.remove(); return; }
+  const fit = () => { const k = Math.min(1, innerWidth / 390, innerHeight / 844 * 1.6); sp.style.setProperty("--k", k.toFixed(3)); };
+  fit(); addEventListener("resize", fit);
+  let started = false;
+  const go = () => { if (started) return; started = true; sp.classList.add("go"); window.__spT0 = performance.now(); };
+  requestAnimationFrame(() => requestAnimationFrame(go));
+  setTimeout(go, 600);
+})();
+</script>
+<main id="app"><noscript>Panev needs JavaScript. / Panev potřebuje JavaScript.</noscript></main>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

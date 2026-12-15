@@ -1,0 +1,131 @@
+// One recipe: servings, ingredients, nutrition per serving, steps, your rating and note,
+// and the buttons: start cooking, shopping list, share, and (when switched on) Sousto.
+import {
+  $, app, esc, IC, t, getLang, S, FOODS, ST, saveST, byId, name, tile, nf, fmtTime, toast, openSheet, closeSheet, go, isFav, toggleFav,
+  rates, setRate, notes, cooked, avoidedIngs, dietOK, L2, clamp, ownRaw, goBack
+} from "./core.js";
+import { qty, stepText } from "./units.js";
+import { addToShop, shareText } from "./shop.js";
+
+const serv = {}; // servings chosen per recipe while the app is open
+// A cake, a tray of brownies or a batch of cookies is made whole: start from the recipe's own count.
+export const servOf = r => serv[r.id] || (r.own || r.m === "baking" || r.s > 6 ? r.s : ST.serv || r.s);
+const ticked = {};
+
+export const DIET_BADGES = ["vegan", "veg", "pesc", "gf", "df", "lowcarb", "keto", "paleo", "carni", "fruit", "hp"];
+export const badgeOK = (r, b) => b === "gf" || b === "df" || b === "hp" ? r.tags.includes(b) : !!r.fits[b];
+
+export function ingLine(g, k) {
+  const f = FOODS[g.f];
+  return { label: f ? L2([f.cs, f.en]) : g.name, amount: qty(g.f ? g : { ...g, f: null }, k, getLang(), ST.units) };
+}
+
+export function renderDetail(id) {
+  const r = byId(id);
+  if (!r) { app.innerHTML = `<div class="page"><header class="top"><button class="icon" id="back" aria-label="${t("back")}">${IC.back}</button></header><div class="empty">${IC.search}<b>${t("notFoundT")}</b><a class="btn small" href="#/">${t("browse")}</a></div></div>`; $("#back").onclick = () => goBack(""); return; }
+  const n = servOf(r), k = n / r.s, avoid = new Set(avoidedIngs(r)), tk = ticked[r.id] || (ticked[r.id] = new Set());
+  const fav = isFav(r.id), rt = rates()[r.id] || 0, note = notes()[r.id] || "", cc = (cooked()[r.id] || []).length;
+  const warn = [];
+  if (!dietOK(r)) warn.push(t("warnDiet", { d: t("diet_" + ST.diet).toLowerCase() }));
+  if (avoid.size) warn.push(t("warnAvoid", { x: [...avoid].map(i => ingLine(r.ings[i], 1).label.toLowerCase()).join(", ") }));
+  const badges = DIET_BADGES.filter(b => badgeOK(r, b) && !(b === "veg" && r.fits.vegan) && !(b === "pesc" && r.fits.veg) && !(b === "lowcarb" && r.fits.keto));
+  const N = r.per;
+  app.innerHTML = `<div class="page detail">
+    <header class="top"><button class="icon" id="back" aria-label="${t("back")}">${IC.back}</button><span class="sp"></span>
+      <button class="icon ${fav ? "favon" : ""}" id="fav" aria-pressed="${fav}" aria-label="${t(fav ? "favOff" : "favOn")}">${fav ? IC.heartOn : IC.heart}</button>
+      <button class="icon" id="share" aria-label="${t("share")}">${IC.share}</button>
+      <button class="icon" id="more" aria-label="${t("more")}">${IC.dots}</button></header>
+    <div class="hero">${tile(r, "hero")}<div><h1>${esc(name(r))}</h1>
+      <p class="meta"><span>${IC.clock}${fmtTime(r.t)}</span><span>${IC.flame}${t("diff_" + r.d)}</span>${r.c ? `<span>${IC.globe}${t("c_" + r.c)}</span>` : ""}</p></div></div>
+    ${badges.length ? `<div class="badges">${badges.map(b => `<span class="badge-d">${t("p_" + b)}</span>`).join("")}</div>` : ""}
+    ${warn.length ? `<div class="msg warn">${warn.map(w => `<span>${esc(w)}</span>`).join("")}</div>` : ""}
+    <div class="servrow"><span>${IC.users}<b>${t("servings")}</b></span><div class="step"><button id="s-minus" aria-label="${t("fewer")}">${IC.minus}</button><output id="sv" aria-live="polite">${n}</output><button id="s-plus" aria-label="${t("moreServ")}">${IC.plus}</button></div></div>
+    <div class="acts">
+      <button class="btn pap" id="cook">${IC.pan}${t("startCooking")}</button>
+      <div class="row2"><button class="btn ghost" id="toshop">${IC.cart}${t("toShop")}</button>${ST.sousto ? `<button class="btn ghost" id="sousto">${IC.ext}${t("toSousto")}</button>` : ""}</div>
+    </div>
+    <section class="card nut"><div class="nk"><b>${nf(N.kcal)}</b><span>kcal<br>${t("perServing")}</span></div>
+      <div class="nm3"><span><b>${nf(N.p)} g</b>${t("protein")}</span><span><b>${nf(N.c)} g</b>${t("carbs")}</span><span><b>${nf(N.f)} g</b>${t("fat")}</span></div>
+      <div class="nsm">${t("fiber")} ${nf(N.fib, 1)} g · ${t("sugar")} ${nf(N.sug, 1)} g · ${t("salt")} ${nf(N.salt, 1)} g${r.portion ? ` · ${t("portion")} ~${nf(r.portion)} g` : ""}</div>
+      <p class="small">${t("nutNote")}</p></section>
+    <section><h2>${t("ingredients")}</h2><ul class="ings">${r.ings.map((g, i) => { const l = ingLine(g, k); return `<li class="${avoid.has(i) ? "avoid" : ""} ${tk.has(i) ? "tk" : ""}"><button data-tk="${i}" aria-pressed="${tk.has(i)}"><span class="ck">${IC.check}</span><span class="nm">${esc(l.label)}${g.opt ? ` <small>(${t("optional")})</small>` : ""}${g.fry ? ` <small>(${t("forFrying")})</small>` : ""}${avoid.has(i) ? ` <small class="av">${t("youAvoid")}</small>` : ""}</span><span class="am">${esc(l.amount)}</span></button></li>`; }).join("")}</ul></section>
+    <section><h2>${t("steps")}</h2><ol class="steps">${r.steps.map((s, i) => `<li><span class="n">${i + 1}</span><p>${esc(stepText(L2(s.t), getLang(), ST.units))}${s.min ? ` <span class="tbadge">${IC.timer}${fmtTime(s.min)}</span>` : ""}</p></li>`).join("")}</ol></section>
+    ${r.x ? `<section class="tip"><b>${t("tip")}</b><p>${esc(L2(r.x))}</p></section>` : ""}
+    <section class="card mine"><h2>${t("yourRating")}</h2><div class="stars" role="radiogroup" aria-label="${t("yourRating")}">${[1, 2, 3, 4, 5].map(v => `<button role="radio" aria-checked="${rt === v}" data-rt="${v}" aria-label="${v}/5" class="${v <= rt ? "on" : ""}">${v <= rt ? IC.starOn : IC.star}</button>`).join("")}</div>
+      ${cc ? `<p class="small">${t("cookedTimes", { n: cc })}</p>` : ""}
+      <label class="fld"><span>${t("yourNote")}</span><textarea id="note" rows="2" maxlength="800" placeholder="${t("notePh")}">${esc(note)}</textarea></label></section>
+    <p class="small center src">${r.own ? t("ownRecipe") : t("libRecipe")}</p>
+  </div>`;
+  const re = () => { const y = scrollY; renderDetail(id); scrollTo(0, y); };
+  $("#back").onclick = () => goBack("");
+  $("#fav").onclick = () => { const on = toggleFav(r.id); toast(t(on ? "favAdded" : "favRemoved")); re(); };
+  $("#s-minus").onclick = () => { serv[r.id] = clamp(n - 1, 1, 40); re(); };
+  $("#s-plus").onclick = () => { serv[r.id] = clamp(n + 1, 1, 40); re(); };
+  app.querySelectorAll("[data-tk]").forEach(b => b.onclick = () => { const i = +b.dataset.tk; if (tk.has(i)) tk.delete(i); else tk.add(i); b.setAttribute("aria-pressed", tk.has(i)); b.parentElement.classList.toggle("tk", tk.has(i)); });
+  app.querySelectorAll("[data-rt]").forEach(b => b.onclick = () => { const v = +b.dataset.rt; setRate(r.id, v === rt ? 0 : v); re(); });
+  const nt = $("#note"); nt.onchange = nt.onblur = () => { const all = { ...notes() }; const v = nt.value.trim(); if (v) all[r.id] = v; else delete all[r.id]; S.set("notes", all); };
+  $("#cook").onclick = () => startCooking(r, n);
+  $("#toshop").onclick = () => { const undo = addToShop(r.id, n); toast(t("addedShop", { n }), () => { undo(); }); };
+  $("#share").onclick = () => shareText(recipeText(r, n), name(r));
+  $("#more").onclick = () => moreMenu(r);
+  const so = $("#sousto"); if (so) so.onclick = () => openSousto(r);
+}
+
+export function startCooking(r, n) {
+  const c = S.get("cook", null);
+  if (!c || c.id !== r.id || c.serv !== n) S.set("cook", { id: r.id, serv: n, step: 0, timers: {}, at: Date.now() });
+  go("cook");
+}
+
+function recipeText(r, n) {
+  const k = n / r.s, lang = getLang();
+  return [name(r), `${n} ${t("servShort")} · ${fmtTime(r.t)} · ~${nf(r.per.kcal)} kcal/${t("servShort1")}`, "", t("ingredients") + ":",
+    ...r.ings.map(g => { const l = ingLine(g, k); return `• ${l.label} – ${l.amount}`; }), "", t("steps") + ":",
+    ...r.steps.map((s, i) => `${i + 1}. ${stepText(L2(s.t), lang, ST.units)}`), "", `${t("sharedFrom")} https://panev.hrot.org`].join("\n");
+}
+
+function moreMenu(r) {
+  const sh = openSheet(name(r), `<div class="menu">
+    ${r.own ? `<button class="mrow" id="m-edit">${IC.edit}${t("editRecipe")}</button>` : `<button class="mrow" id="m-copy">${IC.copy}${t("copyAsOwn")}</button>`}
+    <button class="mrow" id="m-shop">${IC.cart}${t("toShop")}</button>
+    ${r.own ? `<button class="mrow danger" id="m-del">${IC.trash}${t("deleteRecipe")}</button>` : ""}</div>`);
+  sh.querySelector("#m-shop").onclick = () => { const n = servOf(r); const undo = addToShop(r.id, n); closeSheet(); toast(t("addedShop", { n }), undo); };
+  const e = sh.querySelector("#m-edit"); if (e) e.onclick = () => { closeSheet(true); go("edit/" + r.id); };
+  const c = sh.querySelector("#m-copy"); if (c) c.onclick = () => { closeSheet(true); go("edit/copy:" + r.id); };
+  const d = sh.querySelector("#m-del"); if (d) d.onclick = () => {
+    if (!d.dataset.armed) { d.dataset.armed = 1; d.textContent = t("deleteQ"); return; }
+    const prev = ownRaw(); S.set("own", prev.filter(x => x.id !== r.id)); closeSheet(true); go("mine");
+    toast(t("deleted"), () => { S.set("own", prev); go("r/" + r.id); });
+  };
+}
+
+/* ---------- Sousto ---------- */
+// One way only: Panev opens https://sousto.hrot.org/#recipe=j.<base64url JSON> (or g.<gzip, base64url>).
+// The part after # never reaches a server. Values are for one serving.
+export function soustoPayload(r) {
+  const N = r.per, o = { app: "panev", v: 1, name: name(r), lang: getLang(), portion_g: r.portion || undefined, kcal: N.kcal, protein: N.p, carbs: N.c, fat: N.f, fiber: N.fib, sugar: N.sug, salt: N.salt, fvp: r.fvp };
+  for (const k in o) if (o[k] == null || Number.isNaN(o[k])) delete o[k];
+  return o;
+}
+const b64u = bytes => { let s = ""; for (const b of bytes) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+export async function soustoLink(r) {
+  const json = JSON.stringify(soustoPayload(r)), raw = new TextEncoder().encode(json);
+  let best = "j." + b64u(raw);
+  try {
+    if (typeof CompressionStream === "function") {
+      const gz = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer());
+      const g = "g." + b64u(gz); if (g.length < best.length) best = g;
+    }
+  } catch (_) {}
+  return "https://sousto.hrot.org/#recipe=" + best;
+}
+async function openSousto(r) {
+  const url = await soustoLink(r), N = r.per;
+  const sh = openSheet(t("soustoT"), `<p class="sub" style="margin:-4px 0 0">${t("soustoS")}</p>
+    <div class="card sum"><b>${esc(name(r))}</b><span>${t("perServing")}: ${nf(N.kcal)} kcal · ${t("protein")} ${nf(N.p)} g · ${t("carbs")} ${nf(N.c)} g · ${t("fat")} ${nf(N.f)} g${r.portion ? ` · ~${nf(r.portion)} g` : ""}</span></div>
+    <a class="btn" id="so-go" href="${esc(url)}" target="_blank" rel="noopener">${IC.ext}${t("soustoOpen")}</a>
+    <p class="small">${t("soustoIos")}</p><button class="btn ghost small" id="so-copy">${IC.copy}${t("copyLink")}</button>`);
+  const copy = async () => { try { await navigator.clipboard.writeText(url); return true; } catch (_) { return false; } };
+  sh.querySelector("#so-go").addEventListener("click", () => { copy(); setTimeout(() => closeSheet(), 300); });
+  sh.querySelector("#so-copy").onclick = async () => toast(t(await copy() ? "linkCopied" : "copyFail"));
+}

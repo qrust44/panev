@@ -1,0 +1,107 @@
+// Writing your own recipe (or your own copy of one from the library).
+import { $, app, esc, uid, IC, t, getLang, S, FOODS, norm, ST, byId, name, toast, go, goBack, MEALS, CUISINES, L2, clamp, ownRaw } from "./core.js";
+import { stepText } from "./units.js";
+
+const UNIT_OPTS = ["g", "ml", "pc", "tbsp", "tsp", "pinch", "tt"];
+let draft = null, draftKey = null;
+
+function fromRecipe(r, copy) {
+  const lang = getLang();
+  return {
+    id: copy ? "u-" + uid() : r.id, name: copy ? name(r) : r.n[0], s: r.s, t: r.t, d: r.d || 1, m: r.m || "main", c: r.c || "",
+    ings: r.ings.map(g => ({ f: g.f || "", name: g.f ? L2([FOODS[g.f].cs, FOODS[g.f].en]) : g.name, q: g.q, u: g.u, opt: !!g.opt })),
+    steps: r.steps.map(s => ({ text: stepText(L2(s.t), lang, ST.units), min: s.min || "" })),
+    diet: r.diet || []
+  };
+}
+const blank = () => ({ id: "u-" + uid(), name: "", s: ST.serv || 2, t: 30, d: 1, m: "main", c: "", ings: [{ f: "", name: "", q: "", u: "g" }], steps: [{ text: "", min: "" }], diet: [] });
+
+export function renderEditor(arg) {
+  if (draftKey !== arg || !draft) {
+    draftKey = arg;
+    if (arg === "new") draft = blank();
+    else if (arg.startsWith("copy:")) { const r = byId(arg.slice(5)); draft = r ? fromRecipe(r, true) : blank(); }
+    else { const r = byId(arg); draft = r && r.own ? fromRecipe(r, false) : blank(); }
+  }
+  const d = draft;
+  app.innerHTML = `<div class="page editor">
+    <header class="top"><button class="icon" id="ed-x" aria-label="${t("cancel")}">${IC.x}</button><h1 class="sm">${t(arg === "new" || arg.startsWith("copy:") ? "newRecipe" : "editRecipe")}</h1><button class="btn small" id="ed-save">${t("save")}</button></header>
+    <label class="fld"><span>${t("edName")}</span><input id="ed-name" type="text" maxlength="90" value="${esc(d.name)}" placeholder="${t("edNamePh")}"></label>
+    <div class="grid3">
+      <label class="fld"><span>${t("servings")}</span><input id="ed-s" type="number" inputmode="numeric" min="1" max="40" value="${d.s}"></label>
+      <label class="fld"><span>${t("edTime")}</span><input id="ed-t" type="number" inputmode="numeric" min="1" max="1440" value="${d.t}"></label>
+      <label class="fld"><span>${t("fDiff")}</span><select id="ed-d">${[1, 2, 3].map(v => `<option value="${v}" ${d.d === v ? "selected" : ""}>${t("diff_" + v)}</option>`).join("")}</select></label>
+    </div>
+    <div class="grid2">
+      <label class="fld"><span>${t("fMeal")}</span><select id="ed-m">${MEALS.map(m => `<option value="${m}" ${d.m === m ? "selected" : ""}>${t("meal_" + m)}</option>`).join("")}</select></label>
+      <label class="fld"><span>${t("fCuisine")}</span><select id="ed-c"><option value="">–</option>${CUISINES.map(c => `<option value="${c}" ${d.c === c ? "selected" : ""}>${t("c_" + c)}</option>`).join("")}</select></label>
+    </div>
+    <h2>${t("ingredients")}</h2><p class="small">${t("edIngNote")}</p>
+    <ul class="edings">${d.ings.map((g, i) => `<li data-i="${i}">
+      <div class="nmwrap"><input class="ing-n" type="text" maxlength="80" value="${esc(g.name)}" placeholder="${t("edIngPh")}" aria-label="${t("edIngPh")}" autocomplete="off">${g.f ? `<span class="known" title="${t("edKnown")}">${IC.check}</span>` : ""}<div class="sugg"></div></div>
+      <input class="ing-q" type="number" inputmode="decimal" step="any" min="0" value="${g.q ?? ""}" placeholder="0" aria-label="${t("edAmount")}" ${g.u === "tt" ? "disabled" : ""}>
+      <select class="ing-u" aria-label="${t("edUnit")}">${UNIT_OPTS.map(u => `<option value="${u}" ${g.u === u ? "selected" : ""}>${t("unit_" + u)}</option>`).join("")}</select>
+      <button class="icon sm" data-rmi="${i}" aria-label="${t("remove")}">${IC.x}</button></li>`).join("")}</ul>
+    <button class="btn ghost small" id="ed-addi">${IC.plus}${t("edAddIng")}</button>
+    <h2>${t("steps")}</h2>
+    <ol class="edsteps">${d.steps.map((s, i) => `<li data-s="${i}"><span class="n">${i + 1}</span><div><textarea class="st-t" rows="3" maxlength="600" placeholder="${t("edStepPh")}" aria-label="${t("stepN", { n: i + 1 })}">${esc(s.text)}</textarea>
+      <label class="tmin">${IC.timer}<span>${t("edTimer")}</span><input class="st-m" type="number" inputmode="numeric" min="0" max="600" value="${s.min}" placeholder="–"> min</label></div>
+      <button class="icon sm" data-rms="${i}" aria-label="${t("remove")}">${IC.x}</button></li>`).join("")}</ol>
+    <button class="btn ghost small" id="ed-adds">${IC.plus}${t("edAddStep")}</button>
+    <p class="small">${t("edPrivate")}</p>
+  </div>`;
+  bind(arg);
+}
+
+function readForm() {
+  const d = draft;
+  d.name = $("#ed-name").value.trim(); d.s = clamp(+$("#ed-s").value || 1, 1, 40); d.t = clamp(+$("#ed-t").value || 1, 1, 1440); d.d = +$("#ed-d").value; d.m = $("#ed-m").value; d.c = $("#ed-c").value;
+  app.querySelectorAll(".edings li").forEach(li => {
+    const g = d.ings[+li.dataset.i]; const nm = li.querySelector(".ing-n").value.trim();
+    if (g.f && nm !== g.name) g.f = ""; g.name = nm;
+    const q = li.querySelector(".ing-q").value; g.u = li.querySelector(".ing-u").value; g.q = g.u === "tt" || q === "" ? null : +q;
+  });
+  app.querySelectorAll(".edsteps li").forEach(li => { const s = d.steps[+li.dataset.s]; s.text = li.querySelector(".st-t").value.trim(); s.min = li.querySelector(".st-m").value; });
+}
+function bind(arg) {
+  const re = () => { readForm(); const y = scrollY; renderEditor(arg); scrollTo(0, y); };
+  $("#ed-x").onclick = () => { draft = null; draftKey = null; goBack("mine"); };
+  $("#ed-addi").onclick = () => { readForm(); draft.ings.push({ f: "", name: "", q: "", u: "g" }); renderEditor(arg); app.querySelector(".edings li:last-child .ing-n")?.focus(); };
+  $("#ed-adds").onclick = () => { readForm(); draft.steps.push({ text: "", min: "" }); renderEditor(arg); app.querySelector(".edsteps li:last-child textarea")?.focus(); };
+  app.querySelectorAll("[data-rmi]").forEach(b => b.onclick = () => { readForm(); draft.ings.splice(+b.dataset.rmi, 1); if (!draft.ings.length) draft.ings.push({ f: "", name: "", q: "", u: "g" }); re(); });
+  app.querySelectorAll("[data-rms]").forEach(b => b.onclick = () => { readForm(); draft.steps.splice(+b.dataset.rms, 1); if (!draft.steps.length) draft.steps.push({ text: "", min: "" }); re(); });
+  app.querySelectorAll(".ing-u").forEach(sel => sel.onchange = () => { sel.parentElement.querySelector(".ing-q").disabled = sel.value === "tt"; });
+  // Ingredient names suggest foods from Panev's table, so nutrition can be counted.
+  app.querySelectorAll(".edings li").forEach(li => {
+    const inp = li.querySelector(".ing-n"), box = li.querySelector(".sugg");
+    inp.oninput = () => {
+      const n = norm(inp.value.trim());
+      if (n.length < 2) { box.innerHTML = ""; return; }
+      const hits = Object.values(FOODS).filter(f => norm(f.cs).includes(n) || norm(f.en).includes(n)).slice(0, 6);
+      box.innerHTML = hits.map(f => `<button type="button" class="pill" data-f="${f.id}">${esc(L2([f.cs, f.en]))}</button>`).join("");
+      box.querySelectorAll("[data-f]").forEach(b => b.onmousedown = b.onclick = e => {
+        e.preventDefault(); readForm();
+        const g = draft.ings[+li.dataset.i], f = FOODS[b.dataset.f];
+        g.f = f.id; g.name = L2([f.cs, f.en]); if (g.q == null || g.q === "") { g.u = f.unit; }
+        renderEditor(arg); app.querySelector(`.edings li[data-i="${li.dataset.i}"] .ing-q`)?.focus();
+      });
+    };
+    inp.onblur = () => setTimeout(() => { box.innerHTML = ""; }, 200);
+  });
+  $("#ed-save").onclick = () => {
+    readForm();
+    const d = draft;
+    const ings = d.ings.filter(g => g.name);
+    const steps = d.steps.filter(s => s.text);
+    if (!d.name) { toast(t("edNeedName")); $("#ed-name").focus(); return; }
+    if (!ings.length) { toast(t("edNeedIng")); return; }
+    if (!steps.length) { toast(t("edNeedStep")); return; }
+    const raw = { id: d.id, own: 1, n: [d.name, d.name], s: d.s, t: d.t, d: d.d, m: d.m, c: d.c || "", k: "", diet: d.diet,
+      i: ings.map(g => g.f ? { f: g.f, q: g.q, u: g.u, opt: !!g.opt } : { name: g.name, q: g.q, u: g.u }), st: steps.map(s => [s.text, s.text, +s.min || 0]) };
+    const all = ownRaw().filter(x => x.id !== raw.id);
+    S.set("own", [raw, ...all]);
+    draft = null; draftKey = null;
+    toast(t("edSaved"));
+    go("r/" + raw.id, true);
+  };
+}

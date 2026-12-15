@@ -1,0 +1,64 @@
+// Start-up, the router (#/…), the intro and updates.
+import { app, ST, setLang, getLang, S, setRender, route, go, closeSheet, sheetEl, stopGuide, reloadST, toast, t } from "./core.js";
+import { detectLang } from "./i18n.js";
+import { renderHome, renderMine, navHTML, setMineTab } from "./home.js";
+import { renderDetail } from "./detail.js";
+import { renderCook, leaveCook, checkTimers } from "./cook.js";
+import { renderShop } from "./shop.js";
+import { renderSettings } from "./settings.js";
+import { renderOb, renderDesk, showDesk } from "./onboard.js";
+import { renderEditor } from "./editor.js";
+
+let lastView = "";
+function render() {
+  stopGuide();
+  if (showDesk()) return renderDesk();
+  document.body.classList.remove("deskmode");
+  if (!ST.onboarded) { if (lastView !== "ob") scrollTo(0, 0); lastView = "ob"; return renderOb(); }
+  const [v, a] = route();
+  if (v !== "cook") leaveCook();
+  const view = v + "/" + (a || "");
+  if (view !== lastView) { if (sheetEl) closeSheet(true); scrollTo(0, 0); }
+  lastView = view;
+  document.body.dataset.view = v || "home";
+  if (v === "r" && a) return renderDetail(decodeURIComponent(a));
+  if (v === "cook") return renderCook();
+  if (v === "mine") return renderMine(navHTML);
+  if (v === "shop") return renderShop(navHTML);
+  if (v === "settings") return renderSettings(navHTML, a);
+  if (v === "edit" && a) return renderEditor(decodeURIComponent(a));
+  return renderHome(navHTML);
+}
+setRender(render);
+addEventListener("hashchange", () => { if (!/^#recipe=/.test(location.hash)) render(); });
+
+(async () => {
+  await S.load();
+  reloadST();
+  setLang(ST.lang || detectLang());
+  // An old link or a typo: start at home.
+  if (location.hash && !location.hash.startsWith("#/")) history.replaceState(null, "", location.pathname + location.search);
+  render();
+  // Intro: the pan appears, the egg lands, it turns into the p of the logo, "anev" follows, then the app.
+  const sp = document.getElementById("splash");
+  if (sp) {
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const end = () => { sp.classList.add("out"); setTimeout(() => sp.remove(), 360); };
+    if (window.__spSkip) sp.remove();
+    else if (calm) setTimeout(end, 700);
+    else { const wait = () => window.__spT0 == null ? setTimeout(wait, 50) : setTimeout(end, Math.max(0, window.__spT0 + 2750 - performance.now())); wait(); }
+  }
+  // Timers ring wherever you are in the app.
+  setInterval(checkTimers, 1000);
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+    // A new version takes over in the background. Reload into it the moment nobody would notice:
+    // right away if nothing is open and nobody's cooking, otherwise the next time the app goes to the background.
+    let hadCtl = !!navigator.serviceWorker.controller, swap = false;
+    const quiet = () => !sheetEl && ST.onboarded && !location.hash.startsWith("#/cook") && !location.hash.startsWith("#/edit") && !document.querySelector("input:focus, textarea:focus");
+    const reload = () => { if (!swap) return; swap = false; location.reload(); };
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (!hadCtl) { hadCtl = true; return; } swap = true; if (quiet()) reload(); });
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { if (!location.hash.startsWith("#/edit")) reload(); } else navigator.serviceWorker.getRegistration().then(r => r?.update()).catch(() => {}); });
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+})();
+export { setMineTab, go, toast, t, getLang };

@@ -1,0 +1,18 @@
+# Pravidla (stejná jako v qrust44/qrust44.github.io a v Soustu)
+
+- **Podpora:** kdekoli jsou vedle sebe možnosti podpory (Buy Me a Coffee, Liberapay, kryptoměny), je **Buy Me a Coffee vždy první**, Liberapay až za ním. Platí pro web, aplikaci, texty do obchodů i výčty v textu. Pořadí v okně podpory: Buy Me a Coffee (https://buymeacoffee.com/hrot), Liberapay (https://liberapay.com/qRust44/), Bitcoin, Lightning, Monero.
+- **Tlačítko podpory:** vždy „♥ Support me“ / „♥ Podpoř mě“ a okno „Support me“ / „Podpoř mě“, nikdy s názvem projektu („Podpořit Panev“ ne).
+- **Autoři:** „Made by ⭐ Hrot and Claude“ s hvězdou Hrotu a odkazem na hrot.org, vedle tlačítko podpory.
+- **Značka Hraz:** vždy „Hraz“ / „HRAZ“, nikdy „Hráz“.
+- **Značka Panev:** vždy „Panev“ / „panev“ / „PANEV“, nikdy „Pánev“. Česky se neskloňuje („v aplikaci Panev“, ne „v Panvi“).
+- **Bitcoin adresa:** jediná veřejná on-chain Bitcoin adresa Hrota je `bc1q2ad3wgwvg7n7gvlhqsx9dcuwp743g20n052qwy`. Platí všude. Žádná jiná (ani dřívější) Bitcoin adresa se nikde nesmí objevit.
+- **Commity** česky. **README** česky a podrobně (jako u Sousta).
+
+# Pro práci na Panvi
+
+- Čisté HTML, CSS a ES moduly, žádný build ani framework. Spouští se z jakéhokoli statického serveru (`python3 -m http.server`).
+- Při **každé** změně souborů zvýšit `V` v `sw.js`; nový soubor přidat i do `CORE` v `sw.js`.
+- Barvy jen ze značky (viz README, „Identita“). **Žádná zelená.** Žloutek `#FFC23A` jen na žloutek v logu a na minutky.
+- Recepty v knihovně jsou **vlastní texty**, ne převzaté z webů nebo kuchařek. Hodnocení se nevymýšlí: hvězdičky dává jen uživatel sám sobě.
+- Propojení se Soustem je jednosměrné odkazem `#recipe=` (formát v README). Kód Sousta se kvůli Panvi nemění.
+- Před commitem: `node tools/check-recipes.mjs` a se spuštěným serverem `node tools/e2e.cjs`, `node tools/e2e2.cjs`, `node tools/overflow.cjs`.

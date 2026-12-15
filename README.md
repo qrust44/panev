@@ -1,0 +1,225 @@
+# Panev – recepty a vaření krok po kroku
+
+**Panev** je webová aplikace (PWA) na recepty a vaření v telefonu. Slogan: *Dobré jídlo, krok po kroku.* / *Good food, step by step.* Čeština i angličtina jsou plnohodnotné. Jazyk se vybere podle telefonu a jde přepnout na první obrazovce nebo v Nastavení. Adresa: https://panev.hrot.org/ (GitHub Pages z tohohle repozitáře, záznam CNAME `panev` → `qrust44.github.io` u Porkbunu). Patří do rodiny [hrot.org](https://hrot.org) vedle Sousta a Hrazu.
+
+Bez účtu a bez serveru: všechno, co si člověk uloží (oblíbené, hodnocení, poznámky, vlastní recepty, nákupní seznam, preference), zůstává v prohlížeči v telefonu (IndexedDB, náhradně localStorage). Aplikace funguje i bez internetu. Nic se nikam neposílá. Výjimkou je jen odkaz do Sousta, a to jen když ho člověk sám otevře.
+
+Název je vždy **Panev** / panev / PANEV, nikdy „Pánev“. Česky se neskloňuje („v aplikaci Panev“).
+
+## Co umí
+
+- **Úvodní průvodce** (7 kroků, všechno jde přeskočit a později změnit v Nastavení):
+  1. jazyk a co aplikace umí;
+  2. jak jíš: všechno, flexitarián, pescetarián, vegetarián, vegan, low-carb, keto, paleo, carnivore, fruitarián;
+  3. co vynecháváš: lepek, mléko, vejce, ořechy, arašídy, sója, sezam, ryby, korýše, vepřové, hovězí, jehněčí, drůbež, houby, koriandr, pálivé, alkohol a k tomu libovolné konkrétní suroviny („olivy“, „celer“);
+  4. kuchyně, které máš rád;
+  5. tvoje kuchyně: kolik máš ve všední den času, jak zkušeně vaříš, pro kolik lidí obvykle;
+  6. na čem ti záleží: rychlá jídla, víc bílkovin, lehčí jídla, víc zeleniny, levně, vařím do zásoby, vařím pro děti;
+  7. návod „Přidat na plochu“.
+
+  U stravy a vynechávek se průběžně ukazuje, kolik receptů ti sedí.
+- **Na míru:** recepty, které nesedí ke stravě nebo obsahují něco, co vynecháváš, se skryjí. Pod hledáním je vždycky vidět, kolik jich je schovaných, a jedním ťuknutím se dají ukázat. U takového receptu je v detailu upozornění a vynechaná surovina je zvýrazněná. Pořadí „Nejlíp pro tebe“ (`score` v `js/core.js`) bere v úvahu oblíbené kuchyně, čas, zkušenost, cíle, tvoje hodnocení i to, jestli máš suroviny doma. Flexitariánům dává dopředu bezmasá jídla.
+- **Hlavní obrazovka „Co dnes uvaříš?“:**
+  - hledání podle názvu i surovin bez ohledu na diakritiku;
+  - rychlé volby (Pro tebe, Do 30 minut, Z toho, co mám doma, Snídaně, Polévky, Hlavní jídla, Saláty, Sladké, Svačiny, Oblíbené);
+  - **Recept dne** (každý den jiný, vybraný z toho, co ti sedí);
+  - pásy Rychlovky a Oblíbené klasiky;
+  - seznam Pro tebe s řazením.
+- **Filtry:**
+  - chod, čas, vlastnosti (veganské, vegetariánské, pescetariánské, bez lepku, bez mléka, hodně bílkovin, lehké, low-carb, keto, paleo, carnivore, fruitariánské, levné, do zásoby, jeden hrnec, pro děti, bez vaření), kuchyně, náročnost a kalorie;
+  - „musí obsahovat“ a „bez“ s našeptávačem surovin.
+- **Řazení:** nejlíp pro tebe, nejrychlejší, nejméně kalorií, nejvíc bílkovin, tvoje hodnocení, nejméně surovin, abecedně.
+- **Co mám doma:** spíž se zaškrtá (rychlá volba „Základ“ = sůl, pepř, olej, mouka, cukr…). Recepty se pak řadí podle toho, kolik surovin už máš, a na nákupní seznam jde jen to, co chybí (zbytek je ve sbalené skupině „Doma máš“).
+- **Detail receptu:**
+  - porce ±;
+  - tlačítka Začít vařit, Na nákupní seznam a (když je zapnuté) Do Sousta;
+  - kalorie, bílkoviny, sacharidy a tuky na porci, k tomu vláknina, cukry, sůl a váha porce;
+  - suroviny k odškrtnutí, přepočítané na porce a jednotky;
+  - postup s minutkami a tip;
+  - tvoje hodnocení 1–5 hvězdiček a poznámka, oblíbené, sdílení jako text;
+  - u vlastních receptů úprava, kopie a smazání.
+- **Režim vaření:**
+  - velký text jednoho kroku a jen suroviny k tomu kroku s množstvím;
+  - displej nezhasne (Wake Lock);
+  - přejíždění prstem mezi kroky, seznam všech surovin;
+  - **minutky** (jediné místo, kde je žlutá): ťuknutí spustí a zastaví, +1 min. Běží i v jiných krocích (ty jsou vidět dole) a i když je aplikace v pozadí: ukládá se čas konce. Na konci pípnutí, vibrace a hláška, i když jsi zrovna jinde v aplikaci.
+  - Na hlavní obrazovce je tmavý pruh „Právě vaříš“ s živou minutkou.
+  - Na konci „Dobrou chuť!“, hodnocení a (se Soustem) odeslání do Sousta. Recept se zapíše do „Uvařené“.
+- **Nákupní seznam:**
+  - suroviny ze všech receptů se sečtou (stejné jednotky dohromady, jinak na gramy);
+  - porce jdou měnit přímo v seznamu;
+  - seřazeno podle oddělení obchodu: zelenina, pečivo, maso, ryby, mléčné, mražené, trvanlivé, konzervy, světová kuchyně, pečení, ořechy, koření, oleje, nápoje, ostatní;
+  - odškrtávání, vlastní položky („pytle na odpadky“), smazání odškrtnutých, „Vrátit“, sdílení jako text (WhatsApp, zpráva…), počet položek na ikoně v liště.
+- **Moje:** Oblíbené, Moje recepty (vlastní editor: suroviny s našeptávačem z tabulky, takže se spočítají kalorie a strava; jde napsat i cokoli jiného), Uvařené (s datem).
+- **Jednotky:** metrické, britské (lžíce, °C a plynová trouba) a americké (cups, oz, lb, °F, palce u forem). Teploty v postupu se píšou jako `{180}`, velikosti forem jako `{cm24}` a převádí se samy.
+- **Na počítači** se ukáže úvodní stránka: co Panev je, 6 funkcí a velký QR kód s logem „otevři si to v telefonu“. Jde to přeskočit („Přesto použít na počítači“) a aplikace se pak ukáže v úzkém sloupci.
+- **Návod „Přidat na plochu“** s výběrem telefonu a prohlížeče (iPhone: Safari, Chrome, Firefox, Brave; Android: Chrome, Samsung Internet, Firefox, Brave) a animovaným telefonem. Na Androidu i tlačítko Instalovat, když ho prohlížeč nabídne.
+- **Úvodní animace** (jen v telefonu, asi 2,75 s, jednou za spuštění): pánev se žloutkem vjede, otočí se do „p“ a dopíše se „anev“. Čas se počítá až od chvíle, kdy je opravdu vidět (`window.__spT0`). Při omezení animací se jen krátce ukáže hotové logo, na počítači se neukazuje.
+- **Offline a aktualizace:** service worker drží všechny soubory (cache-first a na pozadí stáhne novou verzi). Nová verze se zapne sama přes `controllerchange`, ale jen když to nikoho neruší (ne při vaření, ne v editoru, ne s otevřeným oknem), jinak při odchodu aplikace do pozadí.
+- **Data** (Nastavení):
+  - stažení zálohy (JSON);
+  - poslání do jiného telefonu (sdílení souboru, kde to nejde, stáhne se);
+  - obnovení ze zálohy (kontroluje tvar dat, poškozená záloha nic nerozbije);
+  - smazání všeho (dvě ťuknutí).
+
+## Knihovna receptů
+
+193 receptů v `data/*.js`, všechny česky i anglicky. Jsou to **vlastní texty** k oblíbeným a nejlépe hodnoceným klasikám (inspirace: žebříčky nejoblíbenějších receptů Food52, Food.com, Taste of Home, české žebříčky nejhledanějších jídel, TasteAtlas). Žádný text ani hodnocení nejsou převzaté. Hvězdičky si dává jen uživatel sám.
+
+| soubor | co v něm je |
+|---|---|
+| `1-breakfast.js` | snídaně (kaše, lívance, shakshuka, overnight oats, vaječné muffiny…) |
+| `2-soups.js` | polévky (česnečka, kulajda, vývar, gulášovka, tom kha, ramen, gazpacho…) |
+| `3-czech.js` | česká klasika (svíčková, guláš, vepřo knedlo zelo, řízek, bramboráky, ovocné knedlíky…) |
+| `4-italian.js` | Itálie (carbonara, ragù, lasagne, rizoto, pizza, tiramisu…) |
+| `5-asian.js` | Asie (butter chicken, dal, pad thai, kari, kung pao, bibimbap, poke…) |
+| `6-world.js` | Mexiko, Středomoří, Blízký východ, USA, Británie, Francie, Španělsko |
+| `7-salads-sides.js` | saláty a přílohy, i čistě ovocné |
+| `8-fish-special.js` | ryby a jídla pro carnivore, keto a paleo |
+| `9-desserts.js` | dezerty a pečení (bábovka, perník, brownies, cheesecake, koláče…) |
+| `10-snacks-drinks.js` | svačiny a nápoje |
+
+Pokrytí stravy (počítá se samo ze surovin): všechno 193, pescetarián 131, vegetarián 116, vegan 42, low-carb 57, keto 24, paleo 28, carnivore 10, fruitarián 10.
+
+### Formát receptu
+
+```js
+{ id: "cesnecka",                       // adresa #/r/cesnecka, jen a-z 0-9 -
+  n: ["Česnečka…", "Czech garlic soup…"], // název česky, anglicky
+  s: 4, t: 30, d: 1,                     // porce, celkový čas v minutách, náročnost 1–3
+  m: "soup",                             // breakfast soup main salad side snack dessert baking drink
+  c: "cz",                               // kuchyně: cz it fr es gr me in th cn jp kr vn mx us uk hu int
+  k: "classic budget onepot",            // classic budget mealprep onepot kids nocook festive oven
+  i: ["potato 400", "garlic 6", "water 1200ml", "salt tt", "parsley 5?", "oil 300ml~"],
+  st: [["česky", "anglicky", 15, "0 3 4"], …], // krok: text, minutka (0 = žádná), čísla surovin k tomu kroku
+  x: ["tip česky", "tip anglicky"] }     // nepovinné
+```
+
+- **Suroviny:** `id množstvíJednotka`, kde id je z `js/foods.js`. Jednotky jsou `g`, `ml`, `pc` (kusy), `tbsp`, `tsp` a `pinch`; `tt` znamená podle chuti. Bez jednotky platí výchozí jednotka suroviny (`egg 2` = 2 kusy, ale `potato 2` = 2 g, takže `potato 2pc`). `?` znamená nepovinné (nepočítá se do kalorií ani stravy), `~` olej na smažení (nakupuje se celý, do kalorií se počítá jen 15 %).
+- Voda se do váhy porce počítá jen u polévek a nápojů. Vodu na vaření rýže a těstovin nepsat: jejich nabobtnání (`cooked ×weight`) je v tabulce.
+- Teploty v textu `{180}` (°C), velikosti forem `{cm24}`.
+- Štítky „rychlé“ (do 30 min), „bez lepku“, „bez mléka“, „hodně bílkovin“ a „lehké“ i všechny stravy se dopočítají samy (`prep` v `js/recipes.js`):
+  - low-carb: do 25 g čistých sacharidů a do 12 g cukru na porci;
+  - keto: do 10 g čistých sacharidů a bez obilí a cukru;
+  - carnivore: jen maso, ryby, vejce, mléčné, sůl a voda;
+  - fruitarián: jen ovoce, plodová zelenina, ořechy, semínka, olivový a kokosový olej.
+
+Kontrola knihovny: `node tools/check-recipes.mjs` (s `-v` vypíše kalorie, váhu porce a stravy každého receptu). Hlídá:
+- známé suroviny a čísla surovin v krocích;
+- že se každá surovina v nějakém kroku použije;
+- oba jazyky;
+- rozumné kalorie a porce;
+- překlepy typu „mozzarella 1“ (= 1 g).
+
+### Tabulka surovin
+
+`js/foods.js`: 238 surovin, hodnoty na 100 g z veřejných tabulek složení (zaokrouhlené). Na řádek: id, česky, anglicky, kcal, bílkoviny, sacharidy, tuky, vláknina, cukry, sůl, oddělení obchodu, druh (podle něj se pozná strava), alergeny a vlastnosti (G lepek, M mléko, E vejce, N ořechy, P arašídy, S sója, Z sezam, F ryby, C korýši, H houby, K koriandr, X pálivé, A alkohol), jednotka, gramy na kus, gramy na lžíci, nabobtnání vařením, jestli se v US ukazuje v cups, slova pro kusy („stroužek, stroužky, stroužků; clove, cloves“). Kalorie receptu jsou proto vždy odhad, což aplikace u čísel i říká.
+
+## Propojení se Soustem (nepovinné)
+
+[Sousto](https://sousto.hrot.org) je aplikace na počítání kalorií od stejného autora. Panev ho **nepotřebuje** a ve výchozím stavu o něm v aplikaci nic není. V Nastavení → Sousto jde zapnout tlačítko **Do Sousta**. Pak je v detailu receptu a na konci vaření. Otevře Sousto s hodnotami **na jednu porci**, Sousto se zeptá, kolik jsi snědl(a), a zapíše to. Jsou to dvě samostatné aplikace na různých adresách, takže nesdílí úložiště. Propojení je jednosměrné, jen odkazem.
+
+### Formát odkazu `#recipe=`
+
+```
+https://sousto.hrot.org/#recipe=j.<base64url(JSON)>
+https://sousto.hrot.org/#recipe=g.<base64url(gzip(JSON))>
+```
+
+- `j.` je JSON v UTF-8, `g.` je totéž zabalené gzipem (`CompressionStream("gzip")`). Panev pošle tu kratší variantu. base64url = base64 s `-` a `_` místo `+` a `/`, bez `=` na konci.
+- Část za `#` se na server neposílá, data jsou jen v telefonu.
+- JSON (všechny hodnoty na **1 porci**, chybějící klíče se vynechají):
+
+```json
+{"app":"panev","v":1,"name":"Shakshuka","lang":"cs","portion_g":509,
+ "kcal":476,"protein":21.5,"carbs":39.4,"fat":25.7,"fiber":7.3,"sugar":13.1,"salt":2,"fvp":0.7}
+```
+
+| klíč | význam |
+|---|---|
+| `app`, `v` | vždy `"panev"` a verze formátu `1` |
+| `name` | název receptu v jazyce aplikace |
+| `lang` | `cs` nebo `en` |
+| `portion_g` | odhadovaná váha porce v gramech (uvařené) |
+| `kcal`, `protein`, `carbs`, `fat`, `fiber`, `sugar`, `salt` | na porci, gramy (kcal) |
+| `fvp` | podíl ovoce a zeleniny v porci 0–1 (pro tečky v Soustu) |
+
+Kód je `soustoPayload` a `soustoLink` v `js/detail.js`. Na iPhonu se odkaz z aplikace na ploše otevře v Safari, ne v Soustu na ploše. Proto Panev odkaz zároveň zkopíruje a napíše, ať ho člověk vloží v Soustu. Na straně Sousta je potřeba čtení `#recipe=` doplnit v jeho repozitáři. Panev kvůli tomu kód Sousta nemění.
+
+GitHub Pages posílá `Access-Control-Allow-Origin: *`, takže by si Sousto v budoucnu mohlo knihovnu receptů načíst i přímo (`data/*.js`).
+
+## Autoři a podpora
+
+Dole v Nastavení a v patičce stránky pro počítač je „Made by ⭐ Hrot and Claude“ (hvězda Hrotu, odkaz na hrot.org) a tlačítko „♥ Podpoř mě“ (anglicky „♥ Support me“). To otevře okno s podporou v pořadí Buy Me a Coffee, Liberapay, Bitcoin, Lightning, Monero (`SUPPORT` v `js/core.js`).
+
+## Soubory
+
+- `index.html` (úvodní animace je přímo v něm), `app.css`, `manifest.webmanifest`, `sw.js` (při každé změně souborů zvýšit `V`), `CNAME` (panev.hrot.org)
+- `js/app.js` start, směrování (`#/`, `#/r/<id>`, `#/cook`, `#/mine`, `#/shop`, `#/settings`, `#/edit/<id|new>`), minutky a aktualizace
+- `js/core.js` nastavení, preference a jejich vyhodnocení, ikony, logo, okna, hlášky, podpora, návod na plochu
+- `js/home.js` hlavní obrazovka, filtry, řazení, spíž, Moje
+- `js/detail.js` detail receptu a Sousto; `js/cook.js` režim vaření; `js/shop.js` nákupní seznam; `js/settings.js` Nastavení; `js/onboard.js` průvodce a stránka pro počítač; `js/editor.js` vlastní recepty
+- `js/recipes.js` výpočty z receptů; `js/foods.js` suroviny; `js/units.js` jednotky; `js/store.js` úložiště; `js/i18n.js` všechny texty (CS + EN)
+- `data/` knihovna receptů
+- `fonts/` Bricolage Grotesque 800 a Instrument Sans 400/600/700 (obě OFL, licence vedle), `vendor/qrcode.js` (qrcode-generator, MIT)
+- `brand/` logo a ikona jako SVG; ikony aplikace: `python3 make-icons.py` (potřebuje Pillow)
+- `tools/` kontroly (viz níže), `docs/zadani.md` původní zadání
+
+## Identita
+
+| barva | hex | kde |
+|---|---|---|
+| Paprika | `#E4572E` | hlavní akce, Recept dne, úvodní animace |
+| Paprika tmavá | `#B5401C` | malý barevný text a odkazy |
+| Litina | `#1F1A17` | text, tmavá tlačítka, režim vaření |
+| Žloutek | `#FFC23A` | **jen** žloutek v logu a minutky |
+| Mouka | `#F7F1E8` | pozadí |
+| Bílek | `#FFF8EC` | karty |
+| Popel | `#4F4741` | vedlejší text |
+| světlý text na tmavém | `#D8CEC4` | |
+| linky | `#E4DACB` | |
+
+Žádná zelená. Písma Bricolage Grotesque 800 (nadpisy, čísla) a Instrument Sans (text), obě uložená v `fonts/`. Logo: „p“ je pánev se žloutkem, za ní „anev“. Tón: kamarád v kuchyni.
+
+## Vývoj a testy
+
+```bash
+python3 -m http.server 8765
+```
+
+```bash
+node tools/check-recipes.mjs
+```
+
+```bash
+node tools/e2e.cjs
+```
+
+```bash
+node tools/e2e2.cjs
+```
+
+```bash
+node tools/overflow.cjs
+```
+
+- `e2e.cjs` (telefon, česky) projde:
+  - průvodce, hledání, filtry, řazení a spíž;
+  - detail, porce, nákupní seznam se sčítáním, minutky, konec vaření;
+  - vlastní recept, Nastavení, odkaz do Sousta (rozbalí ho a zkontroluje), zálohu a smazání.
+- `e2e2.cjs`: angličtina s americkými jednotkami, offline po první návštěvě, stránka pro počítač s QR kódem.
+- `overflow.cjs`: na 320 px širokém telefonu nic nepřetéká do strany, včetně všech 193 receptů.
+
+Testy potřebují Playwright s Chromiem. Druhý argument je složka na screenshoty.
+
+## Nasazení
+
+1. Repozitář `qrust44/panev` → Settings → Pages: zdroj „Deploy from a branch“, větev `main`, složka `/ (root)`.
+2. U Porkbunu v DNS pro hrot.org záznam **CNAME** `panev` → `qrust44.github.io`.
+3. V Settings → Pages vyplnit Custom domain `panev.hrot.org` (soubor `CNAME` už v repozitáři je) a po vydání certifikátu zapnout **Enforce HTTPS**.
+
+## Dál
+
+- Na straně Sousta přijímat `#recipe=` (v repozitáři Sousta).
+- Karta Panve na hrot.org (Development → Apps) a snímky obrazovky do `store/`.
+- Víc receptů, fotky jídel, plánování týdne.
