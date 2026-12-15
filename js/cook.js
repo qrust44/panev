@@ -1,6 +1,6 @@
 // Cooking mode: one step at a time in big type, the screen stays on, each step's ingredients,
 // timers you start and pause with a tap (they keep running while you go on), and "Enjoy" at the end.
-import { $, app, esc, IC, t, getLang, S, ST, byId, name, fmtClock, fmtTime, toast, openSheet, go, rates, setRate, cooked, L2, vibrate, goBack } from "./core.js";
+import { $, app, esc, IC, t, getLang, S, ST, byId, name, fmtClock, fmtTime, toast, openSheet, go, rates, setRate, cooked, L2, vibrate, goBack, paintBar } from "./core.js";
 import { stepText } from "./units.js";
 import { ingLine } from "./detail.js";
 import { dayKey } from "./store.js";
@@ -57,12 +57,12 @@ export function renderCook() {
   const c = cookState(), r = c && byId(c.id);
   if (!r) { go("", true); return; }
   finish = false; wantLock = true; grabLock();
-  document.body.classList.add("cooking");
+  document.body.classList.add("cooking"); paintBar();
   draw();
   clearInterval(tick);
   tick = setInterval(() => { if (!location.hash.startsWith("#/cook")) return clearInterval(tick); updateClocks(); }, 250);
 }
-export function leaveCook() { clearInterval(tick); releaseLock(); document.body.classList.remove("cooking", "ring"); document.title = "Panev"; }
+export function leaveCook() { clearInterval(tick); releaseLock(); document.body.classList.remove("cooking", "ring"); paintBar(); document.title = "Panev"; }
 
 function timerOf(c, r, i) {
   const s = r.steps[i]; if (!s?.min) return null;

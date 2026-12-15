@@ -1,7 +1,7 @@
 // Shared pieces: helpers, icons, the logo, settings, data on this phone, preferences, toasts and sheets,
 // support and the "add to home screen" guide. Views import what they need from here.
 import { STR, t, setLang, getLang } from "./i18n.js";
-import { FOODS, norm } from "./foods.js";
+import { FOODS, norm, DIET_KINDS, dietAllowsFood } from "./foods.js";
 import { LIB, LIB_BY_ID, prep } from "./recipes.js";
 import * as S from "./store.js";
 
@@ -73,17 +73,36 @@ export const IC = {
 const P_PATH = "M0,-264H156V107a78,78 0 0,1 -156,0zM78,71a36,36 0 1,0 0.01,0z";
 export const ANEV = "M764 14Q720 14 686-3.5Q652-21 633-54.5Q614-88 614-136Q614-181 631.5-210.5Q649-240 682.5-257.5Q716-275 763-286.5Q810-298 870-307Q899-312 918.5-316.5Q938-321 948-331Q958-341 958-360Q958-385 940-403Q922-421 882-421Q854-421 831.5-411Q809-401 793-382Q777-363 769-336L627-378Q640-420 663.5-451Q687-482 720-502.5Q753-523 795.5-532.5Q838-542 886-542Q966-542 1016.5-516.5Q1067-491 1091.5-437.5Q1116-384 1116-300L1116-219Q1116-183 1117.5-146.5Q1119-110 1121.5-73.5Q1124-37 1128 0L986 0Q982-23 978-55.5Q974-88 972-122L953-122Q939-84 912.5-52.5Q886-21 848.5-3.5Q811 14 764 14M837-100Q855-100 873.5-106.5Q892-113 909-124.5Q926-136 940-153Q954-170 961-190L959-253Q950-248 939-245Q916-238 892.5-234Q869-230 846.5-225.5Q824-221 806.5-214Q789-207 779-195Q769-183 769-162Q769-134 788-117Q807-100 837-100M1356 0L1195 0L1195-528L1325-528L1327-373L1347-373Q1360-429 1384-467Q1408-505 1445-523.5Q1482-542 1532-542Q1625-542 1673.5-477Q1722-412 1722-270L1722 0L1560 0L1560-252Q1560-334 1536.5-371.5Q1513-409 1467-409Q1429-409 1404.5-386Q1380-363 1368-325Q1356-287 1356-240M2049 14Q1983 14 1931-3.5Q1879-21 1842.5-55Q1806-89 1787-139Q1768-189 1768-254Q1768-317 1786.5-370Q1805-423 1839.5-461.5Q1874-500 1924.5-521Q1975-542 2038-542Q2102-542 2150.5-521.5Q2199-501 2230.5-461Q2262-421 2277-363.5Q2292-306 2287-232L1923-229Q1928-168 1958-138Q1993-101 2048-101Q2075-101 2093-108.5Q2111-116 2122.5-127.5Q2134-139 2140.5-153Q2147-167 2151-180L2291-150Q2283-113 2265.5-83Q2248-53 2218.5-31Q2189-9 2147.5 2.5Q2106 14 2049 14M1927-313L2140-315Q2140-340 2132-359Q2119-390 2094-404.5Q2069-419 2040-419Q2005-419 1978.5-400Q1952-381 1937-345Q1931-331 1927-313M2686 0L2464 0L2291-527L2470-527L2570-126L2587-126L2689-527L2860-527";
 export function LOGO(mode = "light", cls = "") {
-  const ink = mode === "dark" ? "#F7F1E8" : "#1F1A17";
-  const white = mode === "paprika" ? "#FFF8EC" : mode === "dark" ? "#1F1A17" : mode === "card" ? "#FFF8EC" : "#F7F1E8";
-  return `<svg class="logo ${cls}" viewBox="0 -566 2868 761" role="img" aria-label="panev"><path fill="${ink}" fill-rule="evenodd" d="${P_PATH}"/><circle cx="292" cy="-264" r="292" fill="${ink}"/><circle cx="292" cy="-264" r="146" fill="${white}"/><circle cx="292" cy="-264" r="74" fill="#FFC23A"/><path fill="${ink}" d="${ANEV}"/></svg>`;
+  // "light" follows the look (colours from CSS: .lgi ink, .lgh the hole); the others are fixed.
+  const fixed = mode !== "light", ink = mode === "dark" ? "#F7F1E8" : "#1F1A17";
+  const white = mode === "paprika" ? "#FFF8EC" : mode === "dark" ? "#1F1A17" : "#FFF8EC";
+  const I = fixed ? `fill="${ink}"` : `class="lgi"`, H = fixed ? `fill="${white}"` : `class="lgh"`;
+  return `<svg class="logo ${cls}" viewBox="0 -566 2868 761" role="img" aria-label="panev"><path ${I} fill-rule="evenodd" d="${P_PATH}"/><circle cx="292" cy="-264" r="292" ${I}/><circle cx="292" cy="-264" r="146" ${H}/><circle cx="292" cy="-264" r="74" fill="#FFC23A"/><path ${I} d="${ANEV}"/></svg>`;
 }
+/* ---------- look: light (white paper), dark (dark paprika) or as the phone ---------- */
+export const LOOKS = ["system", "light", "dark"];
+const darkQ = matchMedia("(prefers-color-scheme: dark)");
+export function applyLook(look = ST.look) {
+  if (!LOOKS.includes(look)) look = "system";
+  const root = document.documentElement;
+  if (look === "system") delete root.dataset.look; else root.dataset.look = look;
+  try { localStorage.setItem("panev:look", look); } catch (_) {}
+  paintBar();
+}
+// The browser bar takes the page colour; in cooking mode it's cast iron.
+export function paintBar() {
+  const m = document.querySelector('meta[name="theme-color"]'); if (!m) return;
+  const look = document.documentElement.dataset.look || (darkQ.matches ? "dark" : "light");
+  m.content = document.body?.classList.contains("cooking") ? "#1F1A17" : look === "dark" ? "#B5401C" : "#FFFFFF";
+}
+darkQ.addEventListener?.("change", paintBar);
 // The app icon: a pan with a fried egg, the handle down to the right.
 export const PANMARK = (cls = "") => `<svg class="${cls}" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#E4572E"/><g transform="translate(209.9 225.3) rotate(35)"><rect x="0" y="-32.1" width="420" height="64.2" fill="#1F1A17"/><circle r="169" fill="#1F1A17"/><circle r="140.2" fill="#FFF8EC"/><circle r="50.7" fill="#FFC23A"/></g></svg>`;
 
 /* ---------- settings ---------- */
 const UNIT_SYS = ["metric", "uk", "us"];
 const guessUnits = () => { const l = (navigator.languages || [navigator.language || ""]).join(","); return /en-US/i.test(l) ? "us" : /en-GB/i.test(l) ? "uk" : "metric"; };
-export const DEF = { lang: null, units: null, diet: "omni", avoid: [], avoidFoods: [], cuisines: [], maxTime: 0, skill: 2, serv: 2, goals: [], sousto: false, onboarded: false };
+export const DEF = { lang: null, units: null, diet: "omni", avoid: [], avoidFoods: [], cuisines: [], maxTime: 0, skill: 2, serv: 2, goals: [], sousto: false, look: "system", onboarded: false };
 export let ST = loadST();
 export function loadST() {
   const s = { ...structuredClone(DEF), ...(S.get("settings", {}) || {}) };
@@ -92,8 +111,8 @@ export function loadST() {
   s.serv = clamp(+s.serv || 2, 1, 12);
   return s;
 }
-export const reloadST = () => { ST = loadST(); return ST; };
-export const resetST = () => { ST = structuredClone(DEF); ST.units = guessUnits(); return ST; };
+export const reloadST = () => { ST = loadST(); if (typeof document !== "undefined") applyLook(ST.look); return ST; };
+export const resetST = () => { ST = structuredClone(DEF); ST.units = guessUnits(); applyLook("system"); return ST; };
 export const saveST = () => S.set("settings", ST);
 
 /* ---------- data on this phone ---------- */
@@ -131,6 +150,12 @@ const ingHits = (g, a) => { const f = FOODS[g.f]; if (!f) return false; const A 
 export function avoidedIngs(r, st = ST) {
   return r.ings.map((g, i) => [g, i]).filter(([g]) => !g.opt && (st.avoid.some(a => ingHits(g, a)) || st.avoidFoods.includes(g.f))).map(([, i]) => i);
 }
+// What a diet already leaves out, so nobody has to tick it again: a vegetarian never sees "pork" to avoid,
+// and the ingredient picker doesn't offer bacon. Worked out from the ingredient table, not written by hand.
+export const foodInDiet = (f, d = ST.diet) => dietAllowsFood(f, d);
+const foodHits = (f, a) => { const A = AVOID[a]; return !!A && ((A.f && f.flags.includes(A.f)) || (A.k && f.kind === A.k)); };
+const covCache = {};
+export const avoidCovered = (a, d = ST.diet) => (covCache[d + a] ??= !!DIET_KINDS[d] && !Object.values(FOODS).some(f => foodInDiet(f, d) && foodHits(f, a)));
 export const dietOK = (r, d = ST.diet) => d === "omni" || d === "flexi" || !!r.fits[d];
 export const fitsMe = (r, st = ST) => dietOK(r, st.diet) && !avoidedIngs(r, st).length;
 
@@ -167,11 +192,10 @@ export const fmtTime = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 
 export const fmtClock = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, "0"); return h ? `${h}:${String(m).padStart(2, "0")}:${x}` : `${m}:${x}`; };
 export const MEALS = ["breakfast", "soup", "main", "salad", "side", "snack", "dessert", "baking", "drink"];
 export const CUISINES = ["cz", "it", "fr", "es", "gr", "me", "in", "th", "cn", "jp", "kr", "vn", "mx", "us", "uk", "hu", "int"];
-const TILE = { breakfast: "#FFE3A3", soup: "#F6C3A1", main: "#F2AE93", salad: "#F3DDB0", side: "#EADBC8", snack: "#F7D2B8", dessert: "#F4C6C1", baking: "#EFD3AE", drink: "#FBE0B5" };
-// A recipe's little picture: a pan from above in the meal's colour, with the dish's first letter.
+// A recipe's mark: its number in the book ("No. 042"), or the first letter of your own recipe.
 export function tile(r, cls = "") {
-  const c = TILE[r.m] || "#F2AE93", ch = esc((name(r).match(/[\p{L}\d]/u) || ["?"])[0].toUpperCase());
-  return `<span class="tile ${cls}" style="--tc:${c}" aria-hidden="true"><b>${ch}</b></span>`;
+  const own = !r.no, ch = own ? esc((name(r).match(/[\p{L}\d]/u) || ["?"])[0].toUpperCase()) : String(r.no).padStart(3, "0");
+  return `<span class="tile ${cls}${own ? " own" : ""}" aria-hidden="true"><i>${own ? t("mineShort") : "No."}</i><b>${ch}</b></span>`;
 }
 export const download = (blob, fname) => {
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fname;

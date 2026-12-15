@@ -17,8 +17,9 @@ export function frac(v, lang) {
 // "1 cup", "1½ cups"; "1 hrnek", "2 hrnky", "5 hrnků", "½ hrnku".
 const cupWord = (c, lang) => lang === "cs" ? (Math.ceil(c) !== c ? "hrnku" : plural(c, ["hrnek", "hrnky", "hrnků"], lang)) : c > 1 ? "cups" : "cup";
 const plural = (n, forms, lang) => {
-  // Czech: "½ lžičky", "4½ krajíce": a fraction takes the same form as 2–4.
-  if (lang === "cs") { if (Math.ceil(n) !== n) return forms[1]; const r = new Intl.PluralRules("cs").select(n); return forms[r === "one" ? 0 : r === "few" ? 1 : 2]; }
+  // Czech: a fraction takes the genitive singular ("½ sáčku", "1½ stroužku"), given as an optional 4th form;
+  // without one the 2–4 form is used, which is the same word for "½ lžičky", "4½ krajíce".
+  if (lang === "cs") { if (Math.ceil(n) !== n) return forms[3] || forms[1]; const r = new Intl.PluralRules("cs").select(n); return forms[r === "one" ? 0 : r === "few" ? 1 : 2]; }
   return n <= 1 ? forms[0] : forms[1] || forms[0];
 };
 function roundG(v) {

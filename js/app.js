@@ -1,5 +1,5 @@
 // Start-up, the router (#/…), the intro and updates.
-import { app, ST, setLang, getLang, S, setRender, route, go, closeSheet, sheetEl, stopGuide, reloadST, toast, t } from "./core.js";
+import { app, ST, setLang, getLang, S, setRender, route, go, closeSheet, sheetEl, stopGuide, reloadST, toast, t, applyLook } from "./core.js";
 import { detectLang } from "./i18n.js";
 import { renderHome, renderMine, navHTML, setMineTab } from "./home.js";
 import { renderDetail } from "./detail.js";
@@ -35,6 +35,7 @@ addEventListener("hashchange", () => { if (!/^#recipe=/.test(location.hash)) ren
 (async () => {
   await S.load();
   reloadST();
+  applyLook();
   setLang(ST.lang || detectLang());
   // An old link or a typo: start at home.
   if (location.hash && !location.hash.startsWith("#/")) history.replaceState(null, "", location.pathname + location.search);

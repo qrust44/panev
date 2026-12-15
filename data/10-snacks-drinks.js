@@ -59,8 +59,9 @@ export default [
       ["Přeceď, nech chvíli zchladnout a přidej citron a med.", "Strain, let it cool a little and add the lemon and honey.", 0, "2 3"]] },
 
   { id: "chai-latte", n: ["Chai latte", "Chai latte"], s: 2, t: 15, d: 1, m: "drink", c: "in", k: "",
-    i: ["water 200ml", "milk 300ml", "ginger 10", "cinnamon 0.5tsp", "cloves 3", "pepper 3pinch", "honey 1tbsp"],
-    st: [["Vodu vař 5 minut se zázvorem, skořicí, hřebíčkem a pepřem.", "Simmer the water with the ginger, cinnamon, cloves and pepper for 5 minutes.", 5, "0 2 3 4 5"],
+    i: ["water 200ml", "milk 300ml", "ginger 10", "cinnamon 0.5tsp", "cloves 3", "pepper 3pinch", "honey 1tbsp", "black_tea 2", "cardamom 4"],
+    st: [["Kardamom rozmáčkni nožem. Vodu vař 5 minut se zázvorem, skořicí, hřebíčkem, kardamomem a pepřem.", "Crack the cardamom pods with a knife. Simmer the water with the ginger, cinnamon, cloves, cardamom and pepper for 5 minutes.", 5, "0 2 3 4 5 8"],
+      ["Přidej čaj a nech 3 minuty louhovat.", "Add the tea and let it brew for 3 minutes.", 3, "7"],
       ["Přidej mléko, prohřej, přeceď a oslaď medem.", "Add the milk, heat through, strain and sweeten with honey.", 3, "1 6"]] },
 
   { id: "pomeranc-mrkev-stava", n: ["Pomerančovo-mrkvová šťáva", "Orange and carrot juice"], s: 2, t: 10, d: 1, m: "drink", c: "int", k: "nocook",

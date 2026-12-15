@@ -103,12 +103,12 @@ export default [
       ["Podávej s vejci a bramborami.", "Serve with the eggs and potatoes.", 0, ""]] },
 
   { id: "houbovy-kuba", n: ["Houbový kuba", "Kuba: barley with mushrooms"], s: 4, t: 60, d: 1, m: "main", c: "cz", k: "classic budget oven festive",
-    i: ["bulgur 250", "dried_mushrooms 30", "onion 2", "lard 40", "garlic 4", "marjoram 1tbsp", "caraway 1tsp", "salt tt", "pepper tt", "pickles 120?"],
-    st: [["Houby namoč na 20 minut do teplé vody. Kroupy (tady bulgur) uvař ve vodě doměkka a sceď.", "Soak the mushrooms in warm water for 20 minutes. Cook the barley (bulgur here) in water until tender and drain.", 20, "0 1"],
+    i: ["pearl_barley 250", "dried_mushrooms 30", "onion 2", "lard 40", "garlic 4", "marjoram 1tbsp", "caraway 1tsp", "salt tt", "pepper tt", "pickles 120?"],
+    st: [["Houby namoč na 20 minut do teplé vody. Kroupy propláchni a uvař ve vodě doměkka (asi 30 minut), sceď.", "Soak the mushrooms in warm water for 20 minutes. Rinse the barley, cook it in water until tender (about 30 minutes) and drain.", 30, "0 1"],
       ["Na sádle osmahni cibuli, přidej houby i s trochou vody a 5 minut duš.", "Fry the onion in the lard, add the mushrooms with a little of their water and stew for 5 minutes.", 8, "2 3"],
       ["Smíchej s kroupami, česnekem, majoránkou, kmínem, solí a pepřem.", "Mix with the barley, garlic, marjoram, caraway, salt and pepper.", 0, "4 5 6 7 8"],
       ["Dej do vymazaného pekáčku a zapeč na {180}, až nahoře zkřupne. Podávej s okurkou.", "Spread in a greased dish and bake at {180} until crisp on top. Serve with pickles.", 25, "9"]],
-    x: ["Tradičně se dělá z krup. Když je máš, použij je stejně jako bulgur.", "Traditionally made with pearl barley; use it like the bulgur if you have it."] },
+    x: ["Kroupy můžeš namočit přes noc, pak se uvaří za 15 minut. Kuba je tradiční štědrovečerní jídlo.", "Soak the barley overnight and it cooks in 15 minutes. Kuba is a traditional Czech Christmas Eve dish."] },
 
   { id: "sekana", n: ["Pečená sekaná s bramborovou kaší", "Czech meatloaf with mash"], s: 6, t: 80, d: 1, m: "main", c: "cz", k: "classic kids oven mealprep",
     i: ["mixed_mince 800", "roll 2", "milk 150ml", "onion 1", "garlic 3", "egg 2", "marjoram 2tsp", "salt 2tsp", "pepper tt", "mustard 1tbsp", "bacon 60", "potato 1200", "butter 50", "milk 200ml"],

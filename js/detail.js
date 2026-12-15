@@ -57,7 +57,8 @@ export function renderDetail(id) {
     ${r.x ? `<section class="tip"><b>${t("tip")}</b><p>${esc(L2(r.x))}</p></section>` : ""}
     <section class="card mine"><h2>${t("yourRating")}</h2><div class="stars" role="radiogroup" aria-label="${t("yourRating")}">${[1, 2, 3, 4, 5].map(v => `<button role="radio" aria-checked="${rt === v}" data-rt="${v}" aria-label="${v}/5" class="${v <= rt ? "on" : ""}">${v <= rt ? IC.starOn : IC.star}</button>`).join("")}</div>
       ${cc ? `<p class="small">${t("cookedTimes", { n: cc })}</p>` : ""}
-      <label class="fld"><span>${t("yourNote")}</span><textarea id="note" rows="2" maxlength="800" placeholder="${t("notePh")}">${esc(note)}</textarea></label></section>
+      <label class="fld"><span>${t("yourNote")}</span><textarea id="note" rows="2" maxlength="800" placeholder="${t("notePh")}">${esc(note)}</textarea></label>
+      ${r.own ? `<button class="btn ghost small" id="adjust">${IC.edit}${t("editRecipe")}</button>` : `<button class="btn ghost small" id="adjust">${IC.edit}${t("adjustMine")}</button><p class="small">${t("adjustMineS")}</p>`}</section>
     <p class="small center src">${r.own ? t("ownRecipe") : t("libRecipe")}</p>
   </div>`;
   const re = () => { const y = scrollY; renderDetail(id); scrollTo(0, y); };
@@ -67,6 +68,7 @@ export function renderDetail(id) {
   $("#s-plus").onclick = () => { serv[r.id] = clamp(n + 1, 1, 40); re(); };
   app.querySelectorAll("[data-tk]").forEach(b => b.onclick = () => { const i = +b.dataset.tk; if (tk.has(i)) tk.delete(i); else tk.add(i); b.setAttribute("aria-pressed", tk.has(i)); b.parentElement.classList.toggle("tk", tk.has(i)); });
   app.querySelectorAll("[data-rt]").forEach(b => b.onclick = () => { const v = +b.dataset.rt; setRate(r.id, v === rt ? 0 : v); re(); });
+  $("#adjust").onclick = () => go("edit/" + (r.own ? r.id : "copy:" + r.id));
   const nt = $("#note"); nt.onchange = nt.onblur = () => { const all = { ...notes() }; const v = nt.value.trim(); if (v) all[r.id] = v; else delete all[r.id]; S.set("notes", all); };
   $("#cook").onclick = () => startCooking(r, n);
   $("#toshop").onclick = () => { const undo = addToShop(r.id, n); toast(t("addedShop", { n }), () => { undo(); }); };

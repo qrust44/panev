@@ -1,7 +1,7 @@
 // Home ("What are you cooking today?"), search and filters, what I have at home, and My recipes.
 import {
   $, app, esc, IC, t, getLang, S, FOODS, norm, ST, saveST, allRecipes, byId, name, fitsMe, dietOK, avoidedIngs, score, todayNum, hash,
-  isFav, toggleFav, rates, cooked, pantry, ownList, tile, LOGO, nf, fmtTime, fmtClock, openSheet, closeSheet, toast, go, MEALS, CUISINES, L2, onSheetClose
+  isFav, toggleFav, rates, cooked, pantry, ownList, tile, LOGO, nf, fmtTime, fmtClock, openSheet, closeSheet, toast, go, MEALS, CUISINES, L2, onSheetClose, foodInDiet
 } from "./core.js";
 import { AISLES, STAPLES } from "./foods.js";
 import { shopCount } from "./shop.js";
@@ -114,7 +114,9 @@ export function renderHome(nav) {
   const { list, hidden } = results();
   const rod = browse ? recipeOfDay() : null;
   const fc = fCount(H.F);
-  const chipHTML = CHIPS.map(k => `<button class="chip" data-chip="${k}" aria-pressed="${H.chip === k}">${k === "pantry" ? IC.home : k === "fav" ? IC.heart : k === "foryou" ? IC.sparkle : ""}${t("chip_" + k)}</button>`).join("");
+  const mine = allRecipes().filter(r => H.showAll || fitsMe(r));
+  const chipHas = { quick: r => r.t <= 30, breakfast: r => r.m === "breakfast", soup: r => r.m === "soup", main: r => r.m === "main", salad: r => r.m === "salad", sweet: r => r.m === "dessert" || r.m === "baking", snack: r => ["snack", "side", "drink"].includes(r.m) };
+  const chipHTML = CHIPS.filter(k => k === H.chip || !chipHas[k] || mine.some(chipHas[k])).map(k => `<button class="chip" data-chip="${k}" aria-pressed="${H.chip === k}">${k === "pantry" ? IC.home : k === "fav" ? IC.heart : k === "foryou" ? IC.sparkle : ""}${t("chip_" + k)}</button>`).join("");
   let body = "";
   if (browse) {
     const fit = list;
@@ -205,7 +207,11 @@ function openFilters(re) {
   const F = structuredClone(H.F);
   const sh = openSheet(t("filters"), `<div id="fbody"></div>`, `<div class="row2"><button class="btn ghost" id="f-reset">${t("reset")}</button><button class="btn" id="f-ok"></button></div>`);
   const count = () => { const saved = H.F; H.F = F; const n = results().list.length; H.F = saved; sh.querySelector("#f-ok").textContent = t("showN", { n }); };
-  const pills = (key, vals, lab) => `<div class="pills">${vals.map(v => `<button class="pill" data-k="${key}" data-v="${v}" aria-pressed="${F[key].includes(v)}">${lab(v)}</button>`).join("")}</div>`;
+  // Only offer what changes something: no "vegetarian" for a vegetarian, no "soups" for a fruitarian.
+  const base = allRecipes().filter(r => H.showAll || fitsMe(r));
+  const test = { meal: (r, v) => r.m === v, cuisine: (r, v) => r.c === v, props: (r, v) => propOK(r, v) };
+  const useful = (key, v) => !test[key] || F[key].includes(v) || (base.some(r => test[key](r, v)) && !(key === "props" && base.every(r => test[key](r, v))));
+  const pills = (key, vals, lab) => `<div class="pills">${vals.filter(v => useful(key, v)).map(v => `<button class="pill" data-k="${key}" data-v="${v}" aria-pressed="${F[key].includes(v)}">${lab(v)}</button>`).join("")}</div>`;
   const one = (key, vals, lab) => `<div class="pills">${vals.map(v => `<button class="pill" data-one="${key}" data-v="${v}" aria-pressed="${F[key] === v}">${lab(v)}</button>`).join("")}</div>`;
   const foodChips = key => F[key].map(f => `<button class="pill on" data-rmf="${key}" data-v="${f}" aria-label="${t("remove")}">${esc(L2([FOODS[f].cs, FOODS[f].en]))} ${IC.x}</button>`).join("");
   const draw = () => {
@@ -222,8 +228,9 @@ function openFilters(re) {
     b.querySelectorAll("[data-k]").forEach(x => x.onclick = () => { const a = F[x.dataset.k], v = x.dataset.v; const i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else a.push(v); x.setAttribute("aria-pressed", i < 0); count(); });
     b.querySelectorAll("[data-one]").forEach(x => x.onclick = () => { F[x.dataset.one] = +x.dataset.v; b.querySelectorAll(`[data-one="${x.dataset.one}"]`).forEach(y => y.setAttribute("aria-pressed", y === x)); count(); });
     b.querySelectorAll("[data-rmf]").forEach(x => x.onclick = () => { F[x.dataset.rmf] = F[x.dataset.rmf].filter(f => f !== x.dataset.v); draw(); });
-    bindFoodPicker(b, "f-inc", id => { if (!F.inc.includes(id)) F.inc.push(id); draw(); }, () => F.inc);
-    bindFoodPicker(b, "f-exc", id => { if (!F.exc.includes(id)) F.exc.push(id); draw(); }, () => F.exc);
+    const off = () => H.showAll ? [] : Object.values(FOODS).filter(f => !foodInDiet(f)).map(f => f.id);
+    bindFoodPicker(b, "f-inc", id => { if (!F.inc.includes(id)) F.inc.push(id); draw(); }, () => [...F.inc, ...off()]);
+    bindFoodPicker(b, "f-exc", id => { if (!F.exc.includes(id)) F.exc.push(id); draw(); }, () => [...F.exc, ...off()]);
     count();
   };
   draw();
@@ -239,13 +246,14 @@ export function openPantry(after) {
   const sh = openSheet(t("pantryT"), `<p class="sub" style="margin:-4px 0 0">${t("pantryS")}</p><div id="pbody"></div>`, `<button class="btn" id="p-ok">${t("done")}</button>`);
   const draw = () => {
     const extra = [...set].filter(id => !PANTRY_COMMON.includes(id) && FOODS[id]);
-    const by = AISLES.map(a => [a, [...PANTRY_COMMON, ...extra].filter(id => FOODS[id]?.aisle === a)]).filter(([, l]) => l.length);
+    // Only what fits how you eat (plus anything you've already ticked).
+    const by = AISLES.map(a => [a, [...PANTRY_COMMON.filter(id => FOODS[id] && (foodInDiet(FOODS[id]) || set.has(id))), ...extra].filter(id => FOODS[id]?.aisle === a)]).filter(([, l]) => l.length);
     sh.querySelector("#pbody").innerHTML = `${by.map(([a, l]) => `<div class="fgrp"><h3>${t("aisle_" + a)}</h3><div class="pills">${l.map(id => `<button class="pill" data-pt="${id}" aria-pressed="${set.has(id)}">${esc(L2([FOODS[id].cs, FOODS[id].en]))}</button>`).join("")}</div></div>`).join("")}
       <div class="fgrp"><h3>${t("pantryMore")}</h3>${foodPicker("p-add", t("fIncPh"))}</div>
       <div class="row2"><button class="link" id="p-none">${t("pantryNone")}</button><button class="link" id="p-basic">${t("pantryBasic")}</button></div>`;
     const b = sh.querySelector("#pbody");
     b.querySelectorAll("[data-pt]").forEach(x => x.onclick = () => { const id = x.dataset.pt; if (set.has(id)) set.delete(id); else set.add(id); x.setAttribute("aria-pressed", set.has(id)); });
-    bindFoodPicker(b, "p-add", id => { set.add(id); draw(); }, () => [...set]);
+    bindFoodPicker(b, "p-add", id => { set.add(id); draw(); }, () => [...set, ...Object.values(FOODS).filter(f => !foodInDiet(f)).map(f => f.id)]);
     b.querySelector("#p-none").onclick = () => { set.clear(); draw(); };
     b.querySelector("#p-basic").onclick = () => { set.clear(); STAPLES.forEach(s => set.add(s)); draw(); };
   };
@@ -264,7 +272,7 @@ export function renderMine(nav) {
   const cookedList = Object.entries(C).map(([id, days]) => [byId(id), days]).filter(([r]) => r).sort((a, b) => (b[1].at(-1) || "").localeCompare(a[1].at(-1) || ""));
   let list = "";
   if (mineTab === "fav") list = favList.length ? `<ul class="rlist">${favList.map(r => rowHTML(r)).join("")}</ul>` : `<div class="empty">${IC.heart}<b>${t("favEmptyT")}</b><p>${t("favEmptyS")}</p></div>`;
-  if (mineTab === "own") list = `<a class="btn" href="#/edit/new">${IC.plus}${t("newRecipe")}</a>${own.length ? `<ul class="rlist">${own.map(r => rowHTML(r)).join("")}</ul>` : `<div class="empty">${IC.edit}<b>${t("ownEmptyT")}</b><p>${t("ownEmptyS")}</p></div>`}`;
+  if (mineTab === "own") list = `<div class="row2"><a class="btn" href="#/edit/new">${IC.plus}${t("newRecipe")}</a><a class="btn ghost" href="#/edit/pick">${IC.check}${t("fromIngs")}</a></div>${own.length ? `<ul class="rlist">${own.map(r => rowHTML(r)).join("")}</ul>` : `<div class="empty">${IC.edit}<b>${t("ownEmptyT")}</b><p>${t("ownEmptyS")}</p></div>`}`;
   if (mineTab === "cooked") list = cookedList.length ? `<ul class="rlist">${cookedList.map(([r, days]) => rowHTML(r, esc(t("cookedN", { n: days.length }) + " · " + new Date(days.at(-1)).toLocaleDateString(getLang() === "cs" ? "cs-CZ" : "en-GB", { day: "numeric", month: "short" }) + (R[r.id] ? " · ★ " + R[r.id] : "")))).join("")}</ul>` : `<div class="empty">${IC.pan}<b>${t("cookedEmptyT")}</b><p>${t("cookedEmptyS")}</p></div>`;
   app.innerHTML = `<div class="page mine"><header class="top"><h1>${t("nav_mine")}</h1></header>
     <div class="seg wide" role="tablist">${["fav", "own", "cooked"].map(k => `<button role="tab" data-mt="${k}" aria-pressed="${mineTab === k}" aria-selected="${mineTab === k}">${t("mine_" + k)}</button>`).join("")}</div>

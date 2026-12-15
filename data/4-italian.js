@@ -1,13 +1,13 @@
 // Italian. Own texts.
 export default [
   { id: "carbonara", n: ["Spaghetti carbonara", "Spaghetti carbonara"], s: 4, t: 20, d: 2, m: "main", c: "it", k: "classic",
-    i: ["pasta 400", "bacon 150", "egg_yolk 4", "egg 1", "parmesan 80", "pepper 1tsp", "salt tt"],
+    i: ["pasta 400", "bacon 150", "egg_yolk 4", "egg 1", "pecorino 80", "pepper 1tsp", "salt tt"],
     st: [["Těstoviny vař v hodně osolené vodě al dente.", "Cook the pasta in plenty of well-salted water until al dente.", 10, "0 6"],
       ["Mezitím opeč nakrájenou slaninu (ideálně guanciale) na suché pánvi dokřupava. Stáhni z ohně.", "Meanwhile fry the diced bacon (ideally guanciale) in a dry pan until crisp. Take off the heat.", 6, "1"],
       ["V misce rozšlehej žloutky, vejce, většinu sýra a hodně čerstvě mletého pepře.", "Whisk the yolks, egg, most of the cheese and lots of black pepper in a bowl.", 0, "2 3 4 5"],
       ["Těstoviny přendej ke slanině s trochou vody z vaření a promíchej. Pánev musí být mimo oheň, pak vmíchej vejce. Přidávej vodu z těstovin, dokud nevznikne lesklý krém.", "Move the pasta to the bacon pan, off the heat, with a splash of pasta water and toss. Stir in the egg mixture, adding pasta water until glossy and creamy.", 0, ""],
       ["Podávej hned se zbytkem sýra a pepřem.", "Serve at once with the rest of the cheese and more pepper.", 0, ""]],
-    x: ["Žádná smetana. Krém dělá vejce a voda z těstovin. Pánev nesmí být moc horká, jinak vejce srazíš.", "No cream: the eggs and pasta water make the sauce. Keep the pan off the heat or the eggs scramble."] },
+    x: ["Žádná smetana. Krém dělá vejce a voda z těstovin. Pánev nesmí být moc horká, jinak vejce srazíš. Římská klasika je s pecorinem, když ho nemáš, použij parmazán.", "No cream: the eggs and pasta water make the sauce. Keep the pan off the heat or the eggs scramble. The Roman classic uses pecorino; parmesan will do if you have none."] },
 
   { id: "bolognese", n: ["Ragù alla bolognese", "Bolognese ragù"], s: 6, t: 150, d: 2, m: "main", c: "it", k: "classic mealprep onepot",
     i: ["olive_oil 2tbsp", "onion 1", "carrot 1", "celery 2", "beef_mince 400", "pork_mince 200", "red_wine 150ml", "canned_tomato 800", "tomato_paste 2tbsp", "milk 150ml", "bay_leaf 1", "salt tt", "pepper tt", "pasta 500", "parmesan 60"],
@@ -56,11 +56,12 @@ export default [
       ["Peč na rozpáleném plechu 7–9 minut. Posyp bazalkou a pokap olejem.", "Bake on the hot tray for 7–9 minutes. Scatter with basil and a drizzle of oil.", 8, "8"]] },
 
   { id: "cacio-e-pepe", n: ["Cacio e pepe", "Cacio e pepe"], s: 2, t: 15, d: 2, m: "main", c: "it", k: "classic",
-    i: ["pasta 200", "parmesan 80", "pepper 2tsp", "butter 15", "salt tt"],
-    st: [["Těstoviny vař v menším množství osolené vody, aby byla škrobovitější.", "Cook the pasta in less salted water than usual so it gets starchy.", 9, "0 4"],
-      ["Pepř nasucho opraž na pánvi, přidej máslo a naběračku vody z těstovin.", "Toast the pepper in a dry pan, add the butter and a ladle of the pasta water.", 1, "2 3"],
-      ["Přidej těstoviny, stáhni z ohně a za stálého míchání přisypávej jemně nastrouhaný sýr. Přilévej vodu, až vznikne hladký krém.", "Add the pasta, take off the heat and toss while adding the finely grated cheese, with more water, until silky.", 0, "1"]],
-    x: ["Sýr přidávej mimo oheň. Na plotně se srazí do hrudek.", "Add the cheese off the heat or it clumps."] },
+    i: ["pasta 200", "pecorino 80", "pepper 2tsp", "salt tt"],
+    st: [["Těstoviny vař v menším množství osolené vody, aby byla škrobovitější.", "Cook the pasta in less salted water than usual so it gets starchy.", 9, "0 3"],
+      ["Sýr jemně nastrouhej a v misce ho rozmíchej s trochou vlažné vody z těstovin na hustou pastu.", "Grate the cheese finely and stir it in a bowl with a little lukewarm pasta water into a thick paste.", 0, "1"],
+      ["Pepř nasucho opraž na pánvi, přilij naběračku vody z těstovin a nech chvíli probublat.", "Toast the pepper in a dry pan, add a ladle of the pasta water and let it bubble.", 1, "2"],
+      ["Přidej těstoviny, chvilku je v pepři promíchej, stáhni z ohně a vmíchej sýrovou pastu. Přilévej vodu, až vznikne hladký krém.", "Add the pasta, toss it in the pepper, take off the heat and stir in the cheese paste, adding water until silky.", 0, ""]],
+    x: ["Pravé cacio e pepe je jen z pecorina, pepře a vody, bez másla a smetany. Sýr přidávej mimo oheň. Na plotně se srazí do hrudek.", "Real cacio e pepe is just pecorino, pepper and water, with no butter or cream. Add the cheese off the heat or it clumps."] },
 
   { id: "arrabbiata", n: ["Penne all'arrabbiata", "Penne all'arrabbiata"], s: 4, t: 25, d: 1, m: "main", c: "it", k: "budget",
     i: ["pasta 400", "olive_oil 3tbsp", "garlic 3", "chilli 2", "canned_tomato 800", "salt tt", "parsley 10", "parmesan 40?"],
@@ -74,11 +75,11 @@ export default [
       ["Prolož lístky bazalky, osol, opepři a zalij olejem (a kapkou balsamica).", "Tuck in basil leaves, season and drizzle with oil (and a little balsamic).", 0, "2 3 4 5 6"]],
     x: ["Rajčata musí být zralá a ne z lednice. Celá chuť stojí na nich.", "Use ripe tomatoes, never fridge-cold: they carry the whole dish."] },
 
-  { id: "gnocchi-maslo-salvej", n: ["Gnocchi s máslem, špenátem a parmazánem", "Gnocchi with butter, spinach and parmesan"], s: 2, t: 15, d: 1, m: "main", c: "it", k: "",
-    i: ["gnocchi 500", "butter 40", "garlic 1", "spinach 100", "parmesan 40", "pepper tt", "salt tt", "lemon 0.25?"],
+  { id: "gnocchi-maslo-salvej", n: ["Gnocchi s máslem a šalvějí", "Gnocchi with sage butter"], s: 2, t: 15, d: 1, m: "main", c: "it", k: "",
+    i: ["gnocchi 500", "butter 50", "garlic 1", "sage 6", "parmesan 40", "pepper tt", "salt tt", "lemon 0.25?"],
     st: [["Gnocchi uvař v osolené vodě, dokud nevyplavou, a sceď je.", "Boil the gnocchi in salted water until they float, then drain.", 3, "0 6"],
-      ["Na pánvi rozpusť máslo, nech ho lehce zezlátnout a přidej česnek.", "Melt the butter in a pan until lightly golden and add the garlic.", 2, "1 2"],
-      ["Přidej gnocchi, opeč je dozlatova, pak vmíchej špenát a nech zavadnout. Posyp parmazánem a pepřem a pokap citronem.", "Add the gnocchi and fry until golden, then stir in the spinach to wilt. Finish with parmesan, pepper and lemon.", 4, "3 4 5 7"]] },
+      ["Na pánvi rozpusť máslo, přidej rozmáčknutý česnek a lístky šalvěje a nech je v pěnícím másle zkřupnout, až máslo voní oříškově.", "Melt the butter in a pan, add the crushed garlic and the sage leaves and let them crisp in the foaming butter until it smells nutty.", 3, "1 2 3"],
+      ["Přidej gnocchi a opeč je v másle dozlatova. Posyp parmazánem a pepřem a pokap citronem.", "Add the gnocchi and fry in the butter until golden. Finish with parmesan, pepper and lemon.", 4, "4 5 7"]] },
 
   { id: "puttanesca", n: ["Spaghetti alla puttanesca", "Spaghetti alla puttanesca"], s: 4, t: 25, d: 1, m: "main", c: "it", k: "",
     i: ["pasta 400", "olive_oil 3tbsp", "garlic 3", "anchovy 4pc", "chilli_flakes 0.5tsp", "canned_tomato 800", "olives 80", "capers 2tbsp", "parsley 10", "salt tt"],

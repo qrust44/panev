@@ -1,6 +1,6 @@
 // The recipe library and everything worked out from ingredients: nutrition per serving, which diets a
 // recipe fits, allergens, the weight of a portion and how much of it is fruit and veg.
-import { FOODS, DIET_KINDS, isFV, norm } from "./foods.js";
+import { FOODS, DIET_KINDS, DIET_NOFLAGS, isFV, norm } from "./foods.js";
 import B from "../data/1-breakfast.js";
 import S from "../data/2-soups.js";
 import CZ from "../data/3-czech.js";
@@ -11,6 +11,11 @@ import SA from "../data/7-salads-sides.js";
 import FI from "../data/8-fish-special.js";
 import DE from "../data/9-desserts.js";
 import SN from "../data/10-snacks-drinks.js";
+import M1 from "../data/11-more-breakfast-soups.js";
+import M2 from "../data/12-more-czech-italian.js";
+import M3 from "../data/13-more-asian.js";
+import M4 from "../data/14-more-world-veg.js";
+import M5 from "../data/15-more-sweet-sides-drinks.js";
 
 // Units an amount can be in. "tt" = to taste (no amount).
 export const FRY = 0.15;
@@ -58,7 +63,7 @@ export function prep(r, own = false) {
   const portion = Math.round(total / r.s);
   const net = per.c - per.fib;
   const fits = {};
-  for (const [d, allowed] of Object.entries(DIET_KINDS)) fits[d] = !allowed || [...kinds].every(k => allowed.includes(k));
+  for (const [d, allowed] of Object.entries(DIET_KINDS)) fits[d] = !allowed || ([...kinds].every(k => allowed.includes(k)) && !(DIET_NOFLAGS[d] || []).some(x => flags.has(x)));
   fits.lowcarb = net <= 25 && per.sug <= 12 && per.kcal > 0;
   fits.keto = net <= 10 && per.kcal > 0 && !kinds.has("grain") && !kinds.has("sugar");
   // Free-text ingredients in your own recipes: we can't know, so they never claim a diet they might break.
@@ -80,6 +85,6 @@ export function prep(r, own = false) {
   };
 }
 
-const RAW = [...B, ...S, ...CZ, ...IT, ...AS, ...W, ...SA, ...FI, ...DE, ...SN];
-export const LIB = RAW.map(r => prep(r));
+const RAW = [...B, ...S, ...CZ, ...IT, ...AS, ...W, ...SA, ...FI, ...DE, ...SN, ...M1, ...M2, ...M3, ...M4, ...M5];
+export const LIB = RAW.map((r, i) => ({ ...prep(r), no: i + 1 }));
 export const LIB_BY_ID = Object.fromEntries(LIB.map(r => [r.id, r]));

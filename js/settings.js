@@ -1,7 +1,7 @@
 // Settings, and the preference panels shared with the first-run guide.
 import {
   $, app, esc, IC, t, getLang, setLang, S, FOODS, ST, saveST, reloadST, resetST, VERSION, openSheet, closeSheet, toast, go, render, L2,
-  creditsHTML, bindSupport, standalone, installBlock, bindInstall, stopGuide, onSheetClose, AVOID, CUISINES, download, clamp, sheetEl
+  creditsHTML, bindSupport, LOOKS, applyLook, avoidCovered, foodInDiet, allRecipes, fitsMe, standalone, installBlock, bindInstall, stopGuide, onSheetClose, AVOID, CUISINES, download, clamp, sheetEl
 } from "./core.js";
 import { DIETS } from "./foods.js";
 import { detectLang } from "./i18n.js";
@@ -16,17 +16,20 @@ export const PANELS = {
     bind: (root, p, redraw) => root.querySelectorAll("[data-diet]").forEach(b => b.onclick = () => { p.diet = b.dataset.diet; root.querySelectorAll("[data-diet]").forEach(x => x.setAttribute("aria-checked", x === b)); redraw?.(); })
   },
   avoid: {
-    html: p => `<div class="pills">${Object.keys(AVOID).map(a => `<button class="pill" data-av="${a}" aria-pressed="${p.avoid.includes(a)}">${t("av_" + a)}</button>`).join("")}</div>
-      <div class="fgrp"><h3>${t("avoidFoodsT")}</h3><div class="pills" id="avf">${p.avoidFoods.map(f => FOODS[f] ? `<button class="pill on" data-rmav="${f}" aria-label="${t("remove")}">${esc(L2([FOODS[f].cs, FOODS[f].en]))} ${IC.x}</button>` : "").join("")}</div>
-      <div class="fpick"><label class="search sm">${IC.search}<input id="av-add" type="search" placeholder="${t("avoidFoodsPh")}" autocomplete="off"></label><div class="sugg" id="av-add-s"></div></div></div>`,
+    html: p => { const cov = Object.keys(AVOID).filter(a => avoidCovered(a, p.diet));
+      return `<div class="pills">${Object.keys(AVOID).filter(a => !cov.includes(a)).map(a => `<button class="pill" data-av="${a}" aria-pressed="${p.avoid.includes(a)}">${t("av_" + a)}</button>`).join("")}</div>
+      ${cov.length ? `<p class="small">${t("avCovered", { d: t("diet_" + p.diet).toLowerCase(), list: cov.map(a => (t("avA_" + a) === "avA_" + a ? t("av_" + a) : t("avA_" + a)).toLowerCase()).join(", ") })}</p>` : ""}
+      <div class="fgrp"><h3>${t("avoidFoodsT")}</h3><div class="pills" id="avf">${p.avoidFoods.map(f => FOODS[f] && foodInDiet(FOODS[f], p.diet) ? `<button class="pill on" data-rmav="${f}" aria-label="${t("remove")}">${esc(L2([FOODS[f].cs, FOODS[f].en]))} ${IC.x}</button>` : "").join("")}</div>
+      <div class="fpick"><label class="search sm">${IC.search}<input id="av-add" type="search" placeholder="${t("avoidFoodsPh")}" autocomplete="off"></label><div class="sugg" id="av-add-s"></div></div></div>`; },
     bind: (root, p, redraw) => {
       root.querySelectorAll("[data-av]").forEach(b => b.onclick = () => { const a = b.dataset.av, i = p.avoid.indexOf(a); if (i >= 0) p.avoid.splice(i, 1); else p.avoid.push(a); b.setAttribute("aria-pressed", i < 0); });
       root.querySelectorAll("[data-rmav]").forEach(b => b.onclick = () => { p.avoidFoods = p.avoidFoods.filter(f => f !== b.dataset.rmav); redraw(); });
-      bindFoodPicker(root, "av-add", id => { if (!p.avoidFoods.includes(id)) p.avoidFoods.push(id); redraw(); }, () => p.avoidFoods);
+      bindFoodPicker(root, "av-add", id => { if (!p.avoidFoods.includes(id)) p.avoidFoods.push(id); redraw(); }, () => [...p.avoidFoods, ...Object.values(FOODS).filter(f => !foodInDiet(f, p.diet)).map(f => f.id)]);
     }
   },
   cuisines: {
-    html: p => `<div class="pills">${CUISINES.filter(c => c !== "int").map(c => `<button class="pill" data-cu="${c}" aria-pressed="${p.cuisines.includes(c)}">${t("c_" + c)}</button>`).join("")}</div><p class="small">${t("cuisinesNote")}</p>`,
+    html: p => { const st = { ...ST, ...p }, n = {}; for (const r of allRecipes()) if (fitsMe(r, st)) n[r.c] = (n[r.c] || 0) + 1;
+      return `<div class="pills">${CUISINES.filter(c => c !== "int" && (n[c] || p.cuisines.includes(c))).map(c => `<button class="pill" data-cu="${c}" aria-pressed="${p.cuisines.includes(c)}">${t("c_" + c)} <small>${n[c] || 0}</small></button>`).join("")}</div><p class="small">${t("cuisinesNote")}</p>`; },
     bind: (root, p) => root.querySelectorAll("[data-cu]").forEach(b => b.onclick = () => { const c = b.dataset.cu, i = p.cuisines.indexOf(c); if (i >= 0) p.cuisines.splice(i, 1); else p.cuisines.push(c); b.setAttribute("aria-pressed", i < 0); })
   },
   kitchen: {
@@ -40,13 +43,13 @@ export const PANELS = {
     }
   },
   goals: {
-    html: p => `<div class="opts">${GOALS.map(g => `<button class="opt" role="checkbox" aria-checked="${p.goals.includes(g)}" data-go="${g}"><b>${t("goal_" + g)}</b><small>${t("goal_" + g + "_d")}</small><i class="tick sq"></i></button>`).join("")}</div>`,
+    html: p => `<div class="opts">${GOALS.filter(g => !(g === "veggie" && p.diet === "carni") || p.goals.includes(g)).map(g => `<button class="opt" role="checkbox" aria-checked="${p.goals.includes(g)}" data-go="${g}"><b>${t("goal_" + g)}</b><small>${t("goal_" + g + "_d")}</small><i class="tick sq"></i></button>`).join("")}</div>`,
     bind: (root, p) => root.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { const g = b.dataset.go, i = p.goals.indexOf(g); if (i >= 0) p.goals.splice(i, 1); else p.goals.push(g); b.setAttribute("aria-checked", i < 0); })
   }
 };
 export const prefSummary = k => {
   if (k === "diet") return t("diet_" + ST.diet);
-  if (k === "avoid") { const n = ST.avoid.length + ST.avoidFoods.length; return n ? [...ST.avoid.map(a => t("av_" + a)), ...ST.avoidFoods.map(f => FOODS[f] ? L2([FOODS[f].cs, FOODS[f].en]) : "")].filter(Boolean).slice(0, 3).join(", ") + (n > 3 ? "…" : "") : t("nothing"); }
+  if (k === "avoid") { const av = ST.avoid.filter(a => !avoidCovered(a)), af = ST.avoidFoods.filter(f => FOODS[f] && foodInDiet(FOODS[f])), n = av.length + af.length; return n ? [...av.map(a => t("av_" + a)), ...af.map(f => L2([FOODS[f].cs, FOODS[f].en]))].filter(Boolean).slice(0, 3).join(", ") + (n > 3 ? "…" : "") : t("nothing"); }
   if (k === "cuisines") return ST.cuisines.length ? ST.cuisines.map(c => t("c_" + c)).slice(0, 3).join(", ") + (ST.cuisines.length > 3 ? "…" : "") : t("allCuisines");
   if (k === "kitchen") return `${ST.maxTime ? t("upTo", { n: ST.maxTime }) : t("kTimeAny")} · ${t("skill_" + ST.skill)} · ${ST.serv} ${t("servShort")}`;
   if (k === "goals") return ST.goals.length ? ST.goals.map(g => t("goal_" + g)).slice(0, 3).join(", ") + (ST.goals.length > 3 ? "…" : "") : t("nothing");
@@ -69,6 +72,7 @@ export function renderSettings(nav, sub) {
       ${row("pantry", IC.home, t("pantryT"), t("pantryN", { n: (S.get("pantry", null) ?? []).length || 0 }))}</section>
     <section class="setgrp"><h2>${t("language")}</h2><div class="seg wide" role="group" aria-label="${t("language")}"><button data-l="cs" aria-pressed="${getLang() === "cs"}">Čeština</button><button data-l="en" aria-pressed="${getLang() === "en"}">English</button></div></section>
     <section class="setgrp"><h2>${t("units")}</h2><div class="seg wide" role="group" aria-label="${t("units")}">${["metric", "uk", "us"].map(u => `<button data-un="${u}" aria-pressed="${ST.units === u}">${t("u_" + u)}</button>`).join("")}</div><p class="small">${t("u_" + ST.units + "_d")}</p></section>
+    <section class="setgrp"><h2>${t("look")}</h2><div class="seg wide" role="group" aria-label="${t("look")}">${LOOKS.map(l => `<button data-lk="${l}" aria-pressed="${(ST.look || "system") === l}">${t("look_" + l)}</button>`).join("")}</div><p class="small">${t("look_d")}</p></section>
     <section class="setgrp sousto"><h2>Sousto</h2><p>${t("soustoAbout")}</p>
       <div class="tglrow"><span>${t("soustoToggle")}</span><button class="tgl" id="so-tgl" role="switch" aria-checked="${ST.sousto}" aria-label="${t("soustoToggle")}"><i></i></button></div>
       <p class="small">${t("soustoHow")}</p><a class="link" href="https://sousto.hrot.org/" target="_blank" rel="noopener">sousto.hrot.org ${IC.ext}</a></section>
@@ -83,6 +87,7 @@ export function renderSettings(nav, sub) {
   ["diet", "avoid", "cuisines", "kitchen", "goals"].forEach(k => $("#pf-" + k).onclick = () => editPref(k, re));
   $("#pantry").onclick = () => openPantry(re);
   app.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { setLang(b.dataset.l); ST.lang = b.dataset.l; saveST(); re(); });
+  app.querySelectorAll("[data-lk]").forEach(b => b.onclick = () => { ST.look = b.dataset.lk; saveST(); applyLook(); re(); });
   app.querySelectorAll("[data-un]").forEach(b => b.onclick = () => { ST.units = b.dataset.un; saveST(); re(); });
   $("#so-tgl").onclick = () => { ST.sousto = !ST.sousto; saveST(); re(); toast(t(ST.sousto ? "soustoOn" : "soustoOff")); };
   const io = $("#inst-open"); if (io) io.onclick = () => { const sh = openSheet(t("installT"), `<p class="sub" style="margin:-4px 0 0">${t("installS")}</p>${installBlock()}`); bindInstall(sh, () => closeSheet()); onSheetClose(stopGuide); };

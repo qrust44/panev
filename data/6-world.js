@@ -101,10 +101,10 @@ export default [
       ["Vrať zeleninu, osol, opepři a duš 20 minut. Vmíchej bazalku. Podávej s bagetou.", "Return the vegetables, season and simmer 20 minutes. Stir in the basil and serve with baguette.", 20, "9 10 11 12"]] },
 
   { id: "paella", n: ["Paella s kuřetem a krevetami", "Chicken and shrimp paella"], s: 4, t: 55, d: 2, m: "main", c: "es", k: "festive onepot",
-    i: ["olive_oil 3tbsp", "chicken_thigh 400", "chorizo 80", "onion 1", "bell_pepper 1", "garlic 3", "smoked_paprika 1tsp", "turmeric 0.5tsp", "canned_tomato 200", "risotto_rice 300", "chicken_stock 900ml", "shrimp 250", "peas 100", "lemon 1", "parsley 10", "salt tt"],
+    i: ["olive_oil 3tbsp", "chicken_thigh 400", "chorizo 80", "onion 1", "bell_pepper 1", "garlic 3", "smoked_paprika 1tsp", "saffron 1pinch", "canned_tomato 200", "risotto_rice 300", "chicken_stock 900ml", "shrimp 250", "peas 100", "lemon 1", "parsley 10", "salt tt"],
     st: [["Ve velké pánvi na oleji opeč kuře na kousky a chorizo dozlatova.", "In a wide pan brown the chicken pieces and chorizo in the oil.", 8, "0 1 2"],
-      ["Přidej cibuli, papriku a česnek, pak papriku, kurkumu a rajčata a 5 minut povař.", "Add the onion, pepper and garlic, then the paprika, turmeric and tomatoes and cook 5 minutes.", 5, "3 4 5 6 7 8"],
-      ["Rovnoměrně rozsyp rýži, zalij horkým vývarem, osol a už nemíchej. Vař 15 minut.", "Scatter the rice evenly, pour over the hot stock, season and don't stir again. Cook 15 minutes.", 15, "9 10 15"],
+      ["Šafrán namoč do lžíce horkého vývaru. Do pánve přidej cibuli, papriku a česnek, pak uzenou papriku a rajčata a 5 minut povař.", "Soak the saffron in a spoonful of hot stock. Add the onion, pepper and garlic to the pan, then the paprika and tomatoes and cook 5 minutes.", 5, "3 4 5 6 7 8"],
+      ["Rovnoměrně rozsyp rýži, zalij horkým vývarem se šafránem, osol a už nemíchej. Vař 15 minut.", "Scatter the rice evenly, pour over the hot stock with the saffron, season and don't stir again. Cook 15 minutes.", 15, "9 10 15 7"],
       ["Navrch rozlož krevety a hrášek a vař dalších 5 minut, až rýže vsákne vývar a dole se lehce připeče.", "Lay the shrimp and peas on top and cook 5 more minutes until the stock is absorbed and the bottom lightly toasts.", 5, "11 12"],
       ["Nech 5 minut odpočinout pod utěrkou. Podávej s citronem a petrželkou.", "Rest 5 minutes under a cloth. Serve with lemon and parsley.", 5, "13 14"]] },
 
@@ -172,8 +172,8 @@ export default [
       ["Maso dej do pekáče, navrch rozetři kaši, posyp sýrem a peč na {200} 25 minut dozlatova.", "Spoon the meat into a dish, spread the mash on top, sprinkle with cheese and bake at {200} for 25 minutes until golden.", 25, "13"]] },
 
   { id: "quiche-lorraine", n: ["Quiche lorraine", "Quiche Lorraine"], s: 6, t: 75, d: 2, m: "main", c: "fr", k: "oven classic",
-    i: ["puff_pastry 275", "bacon 150", "onion 1", "egg 4", "cream 250ml", "milk 100ml", "emmental 120", "nutmeg 1pinch", "salt tt", "pepper tt"],
-    st: [["Těstem vylož formu (průměr {cm24}), propíchej vidličkou a předpeč 12 minut na {200}.", "Line a tin ({cm24} across) with the pastry, prick it and blind-bake 12 minutes at {200}.", 12, "0"],
+    i: ["shortcrust 300", "bacon 150", "onion 1", "egg 4", "cream 250ml", "milk 100ml", "emmental 120", "nutmeg 1pinch", "salt tt", "pepper tt"],
+    st: [["Křehkým těstem vylož formu (průměr {cm24}), propíchej vidličkou, zatěžkej pečicím papírem s luštěninami a předpeč 15 minut na {200}.", "Line a tin ({cm24} across) with the shortcrust, prick it, weigh it down with baking paper and dried beans and blind-bake 15 minutes at {200}.", 15, "0"],
       ["Slaninu a cibuli opeč dozlatova.", "Fry the bacon and onion until golden.", 6, "1 2"],
       ["Rozšlehej vejce se smetanou, mlékem, muškátem, solí a pepřem.", "Whisk the eggs with the cream, milk, nutmeg, salt and pepper.", 0, "3 4 5 7 8 9"],
       ["Na těsto rozlož slaninu a sýr, zalij vejci a peč na {180} 30 minut, až náplň ztuhne.", "Scatter the bacon and cheese over the pastry, pour in the egg mix and bake at {180} for 30 minutes until set.", 30, "6"]] },

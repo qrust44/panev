@@ -21,11 +21,12 @@ export default [
       ["Vmíchej do čočky se špenátem a dochuť limetkou a solí. Podávej s rýží.", "Stir it into the lentils with the spinach and season with lime and salt. Serve with rice.", 12, "11 12 13 14"]] },
 
   { id: "pad-thai", n: ["Pad thai s krevetami", "Shrimp pad thai"], s: 2, t: 25, d: 2, m: "main", c: "th", k: "classic",
-    i: ["rice_noodles 160", "shrimp 200", "egg 2", "oil 2tbsp", "garlic 2", "spring_onion 3", "fish_sauce 2tbsp", "brown_sugar 1tbsp", "lime 1", "tomato_paste 1tsp", "soy_sauce 1tbsp", "peanuts 40", "chilli_flakes 0.5tsp", "coriander 5?"],
-    st: [["Nudle namoč do horké vody na 8 minut a sceď. Smíchej rybí omáčku, cukr, šťávu z půl limetky, protlak a sójovku.", "Soak the noodles in hot water for 8 minutes and drain. Mix the fish sauce, sugar, juice of half the lime, tomato paste and soy sauce.", 8, "0 6 7 8 9 10"],
+    i: ["rice_noodles 160", "shrimp 200", "egg 2", "oil 2tbsp", "garlic 2", "spring_onion 3", "fish_sauce 2tbsp", "brown_sugar 1tbsp", "lime 1", "tamarind 1tbsp", "soy_sauce 1tbsp", "peanuts 40", "chilli_flakes 0.5tsp", "coriander 5?", "bean_sprouts 100"],
+    st: [["Nudle namoč do horké vody na 8 minut a sceď. Smíchej rybí omáčku, cukr, šťávu z půl limetky, tamarind a sójovku.", "Soak the noodles in hot water for 8 minutes and drain. Mix the fish sauce, sugar, juice of half the lime, tamarind and soy sauce.", 8, "0 6 7 8 9 10"],
       ["V rozpáleném woku na oleji krátce opeč česnek a krevety, odsuň je na kraj a rozmíchej vejce.", "In a very hot wok, fry the garlic and shrimp briefly in the oil, push aside and scramble the eggs.", 3, "1 2 3 4"],
-      ["Přidej nudle a omáčku a za stálého promíchávání smaž 2 minuty. Přidej jarní cibulku.", "Add the noodles and sauce and toss for 2 minutes. Add the spring onions.", 2, "5"],
-      ["Podávej s praženými arašídy, chilli, koriandrem a měsíčky limetky.", "Serve with chopped roasted peanuts, chilli, coriander and lime wedges.", 0, "11 12 13 8"]] },
+      ["Přidej nudle a omáčku a za stálého promíchávání smaž 2 minuty. Přidej jarní cibulku a většinu klíčků.", "Add the noodles and sauce and toss for 2 minutes. Add the spring onions and most of the bean sprouts.", 2, "5 14"],
+      ["Podávej s praženými arašídy, chilli, koriandrem, zbytkem syrových klíčků a měsíčky limetky.", "Serve with chopped roasted peanuts, chilli, coriander, the rest of the raw sprouts and lime wedges.", 0, "11 12 13 8 14"]],
+    x: ["Kyselost dává pad thai tamarind, ne kečup ani protlak. Pasta vydrží v lednici měsíce.", "The sourness in pad thai comes from tamarind, not ketchup or tomato paste. The paste keeps for months in the fridge."] },
 
   { id: "zelene-kari", n: ["Thajské zelené kari s kuřetem", "Thai green curry with chicken"], s: 4, t: 30, d: 1, m: "main", c: "th", k: "onepot",
     i: ["chicken_thigh 600", "curry_paste 3tbsp", "coconut_milk 400ml", "oil 1tbsp", "eggplant 1", "green_beans 150", "fish_sauce 2tbsp", "brown_sugar 1tsp", "lime 1", "basil 15", "rice 300", "chicken_stock 200ml"],
@@ -35,10 +36,10 @@ export default [
       ["Dochuť rybí omáčkou, cukrem a limetkou, vmíchej bazalku. Podávej s rýží.", "Season with fish sauce, sugar and lime and stir in the basil. Serve with rice.", 12, "6 7 8 9 10"]] },
 
   { id: "kung-pao", n: ["Kuře kung pao", "Kung pao chicken"], s: 3, t: 25, d: 2, m: "main", c: "cn", k: "classic",
-    i: ["chicken_breast 500", "soy_sauce 3tbsp", "cornstarch 1tbsp", "rice_vinegar 1tbsp", "sugar 1tbsp", "oil 2tbsp", "chilli 4", "garlic 3", "ginger 15", "spring_onion 3", "peanuts 60", "sesame_oil 1tsp", "water 3tbsp", "rice 240"],
+    i: ["chicken_breast 500", "soy_sauce 3tbsp", "cornstarch 1tbsp", "rice_vinegar 1tbsp", "sugar 1tbsp", "oil 2tbsp", "chilli 4", "garlic 3", "ginger 15", "spring_onion 3", "peanuts 60", "sesame_oil 1tsp", "water 3tbsp", "rice 240", "sichuan_pepper 0.5tsp"],
     st: [["Kuře nakrájej na kostičky a promíchej s 1 lžící sójovky a polovinou škrobu.", "Dice the chicken and mix with 1 tbsp soy sauce and half the cornstarch.", 0, "0 1 2"],
       ["Na omáčku smíchej zbytek sójovky, ocet, cukr, škrob a vodu.", "For the sauce, mix the rest of the soy sauce, vinegar, sugar, cornstarch and water.", 0, "1 2 3 4 12"],
-      ["V rozpáleném woku opeč kuře dozlatova a vyndej. Na oleji krátce osmahni chilli, česnek, zázvor a cibulku.", "Fry the chicken in a hot wok until golden and set aside. Briefly fry the chillies, garlic, ginger and spring onions.", 6, "5 6 7 8 9"],
+      ["V rozpáleném woku opeč kuře dozlatova a vyndej. Na oleji krátce osmahni sečuánský pepř a sušené chilli, pak česnek, zázvor a cibulku.", "Fry the chicken in a hot wok until golden and set aside. Briefly fry the Sichuan pepper and dried chillies, then the garlic, ginger and spring onions.", 6, "5 6 7 8 9 14"],
       ["Vrať kuře, přilij omáčku a za míchání nech zhoustnout. Vmíchej arašídy a sezamový olej. Podávej s rýží.", "Return the chicken, add the sauce and toss until glossy. Stir in the peanuts and sesame oil. Serve with rice.", 2, "10 11 13"]] },
 
   { id: "smazena-ryze", n: ["Smažená rýže s vejcem a zeleninou", "Egg fried rice"], s: 2, t: 15, d: 1, m: "main", c: "cn", k: "budget",
@@ -77,12 +78,12 @@ export default [
       ["Přilij sójovku se sirupem a octem, vrať tofu a promíchej. Posyp sezamem a podávej s rýží.", "Add the soy sauce, syrup and vinegar, return the tofu and toss. Sprinkle with sesame and serve with rice.", 12, "7 8 9 10 11"]] },
 
   { id: "mapo-tofu", n: ["Mapo tofu", "Mapo tofu"], s: 3, t: 25, d: 2, m: "main", c: "cn", k: "",
-    i: ["tofu 400", "pork_mince 150", "oil 1tbsp", "garlic 3", "ginger 10", "gochujang 1tbsp", "chilli_flakes 1tsp", "soy_sauce 2tbsp", "chicken_stock 250ml", "cornstarch 1tbsp", "spring_onion 2", "rice 240"],
+    i: ["tofu 400", "pork_mince 150", "oil 1tbsp", "garlic 3", "ginger 10", "doubanjiang 2tbsp", "chilli_flakes 1tsp", "soy_sauce 1tbsp", "chicken_stock 250ml", "cornstarch 1tbsp", "spring_onion 2", "rice 240", "sichuan_pepper 1tsp"],
     st: [["Tofu nakrájej na kostky a 2 minuty spař v osolené vodě, bude pevnější.", "Cube the tofu and blanch 2 minutes in salted water to firm it up.", 2, "0"],
-      ["Na oleji opeč maso dokřupava, přidej česnek, zázvor, pastu a chilli.", "Fry the pork in the oil until crisp, then add the garlic, ginger, chilli paste and flakes.", 5, "1 2 3 4 5 6"],
+      ["Sečuánský pepř opraž nasucho, až zavoní, a rozdrť. Na oleji pak opeč maso dokřupava, přidej doubanjiang a smaž, až olej zčervená. Přidej česnek, zázvor a chilli.", "Toast the Sichuan pepper in a dry pan until fragrant and crush it. Fry the pork in the oil until crisp, add the doubanjiang and fry until the oil turns red. Add the garlic, ginger and chilli.", 5, "12 1 2 3 4 5 6"],
       ["Přilij vývar a sójovku, opatrně vlož tofu a 5 minut vař. Zahusti škrobem rozmíchaným ve vodě.", "Add the stock and soy sauce, slide in the tofu and simmer 5 minutes. Thicken with the cornstarch mixed in water.", 5, "7 8 9"],
-      ["Posyp jarní cibulkou a podávej s rýží.", "Scatter with spring onion and serve with rice.", 12, "10 11"]],
-    x: ["Originál používá sečuánský pepř a pastu doubanjiang. Když je seženeš, přidej je.", "The original uses Sichuan pepper and doubanjiang; add them if you can find them."] },
+      ["Posyp jarní cibulkou a drceným sečuánským pepřem a podávej s rýží.", "Scatter with spring onion and the crushed Sichuan pepper and serve with rice.", 12, "10 11 12"]],
+    x: ["Doubanjiang (pixianská fazolová pasta) a sečuánský pepř, který lehce brní na jazyku, dělají mapo tofu. Seženeš je v asijských obchodech.", "Doubanjiang (Pixian chilli bean paste) and the tingling Sichuan pepper are what make mapo tofu. Find them in Asian shops."] },
 
   { id: "poke-losos", n: ["Poke bowl s lososem", "Salmon poke bowl"], s: 2, t: 25, d: 1, m: "main", c: "us", k: "",
     i: ["rice 150", "rice_vinegar 1tbsp", "salmon 250", "soy_sauce 2tbsp", "sesame_oil 1tsp", "avocado 1", "cucumber 0.5", "mango 0.5", "spring_onion 1", "sesame 1tsp", "nori 1"],

@@ -10,7 +10,8 @@
 //  unit: how it's normally measured: g, ml or pc
 //  cooked ×weight: dry grains and pulses grow when cooked (the portion weight sent to Sousto uses it)
 //  cup: 1 = in US units shown in cups
-//  piece words: "cs one,few,many;en one,other" when "ks" / "pcs" would read badly
+//  piece words: "cs one,few,many[,fraction];en one,other" when "ks" / "pcs" would read badly. The 4th Czech
+//               form is for fractions ("½ sáčku") when it differs from the 2–4 form
 const ROWS = `
 chicken_breast|Kuřecí prsa|Chicken breast|110 23 0 1.5 0 0 0.15|meat|poultry||g
 chicken_thigh|Kuřecí stehna bez kosti|Boneless chicken thighs|150 19 0 8 0 0 0.2|meat|poultry||g
@@ -63,17 +64,17 @@ emmental|Ementál|Emmental or Gruyère|380 28 0 29 0 0 0.6|dairy|dairy|M|g
 feta|Feta|Feta|265 14 4 21 0 4 2.7|dairy|dairy|M|g
 paneer|Paneer|Paneer|300 18 3 24 0 3 0.05|dairy|dairy|M|g
 egg|Vejce|Eggs|140 12.5 0.7 9.5 0 0.4 0.35|dairy|egg|E|pc|55
-egg_yolk|Žloutek|Egg yolks|320 16 3.6 27 0 0.6 0.1|dairy|egg|E|pc|18||||žloutek,žloutky,žloutků;yolk,yolks
+egg_yolk|Žloutek|Egg yolks|320 16 3.6 27 0 0.6 0.1|dairy|egg|E|pc|18||||žloutek,žloutky,žloutků,žloutku;yolk,yolks
 yeast|Droždí čerstvé|Fresh yeast|100 12 10 1 7 0 0|dairy|other||g|42
 coconut_milk|Kokosové mléko|Coconut milk|180 1.6 3 18 0 2.5 0.05|world|fruit||ml||15||1
 plant_milk|Rostlinný nápoj (ovesný nebo sójový)|Plant milk (oat or soy)|45 1 6 1.5 0.5 3.5 0.1|dairy|other||ml||15||1
 onion|Cibule|Onion|40 1.1 9 0.1 1.7 4.2 0|veg|veg||pc|120
 red_onion|Červená cibule|Red onion|40 1.1 9 0.1 1.7 4.2 0|veg|veg||pc|120
 spring_onion|Jarní cibulka|Spring onions|32 1.8 7 0.2 2.6 2.3 0|veg|veg||pc|15
-garlic|Česnek|Garlic|150 6.4 33 0.5 2.1 1 0|veg|veg||pc|5||||stroužek,stroužky,stroužků;clove,cloves
+garlic|Česnek|Garlic|150 6.4 33 0.5 2.1 1 0|veg|veg||pc|5||||stroužek,stroužky,stroužků,stroužku;clove,cloves
 carrot|Mrkev|Carrots|41 0.9 10 0.2 2.8 4.7 0.1|veg|veg||pc|80
 celeriac|Celer bulvový|Celeriac|42 1.5 9 0.3 1.8 1.6 0.25|veg|veg||g
-celery|Řapíkatý celer|Celery|16 0.7 3 0.2 1.6 1.3 0.2|veg|veg||pc|40||||řapík,řapíky,řapíků;stalk,stalks
+celery|Řapíkatý celer|Celery|16 0.7 3 0.2 1.6 1.3 0.2|veg|veg||pc|40||||řapík,řapíky,řapíků,řapíku;stalk,stalks
 parsley_root|Petržel (kořen)|Parsley root or parsnip|55 2.3 12 0.6 4.3 2.3 0|veg|veg||pc|60
 potato|Brambory|Potatoes|77 2 17 0.1 2.2 0.8 0|veg|veg||g|150
 waxy_potato|Brambory varný typ A|Waxy potatoes|77 2 17 0.1 2.2 0.8 0|veg|veg||g|120
@@ -152,8 +153,8 @@ semi_flour|Polohrubá mouka|Semi-coarse flour|345 10 73 1.2 3 0.3 0|dry|grain|G|
 semolina|Dětská krupice|Semolina|360 12.7 73 1 3.9 0 0|dry|grain|G|g||10||1
 breadcrumbs|Strouhanka|Breadcrumbs|395 13 72 5 4.5 6 1.3|dry|grain|G|g||7||1
 cornstarch|Kukuřičný škrob|Cornflour (cornstarch)|380 0.3 91 0.1 0.9 0 0|dry|grain||g||8||1
-bread|Chléb|Bread|245 8.5 47 1.5 5 2 1.2|bakery|grain|G|pc|40||||krajíc,krajíce,krajíců;slice,slices
-toast_bread|Toastový chléb|Sandwich bread|265 8 49 3.5 3 5 1.1|bakery|grain|G|pc|30||||plátek,plátky,plátků;slice,slices
+bread|Chléb|Bread|245 8.5 47 1.5 5 2 1.2|bakery|grain|G|pc|40||||krajíc,krajíce,krajíců,krajíce;slice,slices
+toast_bread|Toastový chléb|Sandwich bread|265 8 49 3.5 3 5 1.1|bakery|grain|G|pc|30||||plátek,plátky,plátků,plátku;slice,slices
 baguette|Bageta|Baguette|270 9 55 1.3 2.4 3 1.4|bakery|grain|G|g
 roll|Rohlík nebo houska|Bread roll|290 9 56 3 3 3 1.3|bakery|grain|G|pc|50
 burger_bun|Bulka na burger|Burger bun|280 9 49 4.5 2.5 6 1.2|bakery|grain|G|pc|60
@@ -164,13 +165,13 @@ gnocchi|Bramborové noky (gnocchi)|Gnocchi|150 3.5 32 0.5 2 1 0.9|dry|grain|G|g
 puff_pastry|Listové těsto|Puff pastry|400 6 40 24 1.5 1 0.9|frozen|grain|G|g
 ladyfingers|Cukrářské piškoty|Ladyfingers (sponge fingers)|390 8 80 4 1 40 0.3|bake|grain|G E|g|7
 biscuits|Máslové sušenky|Digestive biscuits|480 7 68 20 2 25 0.8|bake|grain|G M|g|15
-dry_yeast|Sušené droždí|Dried yeast|325 40 41 7.6 27 0 0.1|bake|other||g|7||||sáček,sáčky,sáčků;sachet,sachets
-baking_powder|Prášek do pečiva|Baking powder|50 0 25 0 0 0 10|bake|other||g|12||||sáček,sáčky,sáčků;sachet,sachets
+dry_yeast|Sušené droždí|Dried yeast|325 40 41 7.6 27 0 0.1|bake|other||g|7||||sáček,sáčky,sáčků,sáčku;sachet,sachets
+baking_powder|Prášek do pečiva|Baking powder|50 0 25 0 0 0 10|bake|other||g|12||||sáček,sáčky,sáčků,sáčku;sachet,sachets
 baking_soda|Jedlá soda|Bicarbonate of soda|0 0 0 0 0 0 68|bake|other||g||12
 sugar|Cukr|Sugar|400 0 100 0 0 100 0|bake|sugar||g||12.5||1
 powdered_sugar|Moučkový cukr|Icing sugar|400 0 100 0 0 100 0|bake|sugar||g||8||1
 brown_sugar|Třtinový cukr|Brown sugar|380 0 98 0 0 97 0.1|bake|sugar||g||12.5||1
-vanilla_sugar|Vanilkový cukr|Vanilla sugar|400 0 100 0 0 100 0|bake|sugar||pc|8||||sáček,sáčky,sáčků;sachet,sachets
+vanilla_sugar|Vanilkový cukr|Vanilla sugar|400 0 100 0 0 100 0|bake|sugar||pc|8||||sáček,sáčky,sáčků,sáčku;sachet,sachets
 vanilla|Vanilkový extrakt|Vanilla extract|290 0 13 0 0 13 0|bake|other||ml||13
 honey|Med|Honey|304 0.3 82 0 0.2 82 0|bake|honey||g||21
 maple_syrup|Javorový sirup|Maple syrup|260 0 67 0.1 0 60 0|bake|sugar||ml||20
@@ -218,11 +219,11 @@ marjoram|Majoránka|Marjoram|270 13 60 7 40 4 0.2|spice|spice||g||2
 oregano|Oregano|Oregano|265 9 69 4 42 4 0|spice|spice||g||3
 thyme|Tymián|Thyme|275 9 64 7 37 1.7 0.1|spice|spice||g||3
 herbs|Provensálské bylinky|Dried mixed herbs|265 9 64 5 40 4 0.1|spice|spice||g||3
-bay_leaf|Bobkový list|Bay leaves|313 7.6 75 8 26 0 0|spice|spice||pc|0.2||||list,listy,listů;leaf,leaves
+bay_leaf|Bobkový list|Bay leaves|313 7.6 75 8 26 0 0|spice|spice||pc|0.2||||list,listy,listů,listu;leaf,leaves
 allspice|Nové koření|Allspice berries|263 6 72 8.7 22 0 0.2|spice|spice||pc|0.2||||kulička,kuličky,kuliček;berry,berries
 cinnamon|Skořice|Cinnamon|247 4 81 1.2 53 2.2 0|spice|spice||g||8
 nutmeg|Muškátový oříšek|Nutmeg|525 6 49 36 21 28 0|spice|spice||g||7
-cloves|Hřebíček|Cloves|274 6 66 13 34 2.4 0.6|spice|spice||pc|0.1||||kus,kusy,kusů;clove,cloves
+cloves|Hřebíček|Cloves|274 6 66 13 34 2.4 0.6|spice|spice||pc|0.1||||kus,kusy,kusů,kusu;clove,cloves
 curry_powder|Kari koření|Curry powder|325 14 58 14 53 3 0.1|spice|spice||g||6
 garam_masala|Garam masala|Garam masala|380 15 45 15 30 3 0.2|spice|spice||g||6
 turmeric|Kurkuma|Turmeric|312 10 67 3 23 3 0.1|spice|spice||g||7
@@ -246,8 +247,43 @@ white_wine|Bílé víno|White wine|82 0.1 2.6 0 0 1 0|drinks|alcohol|A|ml||15||1
 beer|Pivo|Beer|43 0.5 3.6 0 0 0 0|drinks|alcohol|A G|ml||15||1
 rum|Rum|Rum|230 0 0 0 0 0 0|drinks|alcohol|A|ml||15
 coffee|Silná káva (espresso)|Strong coffee (espresso)|2 0.1 0 0 0 0 0|drinks|other||ml||15||1
-rice_paper|Rýžový papír|Rice paper wrappers|330 6 80 0.5 1 0 0.5|world|grain||pc|9||||plát,pláty,plátů;sheet,sheets
-nori|Řasa nori|Nori sheets|35 6 5 0.3 0.3 0.5 1.2|world|veg||pc|3||||plát,pláty,plátů;sheet,sheets
+rice_paper|Rýžový papír|Rice paper wrappers|330 6 80 0.5 1 0 0.5|world|grain||pc|9||||plát,pláty,plátů,plátu;sheet,sheets
+nori|Řasa nori|Nori sheets|35 6 5 0.3 0.3 0.5 1.2|world|veg||pc|3||||plát,pláty,plátů,plátu;sheet,sheets
+black_salt|Černá sůl kala namak|Black salt (kala namak)|0 0 0 0 0 0 96|spice|basic||g||18
+saffron|Šafrán|Saffron|310 11 65 6 4 0 0.4|spice|spice||g||2
+sichuan_pepper|Sečuánský pepř|Sichuan peppercorns|300 10 65 8 25 0 0|spice|spice|X|g||6
+star_anise|Badyán|Star anise|337 18 50 16 15 0 0|spice|spice||pc|0.5||||hvězdička,hvězdičky,hvězdiček;star,stars
+cardamom|Kardamom|Cardamom pods|311 11 68 7 28 0 0|spice|spice||pc|0.2||||lusk,lusky,lusků,lusku;pod,pods
+sage|Šalvěj|Sage|315 10 61 13 40 1.7 0|veg|herb||g||2
+lemongrass|Citronová tráva|Lemongrass|99 1.8 25 0.5 0 0 0|veg|herb||pc|20||||stonek,stonky,stonků,stonku;stalk,stalks
+kale|Kadeřávek|Kale|49 4.3 9 0.9 3.6 2.3 0.1|veg|veg||g
+bean_sprouts|Klíčky mungo|Bean sprouts|30 3 6 0.2 1.8 4 0|veg|veg||g
+oyster_mushrooms|Hlíva ústřičná|Oyster mushrooms|33 3.3 6 0.4 2.3 1 0|veg|veg|H|g
+pecorino|Pecorino romano|Pecorino romano|390 32 0 28 0 0 3|dairy|dairy|M|g||6
+ricotta|Ricotta|Ricotta|175 11 3 13 0 0.3 0.2|dairy|dairy|M|g||15
+bryndza|Bryndza|Bryndza (soft sheep cheese)|250 14 2 21 0 2 2|dairy|dairy|M|g||15
+prosciutto|Pršut|Prosciutto|250 26 0 16 0 0 5|meat|pork||g|15
+frankfurters|Párky|Frankfurters|270 12 2 24 0 1 2|meat|pork||pc|50
+duck|Kachna (celá)|Whole duck|190 11 0 16 0 0 0.1|meat|poultry||g
+chicken_liver|Kuřecí játra|Chicken livers|120 17 0.7 5 0 0 0.2|meat|poultry||g
+pork_ribs|Vepřová žebra|Pork ribs|210 12 0 18 0 0 0.12|meat|pork||g
+carp|Kapr|Carp|125 18 0 5.6 0 0 0.1|fish|fish|F|g|150
+mussels|Slávky (ve skořápce)|Mussels (in shell)|25 3.5 1 0.6 0 0 0.25|fish|sea|C|g
+shortcrust|Křehké těsto|Shortcrust pastry|470 6 50 28 2 2 0.8|frozen|grain|G M|g
+filo|Filo těsto|Filo pastry|300 7 60 3 2 1 1|frozen|grain|G|g|20||||plát,pláty,plátů,plátu;sheet,sheets
+pearl_barley|Kroupy|Pearl barley|350 10 74 1.2 15 0.8 0|dry|grain|G|g|||2.8|1
+buckwheat|Pohanka|Buckwheat|345 13 70 3.4 10 0 0|dry|grain||g||12|2.4|1
+cornmeal|Kukuřičná krupice (polenta)|Cornmeal (polenta)|365 8 77 3.6 7 0.6 0|dry|grain||g||10||1
+popcorn|Kukuřice na popcorn|Popcorn kernels|375 11 74 4.5 15 0.6 0|dry|grain||g||12||1
+glass_noodles|Skleněné nudle (batátové)|Glass noodles (sweet potato)|350 0.2 86 0.1 0.5 0 0|world|grain||g|||3
+tamarind|Tamarindová pasta|Tamarind paste|240 2.8 62 0.6 5 38 0.1|world|fruit||g||18
+doubanjiang|Fazolová chilli pasta doubanjiang|Doubanjiang (chilli bean paste)|180 9 20 7 5 3 15|world|legume|G X|g||18
+mirin|Mirin|Mirin|240 0.3 43 0 0 43 0|world|alcohol|A|ml||15
+kombu|Řasa kombu|Kombu|50 6 50 1 30 0 7|world|veg||g
+wakame|Sušená řasa wakame|Dried wakame|45 3 9 0.6 0.5 0.6 8|world|veg||g||2
+kimchi|Kimchi|Kimchi|25 1.5 4 0.5 2 1.5 1.5|world|veg|F X|g
+black_tea|Černý čaj|Black tea|0 0 0 0 0 0 0|drinks|other||pc|2||||sáček,sáčky,sáčků,sáčku;bag,bags
+jam|Povidla nebo džem|Plum butter or jam|240 0.5 60 0 1.5 50 0|bake|sugar||g||20
 water|Voda|Water|0 0 0 0 0 0 0|none|water||ml||15||1
 ice|Led|Ice|0 0 0 0 0 0 0|none|water||g
 `;
@@ -271,6 +307,10 @@ export const DIET_KINDS = {
   // nuts and seeds, their oils, and salt.
   fruit: ["fruit", "vfruit", "nut", "seed", "foil", "basic", "water"]
 };
+// Some plant-looking ingredients aren't: egg noodles, mayonnaise, biscuits with butter, curry paste with shrimp.
+// Their allergen flags rule them out too.
+export const DIET_NOFLAGS = { vegan: ["M", "E", "F", "C"], veg: ["F", "C"], pesc: [], paleo: ["M"], fruit: ["M", "E", "F", "C"] };
+export const dietAllowsFood = (f, d) => { const K = DIET_KINDS[d]; return !K || (K.includes(f.kind) && !(DIET_NOFLAGS[d] || []).some(x => f.flags.includes(x))); };
 export const DIETS = ["omni", "flexi", "pesc", "veg", "vegan", "lowcarb", "keto", "paleo", "carni", "fruit"];
 
 // Shop aisles in the order you'd walk through a typical supermarket.

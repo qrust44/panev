@@ -83,10 +83,12 @@ export default [
       ["Na polovinu dej zeleninu a sýr, přelož a nech minutu dojít. Posyp pažitkou.", "Put the vegetables and cheese on one half, fold over and leave a minute to finish. Sprinkle with chives.", 1, "4 7"]] },
 
   { id: "tofu-scramble", n: ["Tofu scramble", "Tofu scramble"], s: 2, t: 15, d: 1, m: "breakfast", c: "int", k: "",
-    i: ["tofu 300", "olive_oil 1tbsp", "onion 0.5", "turmeric 0.5tsp", "cumin 0.5tsp", "spinach 60", "cherry_tomato 120", "soy_sauce 1tbsp", "pepper tt", "toast_bread 2"],
+    i: ["tofu 300", "olive_oil 1tbsp", "onion 0.5", "turmeric 0.5tsp", "cumin 0.5tsp", "spinach 60", "cherry_tomato 120", "soy_sauce 1tbsp", "pepper tt", "toast_bread 2", "black_salt 0.5tsp"],
     st: [["Na oleji osmahni nadrobno nakrájenou cibuli, asi 3 minuty.", "Soften the finely chopped onion in the oil, about 3 minutes.", 3, "1 2"],
       ["Tofu rozdrob rukama přímo do pánve, přidej kurkumu a kmín a 5 minut opékej, aby se trochu zbavilo vody.", "Crumble the tofu straight into the pan with your hands, add the turmeric and cumin and fry 5 minutes so some water cooks off.", 5, "0 3 4"],
-      ["Přidej rajčátka a špenát, nech špenát zavadnout a dochuť sójovou omáčkou a pepřem. Podávej s toastem.", "Add the tomatoes and spinach, let the spinach wilt and season with soy sauce and pepper. Serve with toast.", 2, "5 6 7 8 9"]] },
+      ["Přidej rajčátka a špenát, nech špenát zavadnout a dochuť sójovou omáčkou a pepřem.", "Add the tomatoes and spinach, let the spinach wilt and season with soy sauce and pepper.", 2, "5 6 7 8"],
+      ["Stáhni z ohně a teprve teď posyp černou solí kala namak. Ta dává tofu chuť a vůni vajec, teplem by vyprchala. Podávej s toastem.", "Take off the heat and only now sprinkle over the kala namak (black salt). It gives the tofu the smell and taste of eggs, and heat would drive it off. Serve with toast.", 0, "10 9"]],
+    x: ["Kala namak koupíš v indických obchodech nebo zdravé výživě. Bez ní to bude dobré, ale nebude to chutnat jako vajíčka.", "You will find kala namak in Indian shops or health food stores. Without it the dish is still good, it just won't taste of egg."] },
 
   { id: "banan-livanecky", n: ["Banánové lívanečky ze dvou surovin", "Two-ingredient banana pancakes"], s: 1, t: 10, d: 1, m: "breakfast", c: "int", k: "kids budget",
     i: ["banana 1", "egg 2", "coconut_oil 1tsp", "blueberries 60?"],

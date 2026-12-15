@@ -17,7 +17,7 @@ Název je vždy **Panev** / panev / PANEV, nikdy „Pánev“. Česky se nesklo�
   6. na čem ti záleží: rychlá jídla, víc bílkovin, lehčí jídla, víc zeleniny, levně, vařím do zásoby, vařím pro děti;
   7. návod „Přidat na plochu“.
 
-  U stravy a vynechávek se průběžně ukazuje, kolik receptů ti sedí.
+  U stravy a vynechávek se průběžně ukazuje, kolik receptů ti sedí. Průvodce i Nastavení drží logiku: co už vylučuje tvoje strava, se jako vynechávka nenabízí (vegetarián nevybírá „bez masa“, vegan „bez mléka a vajec“, carnivore „bez lepku“) a jen se o tom ukáže věta. Ve výběru surovin, kuchyní, rychlých volbách, filtrech i spíži se nabízí jen to, co ke stravě sedí a pro co existuje aspoň jeden recept.
 - **Na míru:** recepty, které nesedí ke stravě nebo obsahují něco, co vynecháváš, se skryjí. Pod hledáním je vždycky vidět, kolik jich je schovaných, a jedním ťuknutím se dají ukázat. U takového receptu je v detailu upozornění a vynechaná surovina je zvýrazněná. Pořadí „Nejlíp pro tebe“ (`score` v `js/core.js`) bere v úvahu oblíbené kuchyně, čas, zkušenost, cíle, tvoje hodnocení i to, jestli máš suroviny doma. Flexitariánům dává dopředu bezmasá jídla.
 - **Hlavní obrazovka „Co dnes uvaříš?“:**
   - hledání podle názvu i surovin bez ohledu na diakritiku;
@@ -37,7 +37,7 @@ Název je vždy **Panev** / panev / PANEV, nikdy „Pánev“. Česky se nesklo�
   - suroviny k odškrtnutí, přepočítané na porce a jednotky;
   - postup s minutkami a tip;
   - tvoje hodnocení 1–5 hvězdiček a poznámka, oblíbené, sdílení jako text;
-  - u vlastních receptů úprava, kopie a smazání.
+  - **Upravit po svém:** u receptu z knihovny tlačítko zkopíruje recept do Mých receptů, kde jde změnit cokoli (množství, suroviny, kroky, minutky). U vlastních receptů úprava a smazání.
 - **Režim vaření:**
   - velký text jednoho kroku a jen suroviny k tomu kroku s množstvím;
   - displej nezhasne (Wake Lock);
@@ -50,8 +50,11 @@ Název je vždy **Panev** / panev / PANEV, nikdy „Pánev“. Česky se nesklo�
   - porce jdou měnit přímo v seznamu;
   - seřazeno podle oddělení obchodu: zelenina, pečivo, maso, ryby, mléčné, mražené, trvanlivé, konzervy, světová kuchyně, pečení, ořechy, koření, oleje, nápoje, ostatní;
   - odškrtávání, vlastní položky („pytle na odpadky“), smazání odškrtnutých, „Vrátit“, sdílení jako text (WhatsApp, zpráva…), počet položek na ikoně v liště.
-- **Moje:** Oblíbené, Moje recepty (vlastní editor: suroviny s našeptávačem z tabulky, takže se spočítají kalorie a strava; jde napsat i cokoli jiného), Uvařené (s datem).
+- **Moje:** Oblíbené, Moje recepty, Uvařené (s datem).
+  - Vlastní editor: suroviny s našeptávačem z tabulky, takže se spočítají kalorie a strava; jde napsat i cokoli jiného.
+  - **Poskládat ze surovin** (`#/edit/pick`) a v editoru „Naklikat suroviny“: celá tabulka surovin podle oddělení obchodu s hledáním a volbou „Označit, co mám doma“. Ťukáním se vybere, co do jídla patří, a pak se jen doplní množství a postup.
 - **Jednotky:** metrické, britské (lžíce, °C a plynová trouba) a americké (cups, oz, lb, °F, palce u forem). Teploty v postupu se píšou jako `{180}`, velikosti forem jako `{cm24}` a převádí se samy.
+- **Vzhled** (Nastavení): světlý (bílý), tmavý (tmavá paprika) a podle telefonu. Uloží se i do `localStorage` (`panev:look`), aby se správná barva ukázala hned při startu bez probliknutí.
 - **Na počítači** se ukáže úvodní stránka: co Panev je, 6 funkcí a velký QR kód s logem „otevři si to v telefonu“. Jde to přeskočit („Přesto použít na počítači“) a aplikace se pak ukáže v úzkém sloupci.
 - **Návod „Přidat na plochu“** s výběrem telefonu a prohlížeče (iPhone: Safari, Chrome, Firefox, Brave; Android: Chrome, Samsung Internet, Firefox, Brave) a animovaným telefonem. Na Androidu i tlačítko Instalovat, když ho prohlížeč nabídne.
 - **Úvodní animace** (jen v telefonu, asi 2,75 s, jednou za spuštění): pánev se žloutkem vjede, otočí se do „p“ a dopíše se „anev“. Čas se počítá až od chvíle, kdy je opravdu vidět (`window.__spT0`). Při omezení animací se jen krátce ukáže hotové logo, na počítači se neukazuje.
@@ -64,7 +67,7 @@ Název je vždy **Panev** / panev / PANEV, nikdy „Pánev“. Česky se nesklo�
 
 ## Knihovna receptů
 
-193 receptů v `data/*.js`, všechny česky i anglicky. Jsou to **vlastní texty** k oblíbeným a nejlépe hodnoceným klasikám (inspirace: žebříčky nejoblíbenějších receptů Food52, Food.com, Taste of Home, české žebříčky nejhledanějších jídel, TasteAtlas). Žádný text ani hodnocení nejsou převzaté. Hvězdičky si dává jen uživatel sám.
+306 receptů v `data/*.js`, všechny česky i anglicky. Jsou to **vlastní texty** k oblíbeným a nejlépe hodnoceným klasikám (inspirace: žebříčky nejoblíbenějších receptů Food52, Food.com, Taste of Home, BBC Good Food, Serious Eats, české žebříčky nejhledanějších jídel, TasteAtlas). Recepty jsou kuchařsky zkontrolované: typické suroviny a postupy originálu (kala namak v tofu scramble, pecorino v cacio e pepe, tamarind v pad thai, doubanjiang a sečuánský pepř v mapo tofu, kroupy v kubě, citronová tráva v tom kha, šafrán v paelle, čaj a kardamom v chai, kombu dashi v miso polévce). Žádný text ani hodnocení nejsou převzaté. Hvězdičky si dává jen uživatel sám.
 
 | soubor | co v něm je |
 |---|---|
@@ -78,8 +81,15 @@ Název je vždy **Panev** / panev / PANEV, nikdy „Pánev“. Česky se nesklo�
 | `8-fish-special.js` | ryby a jídla pro carnivore, keto a paleo |
 | `9-desserts.js` | dezerty a pečení (bábovka, perník, brownies, cheesecake, koláče…) |
 | `10-snacks-drinks.js` | svačiny a nápoje |
+| `11-more-breakfast-soups.js` | další snídaně a polévky (zelená shakshuka, turecká vejce, tamagoyaki, congee, frankfurtská, dršťková z hlívy, boršč, harira, phở…) |
+| `12-more-czech-italian.js` | další česká a italská klasika (rajská, pečená kachna, bryndzové halušky, smažený kapr, šunkofleky, saltimbocca, ribollita, rizoto milanese…) |
+| `13-more-asian.js` | další Asie (dan dan, katsu curry, oyakodon, japchae, larb, bánh mì, biryani, rajma, okonomiyaki…) |
+| `14-more-world-veg.js` | svět a víc pro vegany, keto, carnivore a fruitariány (musaka, spanakopita, tajine, enchiladas, jambalaya, fazolový burger, muhammara…) |
+| `15-more-sweet-sides-drinks.js` | další dezerty, pečení, přílohy a nápoje (buchty, žemlovka, focaccia, chléb bez hnětení, pavlova, svařák…) |
 
-Pokrytí stravy (počítá se samo ze surovin): všechno 193, pescetarián 131, vegetarián 116, vegan 42, low-carb 57, keto 24, paleo 28, carnivore 10, fruitarián 10.
+Pokrytí stravy (počítá se samo ze surovin): všechno 306, pescetarián 208, vegetarián 189, vegan 74, low-carb 80, keto 29, paleo 39, carnivore 12, fruitarián 14.
+
+Pořadí v souborech určuje číslo receptu v kuchařce („No. 001“ na dlaždici). Nové recepty proto patří na konec posledního souboru nebo do nového, ať se čísla nemění.
 
 ### Formát receptu
 
@@ -102,7 +112,8 @@ Pokrytí stravy (počítá se samo ze surovin): všechno 193, pescetarián 131, 
   - low-carb: do 25 g čistých sacharidů a do 12 g cukru na porci;
   - keto: do 10 g čistých sacharidů a bez obilí a cukru;
   - carnivore: jen maso, ryby, vejce, mléčné, sůl a voda;
-  - fruitarián: jen ovoce, plodová zelenina, ořechy, semínka, olivový a kokosový olej.
+  - fruitarián: jen ovoce, plodová zelenina, ořechy, semínka, olivový a kokosový olej;
+  - navíc rozhodují alergeny (`DIET_NOFLAGS` v `js/foods.js`): vaječné nudle, majonéza nebo máslové sušenky nejsou veganské, kari pasta s krevetami není vegetariánská.
 
 Kontrola knihovny: `node tools/check-recipes.mjs` (s `-v` vypíše kalorie, váhu porce a stravy každého receptu). Hlídá:
 - známé suroviny a čísla surovin v krocích;
@@ -113,7 +124,7 @@ Kontrola knihovny: `node tools/check-recipes.mjs` (s `-v` vypíše kalorie, váh
 
 ### Tabulka surovin
 
-`js/foods.js`: 238 surovin, hodnoty na 100 g z veřejných tabulek složení (zaokrouhlené). Na řádek: id, česky, anglicky, kcal, bílkoviny, sacharidy, tuky, vláknina, cukry, sůl, oddělení obchodu, druh (podle něj se pozná strava), alergeny a vlastnosti (G lepek, M mléko, E vejce, N ořechy, P arašídy, S sója, Z sezam, F ryby, C korýši, H houby, K koriandr, X pálivé, A alkohol), jednotka, gramy na kus, gramy na lžíci, nabobtnání vařením, jestli se v US ukazuje v cups, slova pro kusy („stroužek, stroužky, stroužků; clove, cloves“). Kalorie receptu jsou proto vždy odhad, což aplikace u čísel i říká.
+`js/foods.js`: 273 surovin, hodnoty na 100 g z veřejných tabulek složení (zaokrouhlené). Na řádek: id, česky, anglicky, kcal, bílkoviny, sacharidy, tuky, vláknina, cukry, sůl, oddělení obchodu, druh (podle něj se pozná strava), alergeny a vlastnosti (G lepek, M mléko, E vejce, N ořechy, P arašídy, S sója, Z sezam, F ryby, C korýši, H houby, K koriandr, X pálivé, A alkohol), jednotka, gramy na kus, gramy na lžíci, nabobtnání vařením, jestli se v US ukazuje v cups, slova pro kusy („stroužek, stroužky, stroužků, stroužku; clove, cloves“, čtvrtý český tvar je pro zlomky: „½ stroužku“). Kalorie receptu jsou proto vždy odhad, což aplikace u čísel i říká.
 
 ## Propojení se Soustem (nepovinné)
 
@@ -156,13 +167,13 @@ Dole v Nastavení a v patičce stránky pro počítač je „Made by ⭐ Hrot an
 ## Soubory
 
 - `index.html` (úvodní animace je přímo v něm), `app.css`, `manifest.webmanifest`, `sw.js` (při každé změně souborů zvýšit `V`), `CNAME` (panev.hrot.org)
-- `js/app.js` start, směrování (`#/`, `#/r/<id>`, `#/cook`, `#/mine`, `#/shop`, `#/settings`, `#/edit/<id|new>`), minutky a aktualizace
+- `js/app.js` start, směrování (`#/`, `#/r/<id>`, `#/cook`, `#/mine`, `#/shop`, `#/settings`, `#/edit/<id|new|pick|copy:id>`), minutky a aktualizace
 - `js/core.js` nastavení, preference a jejich vyhodnocení, ikony, logo, okna, hlášky, podpora, návod na plochu
 - `js/home.js` hlavní obrazovka, filtry, řazení, spíž, Moje
 - `js/detail.js` detail receptu a Sousto; `js/cook.js` režim vaření; `js/shop.js` nákupní seznam; `js/settings.js` Nastavení; `js/onboard.js` průvodce a stránka pro počítač; `js/editor.js` vlastní recepty
 - `js/recipes.js` výpočty z receptů; `js/foods.js` suroviny; `js/units.js` jednotky; `js/store.js` úložiště; `js/i18n.js` všechny texty (CS + EN)
 - `data/` knihovna receptů
-- `fonts/` Bricolage Grotesque 800 a Instrument Sans 400/600/700 (obě OFL, licence vedle), `vendor/qrcode.js` (qrcode-generator, MIT)
+- `fonts/` Fraunces (proměnné, i kurzíva) a JetBrains Mono (proměnné), obě OFL, licence vedle, `vendor/qrcode.js` (qrcode-generator, MIT)
 - `brand/` logo a ikona jako SVG; ikony aplikace: `python3 make-icons.py` (potřebuje Pillow)
 - `tools/` kontroly (viz níže), `docs/zadani.md` původní zadání
 
@@ -174,13 +185,20 @@ Dole v Nastavení a v patičce stránky pro počítač je „Made by ⭐ Hrot an
 | Paprika tmavá | `#B5401C` | malý barevný text a odkazy |
 | Litina | `#1F1A17` | text, tmavá tlačítka, režim vaření |
 | Žloutek | `#FFC23A` | **jen** žloutek v logu a minutky |
-| Mouka | `#F7F1E8` | pozadí |
-| Bílek | `#FFF8EC` | karty |
+| Mouka | `#F7F1E8` | text v tmavém vzhledu |
+| Bílek | `#FFF8EC` | výrazný text v tmavém vzhledu |
 | Popel | `#4F4741` | vedlejší text |
-| světlý text na tmavém | `#D8CEC4` | |
-| linky | `#E4DACB` | |
 
-Žádná zelená. Písma Bricolage Grotesque 800 (nadpisy, čísla) a Instrument Sans (text), obě uložená v `fonts/`. Logo: „p“ je pánev se žloutkem, za ní „anev“. Tón: kamarád v kuchyni.
+Dva vzhledy (proměnné v `app.css`, `:root` a `[data-look=dark]`):
+- **světlý:** bílé pozadí `#FFFFFF`, text Litina, akcent Paprika;
+- **tmavý:** pozadí Paprika tmavá `#B5401C`, text Mouka, tlačítka Mouka s Litinou;
+- **podle telefonu:** bez atributu `data-look`, řídí se `prefers-color-scheme`.
+
+Režim vaření je vždycky Litina se žlutou minutkou.
+
+Design jako **tištěná kuchařka**: ostré rohy, tenké linky místo stínů, čísla receptů „No. 001“, kurzívní číslice kroků, popisky a tlačítka velkými písmeny strojopisem. Písma Fraunces (nadpisy a text, i kurzíva) a JetBrains Mono (popisky, čísla, tlačítka), obě v `fonts/`. Záměrně jiný jazyk než Sousto, aby obě aplikace nevypadaly jako ze stejné dílny.
+
+Žádná zelená. Logo: „p“ je pánev se žloutkem, za ní „anev“. Tón: kamarád v kuchyni.
 
 ## Vývoj a testy
 
@@ -209,7 +227,7 @@ node tools/overflow.cjs
   - detail, porce, nákupní seznam se sčítáním, minutky, konec vaření;
   - vlastní recept, Nastavení, odkaz do Sousta (rozbalí ho a zkontroluje), zálohu a smazání.
 - `e2e2.cjs`: angličtina s americkými jednotkami, offline po první návštěvě, stránka pro počítač s QR kódem.
-- `overflow.cjs`: na 320 px širokém telefonu nic nepřetéká do strany, včetně všech 193 receptů.
+- `overflow.cjs`: na 320 px širokém telefonu nic nepřetéká do strany, včetně všech receptů.
 
 Testy potřebují Playwright s Chromiem. Druhý argument je složka na screenshoty.
 
@@ -221,5 +239,6 @@ Testy potřebují Playwright s Chromiem. Druhý argument je složka na screensho
 
 ## Dál
 
-- Karta Panve na hrot.org (Development → Apps) a snímky obrazovky do `store/`.
-- Víc receptů, fotky jídel, plánování týdne.
+- Snímky obrazovky do `store/`.
+- Fotky jídel, plánování týdne.
+- Úpravy receptů od komunity (když hodně lidí změní totéž, upraví se recept pro všechny): potřebuje server a anonymní sběr změn, takže by to porušilo „nic se nikam neposílá“. Zatím jen návrh, viz historie zadání.

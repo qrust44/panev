@@ -1,5 +1,6 @@
 // Writing your own recipe (or your own copy of one from the library).
-import { $, app, esc, uid, IC, t, getLang, S, FOODS, norm, ST, byId, name, toast, go, goBack, MEALS, CUISINES, L2, clamp, ownRaw } from "./core.js";
+import { $, app, esc, uid, IC, t, getLang, S, FOODS, norm, ST, byId, name, toast, go, goBack, MEALS, CUISINES, L2, clamp, ownRaw, openSheet, closeSheet, foodInDiet, pantry } from "./core.js";
+import { AISLES } from "./foods.js";
 import { stepText } from "./units.js";
 
 const UNIT_OPTS = ["g", "ml", "pc", "tbsp", "tsp", "pinch", "tt"];
@@ -20,12 +21,13 @@ export function renderEditor(arg) {
   if (draftKey !== arg || !draft) {
     draftKey = arg;
     if (arg === "new") draft = blank();
+    else if (arg === "pick") { draft = blank(); draft.ings = []; setTimeout(() => openPicker(arg), 50); }
     else if (arg.startsWith("copy:")) { const r = byId(arg.slice(5)); draft = r ? fromRecipe(r, true) : blank(); }
     else { const r = byId(arg); draft = r && r.own ? fromRecipe(r, false) : blank(); }
   }
   const d = draft;
   app.innerHTML = `<div class="page editor">
-    <header class="top"><button class="icon" id="ed-x" aria-label="${t("cancel")}">${IC.x}</button><h1 class="sm">${t(arg === "new" || arg.startsWith("copy:") ? "newRecipe" : "editRecipe")}</h1><button class="btn small" id="ed-save">${t("save")}</button></header>
+    <header class="top"><button class="icon" id="ed-x" aria-label="${t("cancel")}">${IC.x}</button><h1 class="sm">${t(arg === "new" || arg === "pick" || arg.startsWith("copy:") ? "newRecipe" : "editRecipe")}</h1><button class="btn small" id="ed-save">${t("save")}</button></header>
     <label class="fld"><span>${t("edName")}</span><input id="ed-name" type="text" maxlength="90" value="${esc(d.name)}" placeholder="${t("edNamePh")}"></label>
     <div class="grid3">
       <label class="fld"><span>${t("servings")}</span><input id="ed-s" type="number" inputmode="numeric" min="1" max="40" value="${d.s}"></label>
@@ -36,13 +38,13 @@ export function renderEditor(arg) {
       <label class="fld"><span>${t("fMeal")}</span><select id="ed-m">${MEALS.map(m => `<option value="${m}" ${d.m === m ? "selected" : ""}>${t("meal_" + m)}</option>`).join("")}</select></label>
       <label class="fld"><span>${t("fCuisine")}</span><select id="ed-c"><option value="">–</option>${CUISINES.map(c => `<option value="${c}" ${d.c === c ? "selected" : ""}>${t("c_" + c)}</option>`).join("")}</select></label>
     </div>
-    <h2>${t("ingredients")}</h2><p class="small">${t("edIngNote")}</p>
+    <h2>${t("ingredients")}</h2><p class="small">${t("edIngNote")}</p>${d.ings.length ? "" : `<p class="small"><i>${t("edNoIng")}</i></p>`}
     <ul class="edings">${d.ings.map((g, i) => `<li data-i="${i}">
       <div class="nmwrap"><input class="ing-n" type="text" maxlength="80" value="${esc(g.name)}" placeholder="${t("edIngPh")}" aria-label="${t("edIngPh")}" autocomplete="off">${g.f ? `<span class="known" title="${t("edKnown")}">${IC.check}</span>` : ""}<div class="sugg"></div></div>
       <input class="ing-q" type="number" inputmode="decimal" step="any" min="0" value="${g.q ?? ""}" placeholder="0" aria-label="${t("edAmount")}" ${g.u === "tt" ? "disabled" : ""}>
       <select class="ing-u" aria-label="${t("edUnit")}">${UNIT_OPTS.map(u => `<option value="${u}" ${g.u === u ? "selected" : ""}>${t("unit_" + u)}</option>`).join("")}</select>
       <button class="icon sm" data-rmi="${i}" aria-label="${t("remove")}">${IC.x}</button></li>`).join("")}</ul>
-    <button class="btn ghost small" id="ed-addi">${IC.plus}${t("edAddIng")}</button>
+    <div class="row2"><button class="btn ghost small" id="ed-pick">${IC.check}${t("edPick")}</button><button class="btn ghost small" id="ed-addi">${IC.plus}${t("edAddIng")}</button></div>
     <h2>${t("steps")}</h2>
     <ol class="edsteps">${d.steps.map((s, i) => `<li data-s="${i}"><span class="n">${i + 1}</span><div><textarea class="st-t" rows="3" maxlength="600" placeholder="${t("edStepPh")}" aria-label="${t("stepN", { n: i + 1 })}">${esc(s.text)}</textarea>
       <label class="tmin">${IC.timer}<span>${t("edTimer")}</span><input class="st-m" type="number" inputmode="numeric" min="0" max="600" value="${s.min}" placeholder="–"> min</label></div>
@@ -66,6 +68,7 @@ function readForm() {
 function bind(arg) {
   const re = () => { readForm(); const y = scrollY; renderEditor(arg); scrollTo(0, y); };
   $("#ed-x").onclick = () => { draft = null; draftKey = null; goBack("mine"); };
+  $("#ed-pick").onclick = () => { readForm(); openPicker(arg); };
   $("#ed-addi").onclick = () => { readForm(); draft.ings.push({ f: "", name: "", q: "", u: "g" }); renderEditor(arg); app.querySelector(".edings li:last-child .ing-n")?.focus(); };
   $("#ed-adds").onclick = () => { readForm(); draft.steps.push({ text: "", min: "" }); renderEditor(arg); app.querySelector(".edsteps li:last-child textarea")?.focus(); };
   app.querySelectorAll("[data-rmi]").forEach(b => b.onclick = () => { readForm(); draft.ings.splice(+b.dataset.rmi, 1); if (!draft.ings.length) draft.ings.push({ f: "", name: "", q: "", u: "g" }); re(); });
@@ -104,4 +107,33 @@ function bind(arg) {
     toast(t("edSaved"));
     go("r/" + raw.id, true);
   };
+}
+
+// Build a recipe by tapping ingredients: Panev's whole table by aisle, with search and "what I have at home".
+function openPicker(arg) {
+  const have = new Set(draft.ings.map(g => g.f).filter(Boolean)), sel = new Set();
+  const sh = openSheet(t("edPickT"), `<p class="sub" style="margin:-4px 0 0">${t("edPickS")}</p>
+    <label class="search sm">${IC.search}<input id="pk-q" type="search" placeholder="${t("edPickPh")}" autocomplete="off"></label>
+    <div class="row2"><button class="link" id="pk-home">${t("edPickHome")}</button></div><div id="pk-b"></div>`,
+    `<button class="btn" id="pk-ok"></button>`);
+  const label = f => L2([f.cs, f.en]);
+  const draw = () => {
+    const q = norm(sh.querySelector("#pk-q").value.trim());
+    const ok = f => !have.has(f.id) && f.aisle !== "none" && (foodInDiet(f) || sel.has(f.id)) && (!q || norm(f.cs).includes(q) || norm(f.en).includes(q));
+    const by = AISLES.map(a => [a, Object.values(FOODS).filter(f => f.aisle === a && ok(f)).sort((x, y) => label(x).localeCompare(label(y), getLang()))]).filter(([, l]) => l.length);
+    sh.querySelector("#pk-b").innerHTML = by.length ? by.map(([a, l]) => `<div class="fgrp"><h3>${t("aisle_" + a)}</h3><div class="pills">${l.map(f => `<button class="pill" data-pk="${f.id}" aria-pressed="${sel.has(f.id)}">${esc(label(f))}</button>`).join("")}</div></div>`).join("") : `<p class="small">${t("edPickNone")}</p>`;
+    sh.querySelectorAll("[data-pk]").forEach(b => b.onclick = () => { const id = b.dataset.pk; if (sel.has(id)) sel.delete(id); else sel.add(id); b.setAttribute("aria-pressed", sel.has(id)); count(); });
+    count();
+  };
+  const count = () => { sh.querySelector("#pk-ok").textContent = sel.size ? t("edPickAdd", { n: sel.size }) : t("done"); };
+  sh.querySelector("#pk-q").oninput = draw;
+  sh.querySelector("#pk-home").onclick = () => { pantry().forEach(id => { if (FOODS[id] && !have.has(id) && FOODS[id].aisle !== "none" && !["salt", "pepper", "oil", "olive_oil", "sugar", "flour"].includes(id)) sel.add(id); }); draw(); };
+  sh.querySelector("#pk-ok").onclick = () => {
+    draft.ings = draft.ings.filter(g => g.name);
+    for (const id of sel) { const f = FOODS[id]; draft.ings.push({ f: id, name: label(f), q: "", u: f.unit }); }
+    if (!draft.ings.length) draft.ings.push({ f: "", name: "", q: "", u: "g" });
+    closeSheet(); renderEditor(arg);
+    if (sel.size) { toast(t("edPicked", { n: sel.size })); app.querySelector(".edings li .ing-q")?.focus(); }
+  };
+  draw();
 }

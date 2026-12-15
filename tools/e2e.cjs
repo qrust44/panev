@@ -66,7 +66,7 @@ const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if (!c) fails++; 
   ok((await txt()).includes("Svíčková"), "detail opens by hash");
   await p.goto(BASE + "#/r/shakshuka"); await wait(500); await shot("21-detail");
   const d = await txt();
-  ok(/kcal/.test(d) && d.includes("Suroviny") && d.includes("Postup"), "detail sections");
+  ok(/kcal/i.test(d) && /suroviny/i.test(d) && /postup/i.test(d), "detail sections");
   const servBefore = await p.textContent("#sv");
   await p.click("#s-plus"); await wait(200);
   const servAfter = await p.textContent("#sv");
@@ -132,7 +132,7 @@ const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if (!c) fails++; 
   // settings
   await p.goto(BASE + "#/settings"); await wait(400); await shot("60-settings");
   const sTxt = await txt();
-  ok(sTxt.includes("Podpoř mě"), "support button");
+  ok(/podpoř mě/i.test(sTxt), "support button");
   ok(/Hrot/.test(sTxt) && /Claude/.test(sTxt), "credits");
   ok(!/Pánev/.test(sTxt + home + d + s), "never 'Pánev'");
   await p.click("#so-tgl"); await wait(200);
