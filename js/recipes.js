@@ -41,7 +41,7 @@ const r1 = v => Math.round(v * 10) / 10;
 export function prep(r, own = false) {
   const ings = r.i.map(x => typeof x === "string" ? parseIng(x) : x);
   const sum = Object.fromEntries(KEYS.map(k => [k, 0]));
-  let total = 0, fv = 0, known = 0, unknown = 0;
+  let total = 0, fv = 0, fr = 0, known = 0, unknown = 0;
   const kinds = new Set(), flags = new Set();
   for (const ing of ings) {
     const f = FOODS[ing.f];
@@ -52,7 +52,7 @@ export function prep(r, own = false) {
     const g = grams(ing, r.s) * (ing.fry ? FRY : 1);
     for (const k of KEYS) sum[k] += f.n[k] * g / 100;
     if (f.kind !== "water" || r.m === "soup" || r.m === "drink") total += g * f.cook;
-    if (isFV(f)) fv += g;
+    if (isFV(f)) { fv += g; if (f.kind === "fruit") fr += g; }
   }
   const per = Object.fromEntries(KEYS.map(k => [k, k === "kcal" ? Math.round(sum[k] / r.s) : r1(sum[k] / r.s)]));
   const portion = Math.round(total / r.s);
@@ -74,7 +74,7 @@ export function prep(r, own = false) {
   if (per.kcal <= 450 && ["main", "soup", "salad", "breakfast"].includes(r.m)) tags.add("light");
   const names = r.n;
   return {
-    ...r, own, ings, steps, per, portion, fvp: total ? r1(fv / total) : 0, fits, flags: [...flags], kinds: [...kinds], tags: [...tags], net: r1(net),
+    ...r, own, ings, steps, per, portion, fvp: total ? r1(fv / total) : 0, fruitp: total ? r1(fr / total) : 0, vegp: total ? r1(fv / total) - r1(fr / total) : 0, fits, flags: [...flags], kinds: [...kinds], tags: [...tags], net: r1(net),
     hay: norm([names[0], names[1], ...ings.map(g => g.f ? FOODS[g.f].cs + " " + FOODS[g.f].en : g.name)].join(" ")),
     nameHay: norm(names[0] + " " + names[1])
   };

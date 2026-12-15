@@ -132,7 +132,7 @@ https://sousto.hrot.org/#recipe=g.<base64url(gzip(JSON))>
 
 ```json
 {"app":"panev","v":1,"name":"Shakshuka","lang":"cs","portion_g":509,
- "kcal":476,"protein":21.5,"carbs":39.4,"fat":25.7,"fiber":7.3,"sugar":13.1,"salt":2,"fvp":0.7}
+ "kcal":476,"protein":21.5,"carbs":39.4,"fat":25.7,"fiber":7.3,"sugar":13.1,"salt":2,"fvp":0.7,"fruit":0,"veg":0.7}
 ```
 
 | klíč | význam |
@@ -143,8 +143,9 @@ https://sousto.hrot.org/#recipe=g.<base64url(gzip(JSON))>
 | `portion_g` | odhadovaná váha porce v gramech (uvařené) |
 | `kcal`, `protein`, `carbs`, `fat`, `fiber`, `sugar`, `salt` | na porci, gramy (kcal) |
 | `fvp` | podíl ovoce a zeleniny v porci 0–1 (pro tečky v Soustu) |
+| `fruit`, `veg` | totéž zvlášť pro ovoce a pro zeleninu (0–1) |
 
-Kód je `soustoPayload` a `soustoLink` v `js/detail.js`. Na iPhonu se odkaz z aplikace na ploše otevře v Safari, ne v Soustu na ploše. Proto Panev odkaz zároveň zkopíruje a napíše, ať ho člověk vloží v Soustu. Na straně Sousta je potřeba čtení `#recipe=` doplnit v jeho repozitáři. Panev kvůli tomu kód Sousta nemění.
+Kód je `soustoPayload` a `soustoLink` v `js/detail.js`. Na iPhonu se odkaz z aplikace na ploše otevře v Safari, ne v Soustu na ploše. Proto Panev odkaz zároveň zkopíruje a napíše, ať ho člověk vloží do Hledání v Soustu. Sousto odkaz čte od verze 1.11.0 (`readRecipeLink` v repozitáři Sousta). Otevře okno s gramy předvyplněné na jednu porci a jde vybrat ½, 1 nebo 2 porce.
 
 GitHub Pages posílá `Access-Control-Allow-Origin: *`, takže by si Sousto v budoucnu mohlo knihovnu receptů načíst i přímo (`data/*.js`).
 
@@ -220,6 +221,5 @@ Testy potřebují Playwright s Chromiem. Druhý argument je složka na screensho
 
 ## Dál
 
-- Na straně Sousta přijímat `#recipe=` (v repozitáři Sousta).
 - Karta Panve na hrot.org (Development → Apps) a snímky obrazovky do `store/`.
 - Víc receptů, fotky jídel, plánování týdne.

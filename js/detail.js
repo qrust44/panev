@@ -103,7 +103,7 @@ function moreMenu(r) {
 // One way only: Panev opens https://sousto.hrot.org/#recipe=j.<base64url JSON> (or g.<gzip, base64url>).
 // The part after # never reaches a server. Values are for one serving.
 export function soustoPayload(r) {
-  const N = r.per, o = { app: "panev", v: 1, name: name(r), lang: getLang(), portion_g: r.portion || undefined, kcal: N.kcal, protein: N.p, carbs: N.c, fat: N.f, fiber: N.fib, sugar: N.sug, salt: N.salt, fvp: r.fvp };
+  const N = r.per, o = { app: "panev", v: 1, name: name(r), lang: getLang(), portion_g: r.portion || undefined, kcal: N.kcal, protein: N.p, carbs: N.c, fat: N.f, fiber: N.fib, sugar: N.sug, salt: N.salt, fvp: r.fvp, fruit: r.fruitp, veg: r.vegp == null ? undefined : Math.round(r.vegp * 10) / 10 };
   for (const k in o) if (o[k] == null || Number.isNaN(o[k])) delete o[k];
   return o;
 }
