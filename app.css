@@ -510,7 +510,7 @@ body.deskmode #app{max-width:none}
 .ings .altb{font-size:14px;font-style:italic;padding:2px 0 3px!important}
 
 /* Dark look: dark paprika ground with darker panels, so things stand apart; the tab bar is cast iron. */
-:root[data-look=dark]{--panel:#85321A;--line:rgba(247,241,232,.2);--soft:#85321A;--paper:#85321A;--faint:#F0C9B6}
+:root[data-look=dark]{--panel:#1F1A17;--line:rgba(247,241,232,.16);--soft:#2A2420;--paper:#1F1A17;--faint:#D8CEC4}
 :root[data-look=dark] .nav{background:#1F1A17;border-top-color:#1F1A17}
 :root[data-look=dark] .nav a{color:rgba(247,241,232,.62)}
 :root[data-look=dark] .nav a.on{color:#F7F1E8}
@@ -525,8 +525,17 @@ body.deskmode #app{max-width:none}
 :root[data-look=dark] .tile:not(.big){background:#1F1A17;border-color:#1F1A17}
 :root[data-look=dark] .tile.hero{background:#1F1A17;border-color:#1F1A17}
 :root[data-look=dark] .comm{border-color:rgba(247,241,232,.3)}
+:root[data-look=dark] .rlist .tile:not(.big){background:#B5401C;border-color:#B5401C}
+:root[data-look=dark] .sheet{background:#1F1A17;border-top-color:#E4572E}
+:root[data-look=dark] .sheet .card,:root[data-look=dark] .sheet .setgrp,:root[data-look=dark] .sheet .rlist,:root[data-look=dark] .sheet .search{background:#2A2420}
+:root[data-look=dark] .sheet .rlist .tile:not(.big){background:#B5401C;border-color:#B5401C}
+:root[data-look=dark] .opts{background:var(--panel);border-top:0;padding:0 14px}
+:root[data-look=dark] .opt{border-bottom-color:var(--line)}
+:root[data-look=dark] .opt:last-child{border-bottom:0}
+:root[data-look=dark] .toast{box-shadow:0 0 0 1.5px rgba(247,241,232,.4)}
+:root[data-look=dark] .card,:root[data-look=dark] .rlist,:root[data-look=dark] .detail section,:root[data-look=dark] .setgrp,:root[data-look=dark] .sheet,:root[data-look=dark] .opts,:root[data-look=dark] .search,:root[data-look=dark] .shop .sgrp,:root[data-look=dark] .shop .srec{--mark:#E4572E}
 @media(prefers-color-scheme:dark){
-:root:not([data-look=light]){--panel:#85321A;--line:rgba(247,241,232,.2);--soft:#85321A;--paper:#85321A;--faint:#F0C9B6}
+:root:not([data-look=light]){--panel:#1F1A17;--line:rgba(247,241,232,.16);--soft:#2A2420;--paper:#1F1A17;--faint:#D8CEC4}
 :root:not([data-look=light]) .nav{background:#1F1A17;border-top-color:#1F1A17}
 :root:not([data-look=light]) .nav a{color:rgba(247,241,232,.62)}
 :root:not([data-look=light]) .nav a.on{color:#F7F1E8}
@@ -541,6 +550,15 @@ body.deskmode #app{max-width:none}
 :root:not([data-look=light]) .tile:not(.big){background:#1F1A17;border-color:#1F1A17}
 :root:not([data-look=light]) .tile.hero{background:#1F1A17;border-color:#1F1A17}
 :root:not([data-look=light]) .comm{border-color:rgba(247,241,232,.3)}
+:root:not([data-look=light]) .rlist .tile:not(.big){background:#B5401C;border-color:#B5401C}
+:root:not([data-look=light]) .sheet{background:#1F1A17;border-top-color:#E4572E}
+:root:not([data-look=light]) .sheet .card,:root:not([data-look=light]) .sheet .setgrp,:root:not([data-look=light]) .sheet .rlist,:root:not([data-look=light]) .sheet .search{background:#2A2420}
+:root:not([data-look=light]) .sheet .rlist .tile:not(.big){background:#B5401C;border-color:#B5401C}
+:root:not([data-look=light]) .opts{background:var(--panel);border-top:0;padding:0 14px}
+:root:not([data-look=light]) .opt{border-bottom-color:var(--line)}
+:root:not([data-look=light]) .opt:last-child{border-bottom:0}
+:root:not([data-look=light]) .toast{box-shadow:0 0 0 1.5px rgba(247,241,232,.4)}
+:root:not([data-look=light]) .card,:root:not([data-look=light]) .rlist,:root:not([data-look=light]) .detail section,:root:not([data-look=light]) .setgrp,:root:not([data-look=light]) .sheet,:root:not([data-look=light]) .opts,:root:not([data-look=light]) .search,:root:not([data-look=light]) .shop .sgrp,:root:not([data-look=light]) .shop .srec{--mark:#E4572E}
 }
 .nmwrap .ing-n{padding-right:30px}
 /* Share sheet: one row per format, a copy button beside the text ones */

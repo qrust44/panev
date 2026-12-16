@@ -228,7 +228,7 @@ Dole v Nastavení a v patičce stránky pro počítač je „Made by ⭐ Hrot an
 
 Dva vzhledy (proměnné v `app.css`, `:root` a `[data-look=dark]`):
 - **světlý:** bílé pozadí `#FFFFFF`, text Litina, akcent Paprika;
-- **tmavý:** pozadí Paprika tmavá `#B5401C`, text Mouka, tlačítka Mouka s Litinou; obsah (hledání, seznamy receptů, výživa, suroviny, postup, nastavení, nákupní seznam) leží na tmavších plochách `#85321A`, čísla receptů a spodní lišta jsou Litina, aby se věci od sebe oddělily;
+- **tmavý:** pozadí Paprika tmavá `#B5401C`, text Mouka, tlačítka Mouka s Litinou. Obsah leží na plochách v barvě **Litina** `#1F1A17`, stejně jako karta Recept dne: hledání, seznamy receptů, výživa, suroviny, postup, hodnocení, nastavení, nákupní seznam, volby v průvodci i všechna vyskakovací okna (ta mají nahoře proužek Papriky). Na Litině jsou čísla receptů paprikové a zvýraznění (srdíčka, hvězdičky, vybraná volba) Paprika `#E4572E`, aby nic nesplývalo. Spodní lišta je taky Litina.
 - **podle telefonu:** bez atributu `data-look`, řídí se `prefers-color-scheme`.
 
 Režim vaření je vždycky Litina se žlutou minutkou.
