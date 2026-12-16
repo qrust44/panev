@@ -1,9 +1,14 @@
 // All texts. English and Czech are both full languages. Tone: a friend in the kitchen, short sentences, no guilt.
 export const STR = {
   en: {
+    commT: "Community", commAbout: "When you make a library recipe your way, Panev can send what you changed: which ingredient you left out, added, or used more or less of. Nothing else: no name, no account, no other recipes. When at least five people change a recipe the same way, it changes for everyone, with the original one tap away.",
+    commShare: "Share my changes", commUse: "Use the community’s changes", commHow: "Sent anonymously with a random number to a small server of Panev’s own (Cloudflare). Your own recipes, notes, ratings and shopping list never leave the phone.",
+    cmT: "Changed by the community · {n} cooks", cmOrig: "The original recipe", cmShowOrig: "Show the original", cmShow: "Show the community version",
+    ingsExtra: "Seasoning & extras", swap: "swap", noHave: "Don’t have it?",
+    hotT: "I like it hot", hotS: "Spicy dishes come first, and recipes say how to turn up the heat.", hotTip: "For you, hotter", hotAdd: "Add fresh chilli or chilli flakes with the onion or garlic at the start, or finish with a few drops of chilli oil.", hotMore: "This one is hot already. Want more? Double the chilli, and keep a little for the table.",
     tagline: "Good food, step by step.",
     start: "Let’s cook", next: "Next", back: "Back", skip: "Skip", done: "Done", save: "Save", cancel: "Cancel", add: "Add", del: "Delete", close: "Close", later: "Later", remove: "Remove", more: "More", open: "Open", undo: "Undo", reset: "Reset", clear: "Clear", menu: "Menu", nothing: "Nothing", any: "Any",
-    noAccount: "No account. Everything stays on this phone.",
+    noAccount: "No account. Your recipes and notes stay on this phone.",
     obF1: "{n} recipes for every way of eating", obF2: "Cooking mode with big steps and timers", obF3: "A shopping list that adds itself up",
     ob_diet_T: "How do you eat?", ob_diet_S: "We’ll only show you recipes that fit. You can change it any time.",
     ob_avoid_T: "Anything you leave out?", ob_avoid_S: "Allergies, things you don’t like, things you don’t eat. Tap all that apply.",
@@ -84,7 +89,7 @@ export const STR = {
     soustoToggle: "Show the “To Sousto” button", soustoHow: "Panev only opens a link to Sousto with the dish’s name and nutrition per serving. Nothing else is shared and Panev never reads anything from Sousto.", soustoOn: "The “To Sousto” button is on", soustoOff: "The “To Sousto” button is off",
     soustoT: "To Sousto", soustoS: "Sousto opens and asks how much you ate. Values are for one serving.", soustoOpen: "Open Sousto",
     soustoIos: "On iPhone the link opens in Safari, not in Sousto on your home screen. The link is copied: open Sousto from your home screen and paste it into Search.",
-    dataT: "Your data", dataS: "Everything is on this phone only. Back it up now and then, or move it to a new phone.",
+    dataT: "Your data", dataS: "Your recipes, notes and lists are on this phone only. Back it up now and then, or move it to a new phone.",
     backupDl: "Download a backup", backupSend: "Send to another phone", backupRestore: "Restore from a backup", imported: "Restored. Welcome back!", importBad: "That isn’t a Panev backup.",
     wipe: "Delete everything", wipeQ: "Delete favourites, your recipes and lists? Tap again",
     aboutT: "About Panev", aboutS: "Panev is free, has no ads and no account, and works offline. The recipes are our own, written for Panev, inspired by much-loved classics from around the world.", version: "Version",
@@ -113,9 +118,14 @@ export const STR = {
     }
   },
   cs: {
+    commT: "Komunita", commAbout: "Když si recept z knihovny upravíš po svém, Panev může poslat, co se změnilo: kterou surovinu vynecháváš, přidáváš, nebo dáváš víc či míň. Nic dalšího: žádné jméno, žádný účet, žádné jiné recepty. Když aspoň pět lidí změní recept stejně, změní se pro všechny a původní zůstane na jedno ťuknutí.",
+    commShare: "Posílat moje úpravy", commUse: "Používat úpravy komunity", commHow: "Posílá se anonymně s náhodným číslem na malý vlastní server aplikace Panev (Cloudflare). Tvoje vlastní recepty, poznámky, hodnocení a nákupní seznam z telefonu nikdy neodchází.",
+    cmT: "Upraveno komunitou · kuchařů: {n}", cmOrig: "Původní recept", cmShowOrig: "Zobrazit původní", cmShow: "Zobrazit verzi komunity",
+    ingsExtra: "Koření a doladění", swap: "náhrada", noHave: "Nemáš?",
+    hotT: "Pálivé mi chutná", hotS: "Pálivá jídla dopředu a u receptů rada, jak přitlačit.", hotTip: "Pro tebe pálivěji", hotAdd: "Přidej čerstvé chilli nebo chilli vločky na začátku k cibuli či česneku, nebo hotové jídlo pokapej chilli olejem.", hotMore: "Tohle pálí už samo. Chceš víc? Dej dvojnásob chilli a trochu si nech na stůl.",
     tagline: "Dobré jídlo, krok po kroku.",
     start: "Jdeme vařit", next: "Dál", back: "Zpět", skip: "Přeskočit", done: "Hotovo", save: "Uložit", cancel: "Zrušit", add: "Přidat", del: "Smazat", close: "Zavřít", later: "Později", remove: "Odebrat", more: "Další možnosti", open: "Otevřít", undo: "Vrátit", reset: "Vymazat", clear: "Smazat", menu: "Menu", nothing: "Nic", any: "Jakékoli",
-    noAccount: "Bez účtu. Všechno zůstává v tomhle telefonu.",
+    noAccount: "Bez účtu. Tvoje recepty a poznámky zůstávají v telefonu.",
     obF1: "{n} receptů pro každý způsob stravování", obF2: "Režim vaření s velkými kroky a minutkami", obF3: "Nákupní seznam, který se sám sečte",
     ob_diet_T: "Jak jíš?", ob_diet_S: "Ukážeme ti jen recepty, které k tomu sedí. Kdykoli to změníš.",
     ob_avoid_T: "Vynecháváš něco?", ob_avoid_S: "Alergie, co ti nechutná, co nejíš. Ťukni na všechno, co platí.",
@@ -196,7 +206,7 @@ export const STR = {
     soustoToggle: "Ukazovat tlačítko „Zapsat do Sousta“", soustoHow: "Panev jen otevře odkaz do Sousta s názvem jídla a hodnotami na porci. Nic dalšího se nesdílí a Panev ze Sousta nikdy nic nečte.", soustoOn: "Tlačítko „Do Sousta“ je zapnuté", soustoOff: "Tlačítko „Do Sousta“ je vypnuté",
     soustoT: "Do Sousta", soustoS: "Otevře se Sousto a zeptá se, kolik jsi snědl(a). Hodnoty jsou na jednu porci.", soustoOpen: "Otevřít Sousto",
     soustoIos: "Na iPhonu se odkaz otevře v Safari, ne v Soustu na ploše. Odkaz máš zkopírovaný: otevři Sousto z plochy a vlož ho do Hledání.",
-    dataT: "Tvoje data", dataS: "Všechno je jen v tomhle telefonu. Občas si udělej zálohu, nebo ji přenes do nového telefonu.",
+    dataT: "Tvoje data", dataS: "Tvoje recepty, poznámky a seznamy jsou jen v tomhle telefonu. Občas si udělej zálohu, nebo ji přenes do nového telefonu.",
     backupDl: "Stáhnout zálohu", backupSend: "Poslat do jiného telefonu", backupRestore: "Obnovit ze zálohy", imported: "Obnoveno. Vítej zpátky!", importBad: "Tohle není záloha z aplikace Panev.",
     wipe: "Smazat všechno", wipeQ: "Smazat oblíbené, vlastní recepty a seznamy? Ťukni znovu",
     aboutT: "O aplikaci Panev", aboutS: "Panev je zdarma, bez reklam a bez účtu a funguje bez internetu. Recepty jsou naše vlastní, napsané pro Panev, inspirované oblíbenými klasikami z celého světa.", version: "Verze",
@@ -227,7 +237,7 @@ export const STR = {
 };
 
 let lang = "en";
-export const setLang = l => { lang = STR[l] ? l : "en"; document.documentElement.lang = lang; };
+export const setLang = l => { lang = STR[l] ? l : "en"; document.documentElement.lang = lang; try { localStorage.setItem("panev:lang", lang); } catch (_) {} };
 export const getLang = () => lang;
 // A list of texts is plural forms: Czech one / few / many, English one / other, chosen by {n}.
 export const t = (k, v) => {

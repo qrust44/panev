@@ -2,6 +2,7 @@
 import { $, app, esc, uid, IC, t, getLang, S, FOODS, norm, ST, byId, name, toast, go, goBack, MEALS, CUISINES, L2, clamp, ownRaw, openSheet, closeSheet, foodInDiet, pantry } from "./core.js";
 import { AISLES } from "./foods.js";
 import { stepText } from "./units.js";
+import { shareEdit } from "./community.js";
 
 const UNIT_OPTS = ["g", "ml", "pc", "tbsp", "tsp", "pinch", "tt"];
 let draft = null, draftKey = null;
@@ -12,7 +13,9 @@ function fromRecipe(r, copy) {
     id: copy ? "u-" + uid() : r.id, name: copy ? name(r) : r.n[0], s: r.s, t: r.t, d: r.d || 1, m: r.m || "main", c: r.c || "",
     ings: r.ings.map(g => ({ f: g.f || "", name: g.f ? L2([FOODS[g.f].cs, FOODS[g.f].en]) : g.name, q: g.q, u: g.u, opt: !!g.opt })),
     steps: r.steps.map(s => ({ text: stepText(L2(s.t), lang, ST.units), min: s.min || "" })),
-    diet: r.diet || []
+    diet: r.diet || [],
+    // A copy remembers which library recipe it came from, so the change can be shared (see community.js).
+    from: copy ? (r.own ? r.from : (r.orig || r).id) : r.from
   };
 }
 const blank = () => ({ id: "u-" + uid(), name: "", s: ST.serv || 2, t: 30, d: 1, m: "main", c: "", ings: [{ f: "", name: "", q: "", u: "g" }], steps: [{ text: "", min: "" }], diet: [] });
@@ -66,13 +69,15 @@ function readForm() {
   app.querySelectorAll(".edsteps li").forEach(li => { const s = d.steps[+li.dataset.s]; s.text = li.querySelector(".st-t").value.trim(); s.min = li.querySelector(".st-m").value; });
 }
 function bind(arg) {
-  const re = () => { readForm(); const y = scrollY; renderEditor(arg); scrollTo(0, y); };
+  // Redraw keeping the scroll. After removing a row the form is already read: reading it again would be off by one.
+  const redraw = () => { const y = scrollY; renderEditor(arg); scrollTo(0, y); };
+  const re = () => { readForm(); redraw(); };
   $("#ed-x").onclick = () => { draft = null; draftKey = null; goBack("mine"); };
   $("#ed-pick").onclick = () => { readForm(); openPicker(arg); };
   $("#ed-addi").onclick = () => { readForm(); draft.ings.push({ f: "", name: "", q: "", u: "g" }); renderEditor(arg); app.querySelector(".edings li:last-child .ing-n")?.focus(); };
   $("#ed-adds").onclick = () => { readForm(); draft.steps.push({ text: "", min: "" }); renderEditor(arg); app.querySelector(".edsteps li:last-child textarea")?.focus(); };
-  app.querySelectorAll("[data-rmi]").forEach(b => b.onclick = () => { readForm(); draft.ings.splice(+b.dataset.rmi, 1); if (!draft.ings.length) draft.ings.push({ f: "", name: "", q: "", u: "g" }); re(); });
-  app.querySelectorAll("[data-rms]").forEach(b => b.onclick = () => { readForm(); draft.steps.splice(+b.dataset.rms, 1); if (!draft.steps.length) draft.steps.push({ text: "", min: "" }); re(); });
+  app.querySelectorAll("[data-rmi]").forEach(b => b.onclick = () => { readForm(); draft.ings.splice(+b.dataset.rmi, 1); if (!draft.ings.length) draft.ings.push({ f: "", name: "", q: "", u: "g" }); redraw(); });
+  app.querySelectorAll("[data-rms]").forEach(b => b.onclick = () => { readForm(); draft.steps.splice(+b.dataset.rms, 1); if (!draft.steps.length) draft.steps.push({ text: "", min: "" }); redraw(); });
   app.querySelectorAll(".ing-u").forEach(sel => sel.onchange = () => { sel.parentElement.querySelector(".ing-q").disabled = sel.value === "tt"; });
   // Ingredient names suggest foods from Panev's table, so nutrition can be counted.
   app.querySelectorAll(".edings li").forEach(li => {
@@ -100,7 +105,8 @@ function bind(arg) {
     if (!ings.length) { toast(t("edNeedIng")); return; }
     if (!steps.length) { toast(t("edNeedStep")); return; }
     const raw = { id: d.id, own: 1, n: [d.name, d.name], s: d.s, t: d.t, d: d.d, m: d.m, c: d.c || "", k: "", diet: d.diet,
-      i: ings.map(g => g.f ? { f: g.f, q: g.q, u: g.u, opt: !!g.opt } : { name: g.name, q: g.q, u: g.u }), st: steps.map(s => [s.text, s.text, +s.min || 0]) };
+      i: ings.map(g => g.f ? { f: g.f, q: g.q, u: g.u, opt: !!g.opt } : { name: g.name, q: g.q, u: g.u }), st: steps.map(s => [s.text, s.text, +s.min || 0]), ...(d.from ? { from: d.from } : {}) };
+    if (d.from) shareEdit(d.from, { s: raw.s, ings: raw.i.map(g => ({ ...g, q: g.q === "" || g.q == null ? null : +g.q })) });
     const all = ownRaw().filter(x => x.id !== raw.id);
     S.set("own", [raw, ...all]);
     draft = null; draftKey = null;

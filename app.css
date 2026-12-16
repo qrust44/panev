@@ -88,8 +88,8 @@ svg{flex:none}
 .top h1{flex:1}.top h1.sm{font-size:22px}.top .sp{flex:1}
 .brand{display:block;flex:1}
 .logo{display:block;height:auto}
-.logo .lgi{fill:var(--logo)}.logo .lgh{fill:var(--hole)}
-.brand .logo{width:104px}
+.logo .lgi{fill:var(--logo)}
+.brand .logo{width:116px}
 
 /* home */
 .home h1.hi{font-size:clamp(34px,10vw,44px);font-weight:500;line-height:1.02;margin-top:6px;letter-spacing:-.025em}
@@ -482,3 +482,25 @@ body.deskmode #app{max-width:none}
 /* the app on a computer (after "use it anyway"): a phone-width column */
 @media(min-width:700px){body:not(.deskmode) #app{border-left:1px solid var(--line);border-right:1px solid var(--line);min-height:100vh}}
 @media(max-width:360px){.page{padding-left:14px;padding-right:14px}.chips,.hscroll{margin:0 -14px;padding:0 14px 2px}.edings li{grid-template-columns:1fr 60px 76px 32px}h1{font-size:28px}}
+/* "I like it hot": a quiet line at the end of the goals, and the tip in a recipe */
+.tglrow.hot{margin-top:18px;padding-top:14px;border-top:1px dashed var(--rule);font-weight:400}
+.tglrow.hot>span{display:flex;gap:10px;align-items:flex-start}
+.tglrow.hot>span>svg,.tip.hot b svg{fill:none;stroke:var(--mark);stroke-width:1.6;stroke-linejoin:round}
+.tglrow.hot>span>svg{width:20px;height:20px;flex:none;margin-top:2px}
+.tglrow.hot b{display:block;font-weight:500}.tglrow.hot small{color:var(--mut);font-style:italic;font-size:14px}
+.tip.hot b{display:flex;gap:6px;align-items:center}.tip.hot b svg{width:17px;height:17px}
+/* Ingredients: the dish, then seasoning & extras; a quiet swap for what's hard to get */
+.ingsub{font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:18px 0 0}
+.ings li{position:relative}
+.ings .altb{position:absolute;right:0;bottom:-1px;width:auto!important;padding:0 0 3px!important;font:500 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--markt);text-decoration:underline;text-underline-offset:3px}
+.ings li:has(.altb)>button[data-tk]{padding-bottom:18px}
+.ings .alt{margin:0 0 10px 32px;font-style:italic;color:var(--mut);font-size:15px}
+.ings .alt b{font-style:normal;color:var(--ink);font-weight:500}
+/* Community: a quiet line above the ingredients when a recipe was changed by its cooks */
+.comm{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:10px 0 4px;padding:10px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.comm p{margin:0;display:grid;gap:6px}
+.comm b{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--markt)}
+.comm.off b{color:var(--mut)}
+.comm span{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:15px;font-style:italic;color:var(--mut)}
+.comm i{font-style:italic}
+.comm .lnk{flex:none;border:0;background:none;padding:0;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);text-decoration:underline;text-underline-offset:3px}

@@ -1,6 +1,7 @@
 // Checks the recipe library: run `node tools/check-recipes.mjs` from the project folder.
 import { LIB } from "../js/recipes.js";
 import { FOODS } from "../js/foods.js";
+import { SUBS } from "../js/subs.js";
 const ids = new Set(); let bad = 0;
 const err = (r, m) => { bad++; console.log("✗", r.id, m); };
 for (const r of LIB) {
@@ -26,6 +27,7 @@ for (const r of LIB) {
   if (r.portion < (r.m === "snack" ? 25 : 40) || r.portion > 1100) err(r, "portion " + r.portion);
 }
 const n = LIB.length, cnt = d => LIB.filter(r => r.fits[d]).length;
+for (const [id, v] of Object.entries(SUBS)) if (!FOODS[id] || v.length !== 2 || !v[0] || !v[1]) { bad++; console.log("✗ subs.js", id); }
 console.log(`${n} recipes, ${bad} problems`);
 console.log("diets:", ["omni", "pesc", "veg", "vegan", "lowcarb", "keto", "paleo", "carni", "fruit"].map(d => d + " " + cnt(d)).join(", "));
 const by = k => Object.entries(LIB.reduce((a, r) => (a[r[k]] = (a[r[k]] || 0) + 1, a), {})).map(x => x.join(" ")).join(", ");

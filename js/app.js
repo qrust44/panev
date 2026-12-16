@@ -1,6 +1,7 @@
 // Start-up, the router (#/…), the intro and updates.
-import { app, ST, setLang, getLang, S, setRender, route, go, closeSheet, sheetEl, stopGuide, reloadST, toast, t, applyLook } from "./core.js";
+import { app, ST, setLang, getLang, S, setRender, route, go, closeSheet, sheetEl, stopGuide, reloadST, toast, t, applyLook, paintBar } from "./core.js";
 import { detectLang } from "./i18n.js";
+import { applyCommunity, syncCommunity } from "./community.js";
 import { renderHome, renderMine, navHTML, setMineTab } from "./home.js";
 import { renderDetail } from "./detail.js";
 import { renderCook, leaveCook, checkTimers } from "./cook.js";
@@ -35,20 +36,23 @@ addEventListener("hashchange", () => { if (!/^#recipe=/.test(location.hash)) ren
 (async () => {
   await S.load();
   reloadST();
+  applyCommunity();
   applyLook();
   setLang(ST.lang || detectLang());
   // An old link or a typo: start at home.
   if (location.hash && !location.hash.startsWith("#/")) history.replaceState(null, "", location.pathname + location.search);
   render();
-  // Intro: the pan appears, the egg lands, it turns into the p of the logo, "anev" follows, then the app.
+  // Intro: "panev" is written, the yolk lands as the full stop, then the app.
   const sp = document.getElementById("splash");
   if (sp) {
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const end = () => { sp.classList.add("out"); setTimeout(() => sp.remove(), 360); };
+    const end = () => { sp.classList.add("out"); paintBar(); setTimeout(() => sp.remove(), 560); };
     if (window.__spSkip) sp.remove();
     else if (calm) setTimeout(end, 700);
     else { const wait = () => window.__spT0 == null ? setTimeout(wait, 50) : setTimeout(end, Math.max(0, window.__spT0 + 2750 - performance.now())); wait(); }
   }
+  // Community changes to library recipes: fetched quietly, shown from the next screen on.
+  setTimeout(() => syncCommunity(), 4000);
   // Timers ring wherever you are in the app.
   setInterval(checkTimers, 1000);
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {

@@ -1,0 +1,33 @@
+// What to use when an ingredient is hard to get. Short and practical, Czech and English.
+// The recipe shows a quiet "náhrada / swap" next to these, nothing more.
+export const SUBS = {
+  tamarind: ["Limetková šťáva s trochou hnědého cukru (lžíce šťávy, lžička cukru).", "Lime juice with a little brown sugar (a tablespoon of juice, a teaspoon of sugar)."],
+  doubanjiang: ["Lžíce miso pasty a lžička chilli vloček, nebo gochujang.", "A tablespoon of miso and a teaspoon of chilli flakes, or gochujang."],
+  black_salt: ["Obyčejná sůl. Chuť po vajíčku zmizí, ale jídlo bude dobré.", "Ordinary salt. The eggy taste goes, but it will still be good."],
+  pecorino: ["Parmazán a špetka soli navíc.", "Parmesan and a pinch of extra salt."],
+  lemongrass: ["Nastrouhaná kůra z jedné limetky nebo citronu.", "The grated zest of a lime or a lemon."],
+  mirin: ["Bílé víno nebo rýžový ocet s lžičkou cukru.", "White wine or rice vinegar with a teaspoon of sugar."],
+  kombu: ["Vynech a dej na konec lžičku sójové omáčky navíc.", "Leave it out and add a teaspoon of soy sauce at the end."],
+  wakame: ["Plátek nori natrhaný na kousky, nebo vynech.", "A sheet of nori torn into pieces, or leave it out."],
+  bryndza: ["Feta rozmačkaná s lžící zakysané smetany.", "Feta mashed with a spoonful of sour cream."],
+  saffron: ["Špetka kurkumy. Dá barvu, ne chuť šafránu.", "A pinch of turmeric. It gives the colour, not the taste."],
+  sichuan_pepper: ["Černý pepř a trocha limetkové kůry. Nebude brnět, ale bude to dobré.", "Black pepper and a little lime zest. No tingle, still good."],
+  star_anise: ["Kousek skořice nebo špetka fenyklu.", "A piece of cinnamon or a pinch of fennel seeds."],
+  cardamom: ["Špetka skořice a muškátového oříšku.", "A pinch of cinnamon and nutmeg."],
+  glass_noodles: ["Tenké rýžové nudle.", "Thin rice noodles."],
+  kimchi: ["Kysané zelí s chilli vločkami, česnekem a kapkou sójové omáčky.", "Sauerkraut with chilli flakes, garlic and a dash of soy sauce."],
+  shortcrust: ["Domácí: 200 g mouky, 100 g studeného másla, žloutek a lžíce studené vody. Nebo listové těsto.", "Homemade: 200 g flour, 100 g cold butter, an egg yolk and a spoon of cold water. Or puff pastry."],
+  filo: ["Listové těsto vyválené co nejtenčeji.", "Puff pastry rolled out as thin as you can."],
+  fish_sauce: ["Sójová omáčka se špetkou soli.", "Soy sauce with a pinch of salt."],
+  miso: ["Sójová omáčka, asi polovina množství.", "Soy sauce, about half the amount."],
+  tahini: ["Arašídové máslo, nebo vynech.", "Peanut butter, or leave it out."],
+  gochujang: ["Rajčatový protlak, chilli vločky, sójová omáčka a lžička medu.", "Tomato paste, chilli flakes, soy sauce and a teaspoon of honey."],
+  curry_paste: ["Kari koření, lžíce rajčatového protlaku, česnek a zázvor.", "Curry powder, a spoon of tomato paste, garlic and ginger."],
+  garam_masala: ["Kari koření se špetkou skořice.", "Curry powder with a pinch of cinnamon."],
+  paneer: ["Halloumi nebo pevné tofu.", "Halloumi or firm tofu."],
+  prosciutto: ["Kvalitní šunka nebo slanina.", "Good ham or bacon."],
+  chorizo: ["Klobása a lžička uzené papriky.", "Smoked sausage and a teaspoon of smoked paprika."],
+  sesame_oil: ["Olej a lžička opraženého sezamu.", "Oil and a teaspoon of toasted sesame."],
+  coriander: ["Petržel. Chuť je jiná, ale svěží.", "Parsley. A different taste, but fresh."],
+  rum: ["Rumové aroma, nebo vynech.", "Rum flavouring, or leave it out."]
+};

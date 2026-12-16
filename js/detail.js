@@ -2,11 +2,20 @@
 // and the buttons: start cooking, shopping list, share, and (when switched on) Sousto.
 import {
   $, app, esc, IC, t, getLang, S, FOODS, ST, saveST, byId, name, tile, nf, fmtTime, toast, openSheet, closeSheet, go, isFav, toggleFav,
-  rates, setRate, notes, cooked, avoidedIngs, dietOK, L2, clamp, ownRaw, goBack
+  rates, setRate, notes, cooked, avoidedIngs, dietOK, heatable, L2, clamp, ownRaw, goBack
 } from "./core.js";
 import { qty, stepText } from "./units.js";
+import { SUBS } from "./subs.js";
 import { addToShop, shareText } from "./shop.js";
 
+// The ingredients in two groups: what makes the dish, then seasoning and extras (spices, oil, water,
+// fresh herbs, anything optional). Order within each group stays as written. One group if nothing is extra.
+const EXTRA_AISLES = ["spice", "oil"];
+function ingGroups(r) {
+  const main = [], extra = [];
+  r.ings.forEach((g, i) => { const f = FOODS[g.f]; (g.opt || (f && (EXTRA_AISLES.includes(f.aisle) || f.kind === "water" || f.kind === "herb")) ? extra : main).push(i); });
+  return main.length && extra.length ? [main, extra] : [[...main, ...extra]];
+}
 const serv = {}; // servings chosen per recipe while the app is open
 // A cake, a tray of brownies or a batch of cookies is made whole: start from the recipe's own count.
 export const servOf = r => serv[r.id] || (r.own || r.m === "baking" || r.s > 6 ? r.s : ST.serv || r.s);
@@ -24,8 +33,19 @@ export function ingLine(g, k) {
   return { label, amount: qty(g.f ? g : { ...g, f: null }, k, getLang(), ST.units) };
 }
 
+// Library recipes changed by the community: what changed, in a line, and the original one tap away.
+const origView = new Set();
+function commNote(cur, cm, showingOrig) {
+  const nm = f => esc(L2([FOODS[f].cs, FOODS[f].en]));
+  const items = cm.c.map(ch => { const f = ch.slice(1).split(":")[0], x = ch.split(":")[1];
+    return ch[0] === "-" ? `${nm(f)} → ${t("optional")}` : ch[0] === "~" ? `${nm(f)} ×${nf(+x)}` : `+ ${nm(f)}`; });
+  return `<div class="comm${showingOrig ? " off" : ""}"><p><b>${t(showingOrig ? "cmOrig" : "cmT", { n: cm.n })}</b>${showingOrig ? "" : `<span>${items.map(s => `<i>${s}</i>`).join("")}</span>`}</p><button class="lnk" id="comm-tg">${t(showingOrig ? "cmShow" : "cmShowOrig")}</button></div>`;
+}
+
 export function renderDetail(id) {
-  const r = byId(id);
+  let r = byId(id);
+  const cm = r?.comm, showOrig = !!cm && origView.has(id);
+  if (showOrig) r = r.orig;
   if (!r) { app.innerHTML = `<div class="page"><header class="top"><button class="icon" id="back" aria-label="${t("back")}">${IC.back}</button></header><div class="empty">${IC.search}<b>${t("notFoundT")}</b><a class="btn small" href="#/">${t("browse")}</a></div></div>`; $("#back").onclick = () => goBack(""); return; }
   const n = servOf(r), k = n / r.s, avoid = new Set(avoidedIngs(r)), tk = ticked[r.id] || (ticked[r.id] = new Set());
   const fav = isFav(r.id), rt = rates()[r.id] || 0, note = notes()[r.id] || "", cc = (cooked()[r.id] || []).length;
@@ -52,9 +72,10 @@ export function renderDetail(id) {
       <div class="nm3"><span><b>${nf(N.p)} g</b>${t("protein")}</span><span><b>${nf(N.c)} g</b>${t("carbs")}</span><span><b>${nf(N.f)} g</b>${t("fat")}</span></div>
       <div class="nsm">${t("fiber")} ${nf(N.fib, 1)} g · ${t("sugar")} ${nf(N.sug, 1)} g · ${t("salt")} ${nf(N.salt, 1)} g${r.portion ? ` · ${t("portion")} ~${nf(r.portion)} g` : ""}</div>
       <p class="small">${t("nutNote")}</p></section>
-    <section><h2>${t("ingredients")}</h2><ul class="ings">${r.ings.map((g, i) => { const l = ingLine(g, k); return `<li class="${avoid.has(i) ? "avoid" : ""} ${tk.has(i) ? "tk" : ""}"><button data-tk="${i}" aria-pressed="${tk.has(i)}"><span class="ck">${IC.check}</span><span class="nm">${esc(l.label)}${g.opt ? ` <small>(${t("optional")})</small>` : ""}${g.fry ? ` <small>(${t("forFrying")})</small>` : ""}${avoid.has(i) ? ` <small class="av">${t("youAvoid")}</small>` : ""}</span><span class="am">${esc(l.amount)}</span></button></li>`; }).join("")}</ul></section>
+    <section><h2>${t("ingredients")}</h2>${cm ? commNote(r, cm, showOrig) : ""}${ingGroups(r).map((grp, gi) => `${gi ? `<h3 class="ingsub">${t("ingsExtra")}</h3>` : ""}<ul class="ings">${grp.map(i => { const g = r.ings[i], l = ingLine(g, k), sub = !g.opt && SUBS[g.f]; return `<li class="${avoid.has(i) ? "avoid" : ""} ${tk.has(i) ? "tk" : ""}"><button data-tk="${i}" aria-pressed="${tk.has(i)}"><span class="ck">${IC.check}</span><span class="nm">${esc(l.label)}${g.opt ? ` <small>(${t("optional")})</small>` : ""}${g.fry ? ` <small>(${t("forFrying")})</small>` : ""}${avoid.has(i) ? ` <small class="av">${t("youAvoid")}</small>` : ""}</span><span class="am">${esc(l.amount)}</span></button>${sub ? `<button class="altb" data-alt="${i}" aria-expanded="false">${t("swap")}</button><p class="alt" id="alt-${i}" hidden><b>${t("noHave")}</b> ${esc(L2(sub))}</p>` : ""}</li>`; }).join("")}</ul>`).join("")}</section>
     <section><h2>${t("steps")}</h2><ol class="steps">${r.steps.map((s, i) => `<li><span class="n">${i + 1}</span><p>${esc(stepText(L2(s.t), getLang(), ST.units))}${s.min ? ` <span class="tbadge">${IC.timer}${fmtTime(s.min)}</span>` : ""}</p></li>`).join("")}</ol></section>
     ${r.x ? `<section class="tip"><b>${t("tip")}</b><p>${esc(L2(r.x))}</p></section>` : ""}
+    ${ST.hot && (r.flags.includes("X") || heatable(r)) ? `<section class="tip hot"><b>${IC.flame}${t("hotTip")}</b><p>${t(r.flags.includes("X") ? "hotMore" : "hotAdd")}</p></section>` : ""}
     <section class="card mine"><h2>${t("yourRating")}</h2><div class="stars" role="radiogroup" aria-label="${t("yourRating")}">${[1, 2, 3, 4, 5].map(v => `<button role="radio" aria-checked="${rt === v}" data-rt="${v}" aria-label="${v}/5" class="${v <= rt ? "on" : ""}">${v <= rt ? IC.starOn : IC.star}</button>`).join("")}</div>
       ${cc ? `<p class="small">${t("cookedTimes", { n: cc })}</p>` : ""}
       <label class="fld"><span>${t("yourNote")}</span><textarea id="note" rows="2" maxlength="800" placeholder="${t("notePh")}">${esc(note)}</textarea></label>
@@ -66,6 +87,8 @@ export function renderDetail(id) {
   $("#fav").onclick = () => { const on = toggleFav(r.id); toast(t(on ? "favAdded" : "favRemoved")); re(); };
   $("#s-minus").onclick = () => { serv[r.id] = clamp(n - 1, 1, 40); re(); };
   $("#s-plus").onclick = () => { serv[r.id] = clamp(n + 1, 1, 40); re(); };
+  $("#comm-tg") && ($("#comm-tg").onclick = () => { if (origView.has(id)) origView.delete(id); else origView.add(id); renderDetail(id); });
+  app.querySelectorAll("[data-alt]").forEach(b => b.onclick = () => { const p = $("#alt-" + b.dataset.alt), open = p.hidden; p.hidden = !open; b.setAttribute("aria-expanded", open); });
   app.querySelectorAll("[data-tk]").forEach(b => b.onclick = () => { const i = +b.dataset.tk; if (tk.has(i)) tk.delete(i); else tk.add(i); b.setAttribute("aria-pressed", tk.has(i)); b.parentElement.classList.toggle("tk", tk.has(i)); });
   app.querySelectorAll("[data-rt]").forEach(b => b.onclick = () => { const v = +b.dataset.rt; setRate(r.id, v === rt ? 0 : v); re(); });
   $("#adjust").onclick = () => go("edit/" + (r.own ? r.id : "copy:" + r.id));

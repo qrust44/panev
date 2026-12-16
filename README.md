@@ -2,7 +2,7 @@
 
 **Panev** je webová aplikace (PWA) na recepty a vaření v telefonu. Slogan: *Dobré jídlo, krok po kroku.* / *Good food, step by step.* Čeština i angličtina jsou plnohodnotné. Jazyk se vybere podle telefonu a jde přepnout na první obrazovce nebo v Nastavení. Adresa: https://panev.hrot.org/ (GitHub Pages z tohohle repozitáře, záznam CNAME `panev` → `qrust44.github.io` u Porkbunu). Patří do rodiny [hrot.org](https://hrot.org) vedle Sousta a Hrazu.
 
-Bez účtu a bez serveru: všechno, co si člověk uloží (oblíbené, hodnocení, poznámky, vlastní recepty, nákupní seznam, preference), zůstává v prohlížeči v telefonu (IndexedDB, náhradně localStorage). Aplikace funguje i bez internetu. Nic se nikam neposílá. Výjimkou je jen odkaz do Sousta, a to jen když ho člověk sám otevře.
+Bez účtu: všechno, co si člověk uloží (oblíbené, hodnocení, poznámky, vlastní recepty, nákupní seznam, preference), zůstává v prohlížeči v telefonu (IndexedDB, náhradně localStorage). Aplikace funguje i bez internetu. Ven jde jen jedna věc: když si někdo upraví recept z knihovny po svém, Panev anonymně pošle, **co** se změnilo (viz [Komunitní úpravy](#komunitní-úpravy-receptů)). Obojí jde v Nastavení vypnout. Odkaz do Sousta se otevírá jen na přání.
 
 Název je vždy **Panev** / panev / PANEV, nikdy „Pánev“. Česky se neskloňuje („v aplikaci Panev“).
 
@@ -34,8 +34,10 @@ Název je vždy **Panev** / panev / PANEV, nikdy „Pánev“. Česky se nesklo�
   - porce ±;
   - tlačítka Začít vařit, Na nákupní seznam a (když je zapnuté) Do Sousta;
   - kalorie, bílkoviny, sacharidy a tuky na porci, k tomu vláknina, cukry, sůl a váha porce;
-  - suroviny k odškrtnutí, přepočítané na porce a jednotky;
-  - postup s minutkami a tip;
+  - suroviny k odškrtnutí, přepočítané na porce a jednotky, rozdělené na to hlavní a „Koření a doladění“ (koření, olej, voda, čerstvé bylinky a všechno nepovinné; `ingGroups` v `js/detail.js`);
+  - u surovin, které se špatně shánějí (tamarind, doubanjiang, kala namak, pecorino, citronová tráva, mirin, kombu, šafrán, sečuánský pepř…), nenápadné „náhrada“: ťuknutím se ukáže, čím je nahradit (`js/subs.js`, 29 surovin, kontroluje `tools/check-recipes.mjs`);
+  - když recept upravila komunita, nad surovinami je řádek „Upraveno komunitou · kuchařů: N“ se seznamem změn a odkazem „Zobrazit původní“;
+  - postup s minutkami a tip; kdo má rád pálivé, dostane u pálivých a „pálivitelných“ jídel radu, jak přitlačit;
   - tvoje hodnocení 1–5 hvězdiček a poznámka, oblíbené, sdílení jako text;
   - **Upravit po svém:** u receptu z knihovny tlačítko zkopíruje recept do Mých receptů, kde jde změnit cokoli (množství, suroviny, kroky, minutky). U vlastních receptů úprava a smazání.
 - **Režim vaření:**
@@ -54,10 +56,12 @@ Název je vždy **Panev** / panev / PANEV, nikdy „Pánev“. Česky se nesklo�
   - Vlastní editor: suroviny s našeptávačem z tabulky, takže se spočítají kalorie a strava; jde napsat i cokoli jiného.
   - **Poskládat ze surovin** (`#/edit/pick`) a v editoru „Naklikat suroviny“: celá tabulka surovin podle oddělení obchodu s hledáním a volbou „Označit, co mám doma“. Ťukáním se vybere, co do jídla patří, a pak se jen doplní množství a postup.
 - **Jednotky:** metrické, britské (lžíce, °C a plynová trouba) a americké (cups, oz, lb, °F, palce u forem). Teploty v postupu se píšou jako `{180}`, velikosti forem jako `{cm24}` a převádí se samy.
+- **Pálivé mi chutná** (schované na konci „Na čem mi záleží“, v průvodci není): pálivá jídla jdou v „Nejlíp pro tebe“ dopředu (+2), jídla kuchyní, které pálivé snesou, trochu (+0,6, `heatable` v `js/core.js`), a v detailu je rada, jak přitlačit. Vylučuje se s vynecháním „Pálivé“: novější volba vyhraje.
+- **Komunita** (Nastavení): „Posílat moje úpravy“ a „Používat úpravy komunity“, obojí ve výchozím stavu zapnuté, viz níže.
 - **Vzhled** (Nastavení): světlý (bílý), tmavý (tmavá paprika) a podle telefonu. Uloží se i do `localStorage` (`panev:look`), aby se správná barva ukázala hned při startu bez probliknutí.
 - **Na počítači** se ukáže úvodní stránka: co Panev je, 6 funkcí a velký QR kód s logem „otevři si to v telefonu“. Jde to přeskočit („Přesto použít na počítači“) a aplikace se pak ukáže v úzkém sloupci.
 - **Návod „Přidat na plochu“** s výběrem telefonu a prohlížeče (iPhone: Safari, Chrome, Firefox, Brave; Android: Chrome, Samsung Internet, Firefox, Brave) a animovaným telefonem. Na Androidu i tlačítko Instalovat, když ho prohlížeč nabídne.
-- **Úvodní animace** (jen v telefonu, asi 2,75 s, jednou za spuštění): pánev se žloutkem vjede, otočí se do „p“ a dopíše se „anev“. Čas se počítá až od chvíle, kdy je opravdu vidět (`window.__spT0`). Při omezení animací se jen krátce ukáže hotové logo, na počítači se neukazuje.
+- **Úvodní animace** (jen v telefonu, asi 2,75 s, jednou za spuštění): na Litině se zleva dopíše krémové „panev“ (písmena postupně vyjedou a odkryje je šikmá maska jako tah pera), naskočí kroužek tečky, do něj spadne žloutek, pruží a rozejde se od něj tenká vlna; nakonec slogan strojopisem (česky nebo anglicky podle uloženého jazyka, `panev:lang` v `localStorage`). Lišta prohlížeče je během animace Litina. Čas se počítá až od chvíle, kdy je opravdu vidět (`window.__spT0`). Při omezení animací se jen krátce ukáže hotové logo, na počítači se neukazuje.
 - **Offline a aktualizace:** service worker drží všechny soubory (cache-first a na pozadí stáhne novou verzi). Nová verze se zapne sama přes `controllerchange`, ale jen když to nikoho neruší (ne při vaření, ne v editoru, ne s otevřeným oknem), jinak při odchodu aplikace do pozadí.
 - **Data** (Nastavení):
   - stažení zálohy (JSON);
@@ -170,22 +174,23 @@ Dole v Nastavení a v patičce stránky pro počítač je „Made by ⭐ Hrot an
 - `js/app.js` start, směrování (`#/`, `#/r/<id>`, `#/cook`, `#/mine`, `#/shop`, `#/settings`, `#/edit/<id|new|pick|copy:id>`), minutky a aktualizace
 - `js/core.js` nastavení, preference a jejich vyhodnocení, ikony, logo, okna, hlášky, podpora, návod na plochu
 - `js/home.js` hlavní obrazovka, filtry, řazení, spíž, Moje
-- `js/detail.js` detail receptu a Sousto; `js/cook.js` režim vaření; `js/shop.js` nákupní seznam; `js/settings.js` Nastavení; `js/onboard.js` průvodce a stránka pro počítač; `js/editor.js` vlastní recepty
+- `js/detail.js` detail receptu a Sousto; `js/subs.js` náhrady za těžko sehnatelné suroviny; `js/community.js` komunitní úpravy (rozdíl proti knihovně, odeslání, stažení a použití); `js/cook.js` režim vaření; `js/shop.js` nákupní seznam; `js/settings.js` Nastavení; `js/onboard.js` průvodce a stránka pro počítač; `js/editor.js` vlastní recepty
 - `js/recipes.js` výpočty z receptů; `js/foods.js` suroviny; `js/units.js` jednotky; `js/store.js` úložiště; `js/i18n.js` všechny texty (CS + EN)
 - `data/` knihovna receptů
 - `fonts/` Fraunces (proměnné, i kurzíva) a JetBrains Mono (proměnné), obě OFL, licence vedle, `vendor/qrcode.js` (qrcode-generator, MIT)
-- `brand/` logo a ikona jako SVG; ikony aplikace: `python3 make-icons.py` (potřebuje Pillow)
+- `brand/` logo a ikona jako SVG a `brand/logo.json` (křivky písmen „panev“ a tečka), z něj se vše generuje: `node tools/make-icons.cjs` (Playwright) udělá `brand/*.svg` i všechny ikony v `icons/`
+- `server/` komunitní server (Cloudflare Worker `worker.js` + D1 `schema.sql`)
 - `tools/` kontroly (viz níže), `docs/zadani.md` původní zadání
 
 ## Identita
 
 | barva | hex | kde |
 |---|---|---|
-| Paprika | `#E4572E` | hlavní akce, Recept dne, úvodní animace |
+| Paprika | `#E4572E` | hlavní akce, Recept dne |
 | Paprika tmavá | `#B5401C` | malý barevný text a odkazy |
-| Litina | `#1F1A17` | text, tmavá tlačítka, režim vaření |
+| Litina | `#1F1A17` | text, tmavá tlačítka, režim vaření, ikona a úvodní animace |
 | Žloutek | `#FFC23A` | **jen** žloutek v logu a minutky |
-| Mouka | `#F7F1E8` | text v tmavém vzhledu |
+| Mouka | `#F7F1E8` | text v tmavém vzhledu, písmena loga na Litině |
 | Bílek | `#FFF8EC` | výrazný text v tmavém vzhledu |
 | Popel | `#4F4741` | vedlejší text |
 
@@ -198,7 +203,9 @@ Režim vaření je vždycky Litina se žlutou minutkou.
 
 Design jako **tištěná kuchařka**: ostré rohy, tenké linky místo stínů, čísla receptů „No. 001“, kurzívní číslice kroků, popisky a tlačítka velkými písmeny strojopisem. Písma Fraunces (nadpisy a text, i kurzíva) a JetBrains Mono (popisky, čísla, tlačítka), obě v `fonts/`. Záměrně jiný jazyk než Sousto, aby obě aplikace nevypadaly jako ze stejné dílny.
 
-Žádná zelená. Logo: „p“ je pánev se žloutkem, za ní „anev“. Tón: kamarád v kuchyni.
+Žádná zelená. Tón: kamarád v kuchyni.
+
+**Logo** je slovo **„panev.“** psané kurzívou Fraunces (tučná, opsz 144, SOFT 50, WONK 1), převedené na křivky, takže nezávisí na písmu. Tečka za slovem je žloutek: žlutý kruh v kroužku barvy písma, jako hotová věta v kuchařce. V aplikaci má písmo barvu podle vzhledu (`--logo`), žloutek je vždycky `#FFC23A`. Ikona aplikace je krémové kurzivní „p.“ se žloutkem na Litině (zaoblený čtverec; maskovatelná verze je menší, aby se vešla do kruhu). Zdroj je `brand/logo.json`, `LOGO()` a `PANMARK()` v `js/core.js` a animace v `index.html` z něj vycházejí.
 
 ## Vývoj a testy
 
@@ -231,6 +238,17 @@ node tools/overflow.cjs
 
 Testy potřebují Playwright s Chromiem. Druhý argument je složka na screenshoty.
 
+## Komunitní úpravy receptů
+
+Když hodně lidí změní recept z knihovny stejně, změní se pro všechny.
+
+1. **Upravit po svém** udělá kopii receptu, která si pamatuje, odkud je (`from`). Při uložení `js/community.js` spočítá rozdíl proti knihovně (přepočtený na porce originálu) a pošle jen ten: `-cukr` (vynecháno), `~česnek:1.5` (množství, zaokrouhlené na 0,25 / 0,5 / 0,75 / 1,25 / 1,5 / 2 / 3×), `+chilli:1:pc` (přidáno, s množstvím). K tomu id receptu a náhodné číslo instalace. Žádné jméno, účet, texty ani vlastní recepty. Nové uložení nahradí předchozí hlas, uložení beze změn ho vezme zpět.
+2. **Server** (`server/worker.js`, Cloudflare Worker `panev-community` na https://panev-community.hrot.workers.dev, databáze D1 `panev-community`): `POST /v1/edits` hlas uloží (přísná kontrola formátu, max. 4 kB, max. 60 receptů za den z jedné adresy), `GET /v1/community` vrátí schválené změny. IP adresa se neukládá, jen její osolený hash (sůl je tajná proměnná `SALT` workeru), aby jeden člověk nehlasoval víckrát. Hlasy starší než rok se nepočítají.
+3. **Pravidlo:** změna platí, když ji udělalo aspoň **5 různých lidí** a zároveň aspoň **polovina** všech, kdo daný recept upravili. U množství vyhraje nejčastější poměr, u přidané suroviny medián množství.
+4. **Aplikace** stahuje schválené změny nejvýš dvakrát denně (4 s po startu) a použije je od další obrazovky: vynechaná surovina se stane nepovinnou (kroky se o ní dál zmiňují), množství se přepočítá, přidaná surovina jde na konec. V detailu je vidět, co komunita změnila, a „Zobrazit původní“.
+
+Nasazení serveru: vytvořit D1 databázi a spustit `server/schema.sql`, nahrát `server/worker.js` s vazbou `DB` na databázi a tajnou proměnnou `SALT` (náhodný řetězec; když se změní, staré hlasy se už nespárují s lidmi) a zapnout workers.dev. Povolené původy (CORS) jsou v `ORIGINS` ve workeru.
+
 ## Nasazení
 
 1. Repozitář `qrust44/panev` → Settings → Pages: zdroj „Deploy from a branch“, větev `main`, složka `/ (root)`.
@@ -241,4 +259,4 @@ Testy potřebují Playwright s Chromiem. Druhý argument je složka na screensho
 
 - Snímky obrazovky do `store/`.
 - Fotky jídel, plánování týdne.
-- Úpravy receptů od komunity (když hodně lidí změní totéž, upraví se recept pro všechny): potřebuje server a anonymní sběr změn, takže by to porušilo „nic se nikam neposílá“. Zatím jen návrh, viz historie zadání.
+- Hlasování komunity i o krocích postupu a časech (teď jen suroviny).

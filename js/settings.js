@@ -1,4 +1,5 @@
 // Settings, and the preference panels shared with the first-run guide.
+import { applyCommunity, syncCommunity } from "./community.js";
 import {
   $, app, esc, IC, t, getLang, setLang, S, FOODS, ST, saveST, reloadST, resetST, VERSION, openSheet, closeSheet, toast, go, render, L2,
   creditsHTML, bindSupport, LOOKS, applyLook, avoidCovered, foodInDiet, allRecipes, fitsMe, standalone, installBlock, bindInstall, stopGuide, onSheetClose, AVOID, CUISINES, download, clamp, sheetEl
@@ -22,7 +23,8 @@ export const PANELS = {
       <div class="fgrp"><h3>${t("avoidFoodsT")}</h3><div class="pills" id="avf">${p.avoidFoods.map(f => FOODS[f] && foodInDiet(FOODS[f], p.diet) ? `<button class="pill on" data-rmav="${f}" aria-label="${t("remove")}">${esc(L2([FOODS[f].cs, FOODS[f].en]))} ${IC.x}</button>` : "").join("")}</div>
       <div class="fpick"><label class="search sm">${IC.search}<input id="av-add" type="search" placeholder="${t("avoidFoodsPh")}" autocomplete="off"></label><div class="sugg" id="av-add-s"></div></div></div>`; },
     bind: (root, p, redraw) => {
-      root.querySelectorAll("[data-av]").forEach(b => b.onclick = () => { const a = b.dataset.av, i = p.avoid.indexOf(a); if (i >= 0) p.avoid.splice(i, 1); else p.avoid.push(a); b.setAttribute("aria-pressed", i < 0); });
+      root.querySelectorAll("[data-av]").forEach(b => b.onclick = () => { const a = b.dataset.av, i = p.avoid.indexOf(a); if (i >= 0) p.avoid.splice(i, 1); else p.avoid.push(a); b.setAttribute("aria-pressed", i < 0);
+        if (a === "spicy" && i < 0 && p.hot) { p.hot = false; document.querySelector("[data-hot]")?.setAttribute("aria-checked", false); } });
       root.querySelectorAll("[data-rmav]").forEach(b => b.onclick = () => { p.avoidFoods = p.avoidFoods.filter(f => f !== b.dataset.rmav); redraw(); });
       bindFoodPicker(root, "av-add", id => { if (!p.avoidFoods.includes(id)) p.avoidFoods.push(id); redraw(); }, () => [...p.avoidFoods, ...Object.values(FOODS).filter(f => !foodInDiet(f, p.diet)).map(f => f.id)]);
     }
@@ -43,8 +45,14 @@ export const PANELS = {
     }
   },
   goals: {
-    html: p => `<div class="opts">${GOALS.filter(g => !(g === "veggie" && p.diet === "carni") || p.goals.includes(g)).map(g => `<button class="opt" role="checkbox" aria-checked="${p.goals.includes(g)}" data-go="${g}"><b>${t("goal_" + g)}</b><small>${t("goal_" + g + "_d")}</small><i class="tick sq"></i></button>`).join("")}</div>`,
-    bind: (root, p) => root.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { const g = b.dataset.go, i = p.goals.indexOf(g); if (i >= 0) p.goals.splice(i, 1); else p.goals.push(g); b.setAttribute("aria-checked", i < 0); })
+    // At the very end, quietly: "I like it hot". Not in onboarding, not a goal, just for those who look.
+    html: p => `<div class="opts">${GOALS.filter(g => !(g === "veggie" && p.diet === "carni") || p.goals.includes(g)).map(g => `<button class="opt" role="checkbox" aria-checked="${p.goals.includes(g)}" data-go="${g}"><b>${t("goal_" + g)}</b><small>${t("goal_" + g + "_d")}</small><i class="tick sq"></i></button>`).join("")}</div>
+      <div class="tglrow hot"><span>${IC.flame}<span><b>${t("hotT")}</b><small>${t("hotS")}</small></span></span><button class="tgl" data-hot role="switch" aria-checked="${!!p.hot}" aria-label="${t("hotT")}"><i></i></button></div>`,
+    bind: (root, p, redraw) => {
+      root.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { const g = b.dataset.go, i = p.goals.indexOf(g); if (i >= 0) p.goals.splice(i, 1); else p.goals.push(g); b.setAttribute("aria-checked", i < 0); });
+      // Liking it hot and avoiding heat can't both be true: the newer choice wins.
+      root.querySelector("[data-hot]").onclick = e => { p.hot = !p.hot; e.currentTarget.setAttribute("aria-checked", p.hot); if (p.hot) { p.avoid = p.avoid.filter(a => a !== "spicy"); document.querySelector('[data-av="spicy"]')?.setAttribute("aria-pressed", false); } };
+    }
   }
 };
 export const prefSummary = k => {
@@ -52,10 +60,10 @@ export const prefSummary = k => {
   if (k === "avoid") { const av = ST.avoid.filter(a => !avoidCovered(a)), af = ST.avoidFoods.filter(f => FOODS[f] && foodInDiet(FOODS[f])), n = av.length + af.length; return n ? [...av.map(a => t("av_" + a)), ...af.map(f => L2([FOODS[f].cs, FOODS[f].en]))].filter(Boolean).slice(0, 3).join(", ") + (n > 3 ? "…" : "") : t("nothing"); }
   if (k === "cuisines") return ST.cuisines.length ? ST.cuisines.map(c => t("c_" + c)).slice(0, 3).join(", ") + (ST.cuisines.length > 3 ? "…" : "") : t("allCuisines");
   if (k === "kitchen") return `${ST.maxTime ? t("upTo", { n: ST.maxTime }) : t("kTimeAny")} · ${t("skill_" + ST.skill)} · ${ST.serv} ${t("servShort")}`;
-  if (k === "goals") return ST.goals.length ? ST.goals.map(g => t("goal_" + g)).slice(0, 3).join(", ") + (ST.goals.length > 3 ? "…" : "") : t("nothing");
+  if (k === "goals") { const g = [...ST.goals.map(g => t("goal_" + g)), ...(ST.hot ? [t("hotT")] : [])]; return g.length ? g.slice(0, 3).join(", ") + (g.length > 3 ? "…" : "") : t("nothing"); }
 };
 function editPref(k, after) {
-  const p = structuredClone({ diet: ST.diet, avoid: ST.avoid, avoidFoods: ST.avoidFoods, cuisines: ST.cuisines, maxTime: ST.maxTime, skill: ST.skill, serv: ST.serv, goals: ST.goals });
+  const p = structuredClone({ diet: ST.diet, avoid: ST.avoid, avoidFoods: ST.avoidFoods, cuisines: ST.cuisines, maxTime: ST.maxTime, skill: ST.skill, serv: ST.serv, goals: ST.goals, hot: ST.hot });
   const sh = openSheet(t("pref_" + k), `<p class="sub" style="margin:-4px 0 0">${t("pref_" + k + "_s")}</p><div id="pp"></div>`, `<button class="btn" id="pp-ok">${t("save")}</button>`);
   const draw = () => { const b = sh.querySelector("#pp"); b.innerHTML = PANELS[k].html(p); PANELS[k].bind(b, p, draw); };
   draw();
@@ -73,6 +81,10 @@ export function renderSettings(nav, sub) {
     <section class="setgrp"><h2>${t("language")}</h2><div class="seg wide" role="group" aria-label="${t("language")}"><button data-l="cs" aria-pressed="${getLang() === "cs"}">Čeština</button><button data-l="en" aria-pressed="${getLang() === "en"}">English</button></div></section>
     <section class="setgrp"><h2>${t("units")}</h2><div class="seg wide" role="group" aria-label="${t("units")}">${["metric", "uk", "us"].map(u => `<button data-un="${u}" aria-pressed="${ST.units === u}">${t("u_" + u)}</button>`).join("")}</div><p class="small">${t("u_" + ST.units + "_d")}</p></section>
     <section class="setgrp"><h2>${t("look")}</h2><div class="seg wide" role="group" aria-label="${t("look")}">${LOOKS.map(l => `<button data-lk="${l}" aria-pressed="${(ST.look || "system") === l}">${t("look_" + l)}</button>`).join("")}</div><p class="small">${t("look_d")}</p></section>
+    <section class="setgrp"><h2>${t("commT")}</h2><p>${t("commAbout")}</p>
+      <div class="tglrow"><span>${t("commShare")}</span><button class="tgl" id="cm-share" role="switch" aria-checked="${ST.share !== false}" aria-label="${t("commShare")}"><i></i></button></div>
+      <div class="tglrow"><span>${t("commUse")}</span><button class="tgl" id="cm-use" role="switch" aria-checked="${ST.community !== false}" aria-label="${t("commUse")}"><i></i></button></div>
+      <p class="small">${t("commHow")}</p></section>
     <section class="setgrp sousto"><h2>Sousto</h2><p>${t("soustoAbout")}</p>
       <div class="tglrow"><span>${t("soustoToggle")}</span><button class="tgl" id="so-tgl" role="switch" aria-checked="${ST.sousto}" aria-label="${t("soustoToggle")}"><i></i></button></div>
       <p class="small">${t("soustoHow")}</p><a class="link" href="https://sousto.hrot.org/" target="_blank" rel="noopener">sousto.hrot.org ${IC.ext}</a></section>
@@ -89,6 +101,8 @@ export function renderSettings(nav, sub) {
   app.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { setLang(b.dataset.l); ST.lang = b.dataset.l; saveST(); re(); });
   app.querySelectorAll("[data-lk]").forEach(b => b.onclick = () => { ST.look = b.dataset.lk; saveST(); applyLook(); re(); });
   app.querySelectorAll("[data-un]").forEach(b => b.onclick = () => { ST.units = b.dataset.un; saveST(); re(); });
+  $("#cm-share").onclick = () => { ST.share = ST.share === false; saveST(); re(); };
+  $("#cm-use").onclick = () => { ST.community = ST.community === false; saveST(); applyCommunity(); if (ST.community) syncCommunity(); re(); };
   $("#so-tgl").onclick = () => { ST.sousto = !ST.sousto; saveST(); re(); toast(t(ST.sousto ? "soustoOn" : "soustoOff")); };
   const io = $("#inst-open"); if (io) io.onclick = () => { const sh = openSheet(t("installT"), `<p class="sub" style="margin:-4px 0 0">${t("installS")}</p>${installBlock()}`); bindInstall(sh, () => closeSheet()); onSheetClose(stopGuide); };
   $("#exp").onclick = () => download(backupBlob(), `panev-${dayKey(new Date())}.json`);
@@ -113,7 +127,7 @@ export function renderSettings(nav, sub) {
 }
 // From the sliders button on Home: every preference in one sheet.
 function openAllPrefs(after) {
-  const p = structuredClone({ diet: ST.diet, avoid: ST.avoid, avoidFoods: ST.avoidFoods, cuisines: ST.cuisines, maxTime: ST.maxTime, skill: ST.skill, serv: ST.serv, goals: ST.goals });
+  const p = structuredClone({ diet: ST.diet, avoid: ST.avoid, avoidFoods: ST.avoidFoods, cuisines: ST.cuisines, maxTime: ST.maxTime, skill: ST.skill, serv: ST.serv, goals: ST.goals, hot: ST.hot });
   const ks = ["diet", "avoid", "cuisines", "kitchen", "goals"];
   const sh = openSheet(t("prefsT"), ks.map(k => `<div class="fgrp"><h3>${t("pref_" + k)}</h3><div id="pp-${k}"></div></div>`).join(""), `<button class="btn" id="pp-ok">${t("saveShow")}</button>`);
   const draw = k => { const b = sh.querySelector("#pp-" + k); b.innerHTML = PANELS[k].html(p); PANELS[k].bind(b, p, () => draw(k)); };
