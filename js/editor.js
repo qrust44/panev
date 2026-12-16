@@ -30,7 +30,7 @@ export function renderEditor(arg) {
   }
   const d = draft;
   app.innerHTML = `<div class="page editor">
-    <header class="top"><button class="icon" id="ed-x" aria-label="${t("cancel")}">${IC.x}</button><h1 class="sm">${t(arg === "new" || arg === "pick" || arg.startsWith("copy:") ? "newRecipe" : "editRecipe")}</h1><button class="btn small" id="ed-save">${t("save")}</button></header>
+    <header class="top"><button class="icon" id="ed-x" aria-label="${t("cancel")}">${IC.x}</button><h1 class="sm">${t(arg.startsWith("copy:") ? "adjustMine" : arg === "new" || arg === "pick" ? "newRecipe" : "editRecipe")}</h1><button class="btn small" id="ed-save">${t("save")}</button></header>
     <label class="fld"><span>${t("edName")}</span><input id="ed-name" type="text" maxlength="90" value="${esc(d.name)}" placeholder="${t("edNamePh")}"></label>
     <div class="grid3">
       <label class="fld"><span>${t("servings")}</span><input id="ed-s" type="number" inputmode="numeric" min="1" max="40" value="${d.s}"></label>

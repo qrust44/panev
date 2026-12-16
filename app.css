@@ -504,3 +504,44 @@ body.deskmode #app{max-width:none}
 .comm span{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:15px;font-style:italic;color:var(--mut)}
 .comm i{font-style:italic}
 .comm .lnk{flex:none;border:0;background:none;padding:0;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+/* Ingredients: a heading with a visible way to change them */
+.sech{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.sech-b{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--btn);background:var(--btn);padding:7px 11px;font:500 11.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--btnt)}
+.sech-b svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
+.inghint{margin:12px 0 0;font-size:15px;font-style:italic;color:var(--mut)}
+.ings .altb{font-size:11px;padding:2px 0 3px!important}
+
+/* Dark look: dark paprika ground with darker panels, so things stand apart; the tab bar is cast iron. */
+:root[data-look=dark]{--panel:#85321A;--line:rgba(247,241,232,.2);--soft:#85321A;--paper:#85321A;--faint:#F0C9B6}
+:root[data-look=dark] .nav{background:#1F1A17;border-top-color:#1F1A17}
+:root[data-look=dark] .nav a{color:rgba(247,241,232,.62)}
+:root[data-look=dark] .nav a.on{color:#F7F1E8}
+:root[data-look=dark] .nav a.on::before{background:#E4572E}
+:root[data-look=dark] .search{background:var(--panel);border-bottom:0;padding:0 14px}
+:root[data-look=dark] .rlist{background:var(--panel);padding:2px 14px}
+:root[data-look=dark] .rlist .rrow:last-child{border-bottom:0}
+:root[data-look=dark] .card,:root[data-look=dark] .detail section:not(.tip),:root[data-look=dark] .setgrp{background:var(--panel);border:0;padding:16px}
+:root[data-look=dark] .detail section.tip{background:var(--panel);border-left-color:#F7F1E8;padding:14px 16px}
+:root[data-look=dark] .shop .sgrp{background:var(--panel);padding:12px 14px}
+:root[data-look=dark] .shop .srec{background:var(--panel);border-top:0;padding:4px 14px}
+:root[data-look=dark] .tile:not(.big){background:#1F1A17;border-color:#1F1A17}
+:root[data-look=dark] .tile.hero{background:#1F1A17;border-color:#1F1A17}
+:root[data-look=dark] .comm{border-color:rgba(247,241,232,.3)}
+@media(prefers-color-scheme:dark){
+:root:not([data-look=light]){--panel:#85321A;--line:rgba(247,241,232,.2);--soft:#85321A;--paper:#85321A;--faint:#F0C9B6}
+:root:not([data-look=light]) .nav{background:#1F1A17;border-top-color:#1F1A17}
+:root:not([data-look=light]) .nav a{color:rgba(247,241,232,.62)}
+:root:not([data-look=light]) .nav a.on{color:#F7F1E8}
+:root:not([data-look=light]) .nav a.on::before{background:#E4572E}
+:root:not([data-look=light]) .search{background:var(--panel);border-bottom:0;padding:0 14px}
+:root:not([data-look=light]) .rlist{background:var(--panel);padding:2px 14px}
+:root:not([data-look=light]) .rlist .rrow:last-child{border-bottom:0}
+:root:not([data-look=light]) .card,:root:not([data-look=light]) .detail section:not(.tip),:root:not([data-look=light]) .setgrp{background:var(--panel);border:0;padding:16px}
+:root:not([data-look=light]) .detail section.tip{background:var(--panel);border-left-color:#F7F1E8;padding:14px 16px}
+:root:not([data-look=light]) .shop .sgrp{background:var(--panel);padding:12px 14px}
+:root:not([data-look=light]) .shop .srec{background:var(--panel);border-top:0;padding:4px 14px}
+:root:not([data-look=light]) .tile:not(.big){background:#1F1A17;border-color:#1F1A17}
+:root:not([data-look=light]) .tile.hero{background:#1F1A17;border-color:#1F1A17}
+:root:not([data-look=light]) .comm{border-color:rgba(247,241,232,.3)}
+}
+.nmwrap .ing-n{padding-right:30px}

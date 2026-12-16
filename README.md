@@ -36,7 +36,8 @@ Název je vždy **Panev** / panev / PANEV, nikdy „Pánev“. Česky se nesklo�
   - porce ±;
   - tlačítka Začít vařit, Na nákupní seznam a (když je zapnuté) Do Sousta;
   - kalorie, bílkoviny, sacharidy a tuky na porci, k tomu vláknina, cukry, sůl a váha porce;
-  - suroviny k odškrtnutí, přepočítané na porce a jednotky, rozdělené na to hlavní a „Koření a doladění“ (koření, olej, voda, čerstvé bylinky a všechno nepovinné; `ingGroups` v `js/detail.js`);
+  - suroviny k odškrtnutí, přepočítané na porce a jednotky, u nadpisu tlačítko **Upravit** (u receptu z knihovny udělá vlastní kopii, kde jde cokoli vyměnit, přidat nebo vynechat) a pod seznamem krátká nápověda;
+  - suroviny rozdělené na to hlavní a „Koření a doladění“ (koření, olej, voda, čerstvé bylinky a všechno nepovinné; `ingGroups` v `js/detail.js`);
   - u surovin, které se špatně shánějí (tamarind, doubanjiang, kala namak, pecorino, citronová tráva, mirin, kombu, šafrán, sečuánský pepř…), nenápadné „náhrada“: ťuknutím se ukáže, čím je nahradit (`js/subs.js`, 29 surovin, kontroluje `tools/check-recipes.mjs`);
   - když recept upravila komunita, nad surovinami je řádek „Upraveno komunitou · kuchařů: N“ se seznamem změn a odkazem „Zobrazit původní“;
   - postup s minutkami a tip; kdo má rád pálivé, dostane u pálivých a „pálivitelných“ jídel radu, jak přitlačit;
@@ -198,7 +199,7 @@ Dole v Nastavení a v patičce stránky pro počítač je „Made by ⭐ Hrot an
 
 Dva vzhledy (proměnné v `app.css`, `:root` a `[data-look=dark]`):
 - **světlý:** bílé pozadí `#FFFFFF`, text Litina, akcent Paprika;
-- **tmavý:** pozadí Paprika tmavá `#B5401C`, text Mouka, tlačítka Mouka s Litinou;
+- **tmavý:** pozadí Paprika tmavá `#B5401C`, text Mouka, tlačítka Mouka s Litinou; obsah (hledání, seznamy receptů, výživa, suroviny, postup, nastavení, nákupní seznam) leží na tmavších plochách `#85321A`, čísla receptů a spodní lišta jsou Litina, aby se věci od sebe oddělily;
 - **podle telefonu:** bez atributu `data-look`, řídí se `prefers-color-scheme`.
 
 Režim vaření je vždycky Litina se žlutou minutkou.
