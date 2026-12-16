@@ -17,6 +17,8 @@ Název je vždy **Panev** / panev / PANEV, nikdy „Pánev“. Česky se nesklo�
   6. na čem ti záleží: rychlá jídla, víc bílkovin, lehčí jídla, víc zeleniny, levně, vařím do zásoby, vařím pro děti;
   7. návod „Přidat na plochu“.
 
+  V telefonu v prohlížeči jde krok „Přidat na plochu“ hned jako druhý („Nejdřív si dej Panev na plochu“, dole „Pokračovat v prohlížeči“). Na iPhonu má totiž aplikace na ploše vlastní úložiště, oddělené od Safari, takže co by člověk vyplnil v prohlížeči, musel by na ploše vyplnit znovu; na iPhonu to krok i výslovně říká. Na Androidu se po nainstalování tlačítkem pokračuje dál. V aplikaci na ploše se krok nezobrazuje, na počítači zůstává na konci.
+
   U stravy a vynechávek se průběžně ukazuje, kolik receptů ti sedí. Průvodce i Nastavení drží logiku: co už vylučuje tvoje strava, se jako vynechávka nenabízí (vegetarián nevybírá „bez masa“, vegan „bez mléka a vajec“, carnivore „bez lepku“) a jen se o tom ukáže věta. Ve výběru surovin, kuchyní, rychlých volbách, filtrech i spíži se nabízí jen to, co ke stravě sedí a pro co existuje aspoň jeden recept.
 - **Na míru:** recepty, které nesedí ke stravě nebo obsahují něco, co vynecháváš, se skryjí. Pod hledáním je vždycky vidět, kolik jich je schovaných, a jedním ťuknutím se dají ukázat. U takového receptu je v detailu upozornění a vynechaná surovina je zvýrazněná. Pořadí „Nejlíp pro tebe“ (`score` v `js/core.js`) bere v úvahu oblíbené kuchyně, čas, zkušenost, cíle, tvoje hodnocení i to, jestli máš suroviny doma. Flexitariánům dává dopředu bezmasá jídla.
 - **Hlavní obrazovka „Co dnes uvaříš?“:**

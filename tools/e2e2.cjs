@@ -12,7 +12,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if
   const p = await ctx.newPage(); watch(p);
   await p.goto(BASE); await p.waitForTimeout(3300);
   ok((await p.innerText("#app")).includes("Good food, step by step."), "English by phone language");
-  for (let i = 0; i < 7; i++) { const n = await p.$("#ob-next"); if (!n) break; await n.click(); await p.waitForTimeout(150); }
+  for (let i = 0; i < 7; i++) { const n = await p.$("#ob-next") || await p.$("#ob-skip"); if (!n) break; await n.click(); await p.waitForTimeout(150); }
   if (await p.$("#ob-later")) await p.click("#ob-later");
   await p.waitForTimeout(300);
   ok((await p.innerText("#app")).includes("What are you cooking today?") || (await p.innerText("#app")).length > 50, "English home");

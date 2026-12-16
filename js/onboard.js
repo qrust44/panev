@@ -1,6 +1,6 @@
 // First run: language, how you eat, what you leave out, cuisines, your kitchen, what matters,
-// and putting Panev on the home screen. On a computer: what Panev is, and a QR code to open it on the phone.
-import { $, app, esc, IC, t, getLang, setLang, ST, saveST, render, go, LOGO, PANMARK, standalone, installBlock, bindInstall, stopGuide, creditsHTML, bindSupport, fitsMe, allRecipes, isMobile } from "./core.js";
+// and putting Panev on the home screen (on a phone that comes right after the first screen). On a computer: what Panev is, and a QR code to open it on the phone.
+import { $, app, esc, IC, t, getLang, setLang, ST, saveST, render, go, LOGO, PANMARK, standalone, installBlock, bindInstall, stopGuide, creditsHTML, bindSupport, fitsMe, allRecipes, isMobile, isIOS } from "./core.js";
 import { PANELS } from "./settings.js";
 
 const STEPS = ["hello", "diet", "avoid", "cuisines", "kitchen", "goals", "install"];
@@ -8,7 +8,9 @@ let ob = null;
 export function renderOb() {
   stopGuide();
   if (!ob) ob = { i: 0, p: structuredClone({ diet: ST.diet, avoid: ST.avoid, avoidFoods: ST.avoidFoods, cuisines: ST.cuisines, maxTime: ST.maxTime, skill: ST.skill, serv: ST.serv, goals: ST.goals }) };
-  const steps = STEPS.filter(s => s !== "install" || !standalone());
+  // On a phone, the home screen comes first: on iPhone the home-screen app keeps its own storage, so
+  // whatever is filled in here in the browser would have to be filled in again there.
+  const steps = standalone() ? STEPS.filter(s => s !== "install") : isMobile ? ["hello", "install", ...STEPS.filter(s => s !== "hello" && s !== "install")] : STEPS;
   const k = steps[ob.i], last = ob.i === steps.length - 1;
   const dots = `<div class="dots" aria-hidden="true">${steps.slice(1).map((_, j) => `<i class="${j === ob.i - 1 ? "on" : ""}"></i>`).join("")}</div>`;
   let body, foot = `<button class="btn" id="ob-next">${last ? t("obDone") : t("next")}</button>`;
@@ -18,8 +20,9 @@ export function renderOb() {
       <ul class="hl">${["obF1", "obF2", "obF3"].map(x => `<li>${IC.check}<span>${t(x, { n: allRecipes().length })}</span></li>`).join("")}</ul></div>`;
     foot = `<button class="btn pap" id="ob-next">${t("start")}</button><p class="small center">${t("noAccount")}</p>`;
   } else if (k === "install") {
-    body = `<h1>${t("obInstallT")}</h1><p class="sub">${t("obInstallS")}</p>${installBlock()}`;
-    foot = `<button class="btn" id="ob-next">${t("obDone")}</button><button class="link center" id="ob-later">${t("later")}</button>`;
+    const first = !last;
+    body = `<h1>${t(first ? "obInstallFirstT" : "obInstallT")}</h1><p class="sub">${t("obInstallS")}</p>${first && isIOS ? `<p class="msg">${t("obInstallIOS")}</p>` : ""}${installBlock()}`;
+    foot = first ? `<button class="link center" id="ob-skip">${t("obInBrowser")}</button>` : `<button class="btn" id="ob-next">${t("obDone")}</button><button class="link center" id="ob-later">${t("later")}</button>`;
   } else {
     const n = k === "diet" || k === "avoid" ? allRecipes().filter(r => fitsMe(r, { ...ST, ...ob.p })).length : null;
     body = `<h1>${t("ob_" + k + "_T")}</h1><p class="sub">${t("ob_" + k + "_S")}</p><div id="panel"></div>${n != null ? `<p class="count" id="cnt">${t("obCount", { n })}</p>` : ""}`;
@@ -36,11 +39,11 @@ export function renderOb() {
   }
   app.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { setLang(b.dataset.l); ST.lang = b.dataset.l; saveST(); renderOb(); });
   const next = () => { if (last) return finishOb(); ob.i++; renderOb(); scrollTo(0, 0); };
-  $("#ob-next").onclick = next;
+  $("#ob-next") && ($("#ob-next").onclick = next);
   $("#ob-skip") && ($("#ob-skip").onclick = next);
   $("#ob-later") && ($("#ob-later").onclick = finishOb);
   $("#ob-back") && ($("#ob-back").onclick = () => { ob.i--; renderOb(); });
-  if (k === "install") bindInstall(app, finishOb);
+  if (k === "install") bindInstall(app, last ? finishOb : next);
 }
 function finishOb() {
   Object.assign(ST, ob.p); ST.onboarded = true; ST.lang = getLang(); saveST();

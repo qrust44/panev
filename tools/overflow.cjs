@@ -6,7 +6,7 @@ const BASE = process.env.BASE || "http://localhost:8765/";
   let bad = 0;
   await p.goto(BASE); await p.waitForTimeout(3300);
   const check = async n => { const w = await p.evaluate(() => [document.documentElement.scrollWidth, 320]); if (w[0] > w[1]) { bad++; console.log("✗", n, w); } else console.log("✓", n); };
-  for (let i = 0; i < 7; i++) { await check("onboarding " + i); const n = await p.$("#ob-next"); if (!n) break; await n.click(); await p.waitForTimeout(200); }
+  for (let i = 0; i < 7; i++) { await check("onboarding " + i); const n = await p.$("#ob-next") || await p.$("#ob-skip"); if (!n) break; await n.click(); await p.waitForTimeout(200); }
   if (await p.$("#ob-later")) await p.click("#ob-later");
   const LIB = await p.evaluate(async () => (await import("/js/recipes.js")).LIB.map(r => r.id));
   for (const r of LIB) { await p.goto(BASE + "#/r/" + r); await p.waitForTimeout(60); const w = await p.evaluate(() => [document.documentElement.scrollWidth, 320]); if (w[0] > w[1]) { bad++; console.log("✗ recipe", r); } }
