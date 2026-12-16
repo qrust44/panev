@@ -2,7 +2,7 @@
 // and the buttons: start cooking, shopping list, share, and (when switched on) Sousto.
 import {
   $, app, esc, IC, t, getLang, S, FOODS, ST, saveST, byId, name, tile, nf, fmtTime, toast, openSheet, closeSheet, go, isFav, toggleFav,
-  rates, setRate, notes, cooked, avoidedIngs, dietOK, heatable, L2, clamp, ownRaw, goBack, isIOS, standalone
+  rates, setRate, notes, cooked, avoidedIngs, dietOK, heatable, L2, clamp, ownRaw, goBack, isIOS, isAndroid, standalone
 } from "./core.js";
 import { qty, stepText } from "./units.js";
 import { SUBS } from "./subs.js";
@@ -98,7 +98,9 @@ export function renderDetail(id) {
   $("#toshop").onclick = () => { const undo = addToShop(r.id, n); toast(t("addedShop", { n }), () => { undo(); }); };
   $("#share").onclick = () => openShare(r, n);
   $("#more").onclick = () => moreMenu(r);
-  const so = $("#sousto"); if (so) so.onclick = () => openSousto(r);
+  // Android: the link opens Sousto by itself (the installed app takes its links, and a browser tab shares its data),
+  // so one tap goes straight there, nothing copied. Elsewhere a sheet explains what happens first.
+  const so = $("#sousto"); if (so) { const link = isAndroid ? soustoLink(r) : null; so.onclick = async () => isAndroid ? window.open(await link, "_blank", "noopener") : openSousto(r); }
 }
 
 export function startCooking(r, n) {

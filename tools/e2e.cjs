@@ -139,8 +139,12 @@ const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if (!c) fails++; 
   await p.click("#so-tgl"); await wait(200);
   await p.goto(BASE + "#/r/shakshuka"); await wait(400);
   ok(await p.$("#sousto"), "Sousto button appears when enabled");
-  await p.click("#sousto"); await wait(400); await shot("61-sousto");
-  const href = await p.$eval("#so-go", a => a.href).catch(() => "");
+  // On Android one tap opens Sousto straight away (no sheet, nothing copied).
+  await p.context().route(/sousto\.hrot\.org/, r => r.fulfill({ body: "<title>Sousto</title>", contentType: "text/html" }));
+  const [pop] = await Promise.all([p.context().waitForEvent("page"), p.click("#sousto")]);
+  await pop.waitForLoadState().catch(() => {});
+  const href = pop.url(); await pop.close();
+  ok(!(await p.$(".sheet")), "Android: no sheet in between");
   ok(/^https:\/\/sousto\.hrot\.org\/#recipe=[jg]\./.test(href), "Sousto link " + href.slice(0, 60) + "…");
   const payload = await p.evaluate(async h => {
     const s = h.split("#recipe=")[1]; const kind = s[0]; const b64 = s.slice(2).replace(/-/g, "+").replace(/_/g, "/");
@@ -151,7 +155,6 @@ const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if (!c) fails++; 
   }, href);
   console.log("  payload:", JSON.stringify(payload));
   ok(payload.app === "panev" && payload.v === 1 && payload.kcal > 0 && payload.portion_g > 0, "payload shape");
-  await p.keyboard.press("Escape"); await wait(200);
   await p.goto(BASE + "#/settings"); await wait(300);
   const [dl] = await Promise.all([p.waitForEvent("download"), p.click("#exp")]);
   const bpath = await dl.path(); const bk = JSON.parse(require("fs").readFileSync(bpath, "utf8"));

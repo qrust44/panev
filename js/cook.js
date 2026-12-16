@@ -1,6 +1,6 @@
 // Cooking mode: one step at a time in big type, the screen stays on, each step's ingredients,
 // timers you start and pause with a tap (they keep running while you go on), and "Enjoy" at the end.
-import { $, app, esc, IC, t, getLang, S, ST, byId, name, fmtClock, fmtTime, toast, openSheet, go, rates, setRate, cooked, L2, vibrate, goBack, paintBar, isIOS, standalone } from "./core.js";
+import { $, app, esc, IC, t, getLang, S, ST, byId, name, fmtClock, fmtTime, toast, openSheet, go, rates, setRate, cooked, L2, vibrate, goBack, paintBar, isIOS, isAndroid, standalone } from "./core.js";
 import { stepText } from "./units.js";
 import { ingLine } from "./detail.js";
 import { dayKey } from "./store.js";
@@ -162,6 +162,6 @@ function drawFinish(c, r) {
     const link = import("./detail.js").then(m => m.soustoLink(r));
     // iPhone home-screen app: copy only (a link would open a throwaway browser). The promise keeps Safari's tap permission.
     if (isIOS && standalone()) { try { await navigator.clipboard.write([new ClipboardItem({ "text/plain": link.then(u => new Blob([u], { type: "text/plain" })) })]); toast(t("soustoCopied")); } catch (_) { toast(t("copyFail")); } return; }
-    const url = await link; try { await navigator.clipboard.writeText(url); } catch (_) {} window.open(url, "_blank", "noopener"); };
+    const url = await link; if (!isAndroid) try { await navigator.clipboard.writeText(url); } catch (_) {} window.open(url, "_blank", "noopener"); };
 }
 export { fmtTime };
