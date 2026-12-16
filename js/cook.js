@@ -1,6 +1,6 @@
 // Cooking mode: one step at a time in big type, the screen stays on, each step's ingredients,
 // timers you start and pause with a tap (they keep running while you go on), and "Enjoy" at the end.
-import { $, app, esc, IC, t, getLang, S, ST, byId, name, fmtClock, fmtTime, toast, openSheet, go, rates, setRate, cooked, L2, vibrate, goBack, paintBar } from "./core.js";
+import { $, app, esc, IC, t, getLang, S, ST, byId, name, fmtClock, fmtTime, toast, openSheet, go, rates, setRate, cooked, L2, vibrate, goBack, paintBar, isIOS, standalone } from "./core.js";
 import { stepText } from "./units.js";
 import { ingLine } from "./detail.js";
 import { dayKey } from "./store.js";
@@ -158,6 +158,10 @@ function drawFinish(c, r) {
   app.querySelectorAll("[data-rt]").forEach(b => b.onclick = () => { setRate(r.id, +b.dataset.rt); drawFinish(c, r); });
   const end = () => { S.del("cook"); leaveCook(); go("r/" + r.id, true); };
   $("#ck-x").onclick = end; $("#fin-done").onclick = end;
-  const so = $("#fin-sousto"); if (so) so.onclick = async () => { const { soustoLink } = await import("./detail.js"); const url = await soustoLink(r); try { await navigator.clipboard.writeText(url); } catch (_) {} window.open(url, "_blank", "noopener"); };
+  const so = $("#fin-sousto"); if (so) so.onclick = async () => {
+    const link = import("./detail.js").then(m => m.soustoLink(r));
+    // iPhone home-screen app: copy only (a link would open a throwaway browser). The promise keeps Safari's tap permission.
+    if (isIOS && standalone()) { try { await navigator.clipboard.write([new ClipboardItem({ "text/plain": link.then(u => new Blob([u], { type: "text/plain" })) })]); toast(t("soustoCopied")); } catch (_) { toast(t("copyFail")); } return; }
+    const url = await link; try { await navigator.clipboard.writeText(url); } catch (_) {} window.open(url, "_blank", "noopener"); };
 }
 export { fmtTime };

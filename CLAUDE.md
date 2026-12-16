@@ -15,4 +15,4 @@
 - Barvy jen ze značky (viz README, „Identita“). **Žádná zelená.** Žloutek `#FFC23A` jen na žloutek v logu a na minutky.
 - Recepty v knihovně jsou **vlastní texty**, ne převzaté z webů nebo kuchařek. Hodnocení se nevymýšlí: hvězdičky dává jen uživatel sám sobě.
 - Propojení se Soustem je jednosměrné odkazem `#recipe=` (formát v README). Sousto ho čte od verze 1.11.0 (`readRecipeLink` v qrust44/sousto). Při změně formátu upravit obě aplikace a oba README, staré odkazy musí dál fungovat.
-- Před commitem: `node tools/check-recipes.mjs` a se spuštěným serverem `node tools/e2e.cjs`, `node tools/e2e2.cjs`, `node tools/overflow.cjs`.
+- Před commitem: `node tools/check-recipes.mjs` a se spuštěným serverem `node tools/e2e.cjs`, `node tools/e2e2.cjs`, `node tools/overflow.cjs`, `node tools/share.cjs`.

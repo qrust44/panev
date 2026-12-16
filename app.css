@@ -213,8 +213,8 @@ svg{flex:none}
 .ings li{border-bottom:1px dotted var(--line)}
 .ings li button{width:100%;display:flex;align-items:center;gap:12px;border:0;background:none;padding:10px 0;text-align:left}
 .ings .ck{width:20px;height:20px;border:1.5px solid var(--rule);display:grid;place-items:center;flex:none}
-.ings .ck svg{width:14px;height:14px;fill:none;stroke:var(--bg);stroke-width:3;stroke-linecap:square}
-.ings li.tk .ck{background:var(--ink)}
+.ings .ck svg{width:14px;height:14px;fill:none;stroke:transparent;stroke-width:3;stroke-linecap:square}
+.ings li.tk .ck{background:var(--ink)}.ings li.tk .ck svg{stroke:var(--bg)}
 .ings li.tk .nm,.ings li.tk .am{opacity:.45;text-decoration:line-through}
 .ings .nm{flex:1}.ings .nm small{color:var(--mut);font-style:italic}
 .ings .av{color:var(--markt)!important;font-weight:700}
@@ -543,3 +543,28 @@ body.deskmode #app{max-width:none}
 :root:not([data-look=light]) .comm{border-color:rgba(247,241,232,.3)}
 }
 .nmwrap .ing-n{padding-right:30px}
+/* Share sheet: one row per format, a copy button beside the text ones */
+.shmenu{margin-top:4px}
+.shrow{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.shrow .mrow{flex:1;border-bottom:0;min-width:0}
+.shrow .mrow span{display:grid;gap:2px}
+.shrow .mrow small{font-style:italic;font-size:15px;color:var(--faint)}
+.shrow .icon{flex:none}
+#sv-n{margin:6px 0 0}
+.imp .k{margin:6px 0 0;font-style:italic;color:var(--markt)}
+.imp h1{margin:4px 0 6px}
+/* Print or PDF: only the recipe */
+#printout{display:none}
+@media print{
+  body>*:not(#printout){display:none!important}
+  #printout{display:block;color:#1F1A17;font:12pt/1.45 Fraunces,Georgia,serif;padding:0 4mm}
+  #printout h1{font:italic 600 26pt/1.1 Fraunces,Georgia,serif;margin:0 0 4pt}
+  #printout .pm{font-style:italic;color:#4F4741;margin:0 0 14pt;padding-bottom:10pt;border-bottom:2pt solid #E4572E}
+  #printout h2{font:600 14pt Fraunces,Georgia,serif;color:#B5401C;margin:14pt 0 6pt}
+  #printout ul{list-style:none;padding:0;margin:0;columns:2;column-gap:12mm}
+  #printout ul li{break-inside:avoid;padding:2pt 0}
+  #printout ol{padding-left:16pt;margin:0}#printout ol li{margin:0 0 6pt;break-inside:avoid}
+  #printout .pt{font-style:italic;color:#4F4741;margin-top:12pt}
+  #printout footer{display:flex;justify-content:space-between;align-items:center;margin-top:18pt;color:#4F4741;font-style:italic}
+  #printout footer svg{width:34mm;height:auto}
+}

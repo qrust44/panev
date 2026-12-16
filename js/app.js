@@ -9,14 +9,16 @@ import { renderShop } from "./shop.js";
 import { renderSettings } from "./settings.js";
 import { renderOb, renderDesk, showDesk } from "./onboard.js";
 import { renderEditor } from "./editor.js";
+import { renderImport } from "./share.js";
 
 let lastView = "";
 function render() {
   stopGuide();
   if (showDesk()) return renderDesk();
   document.body.classList.remove("deskmode");
-  if (!ST.onboarded) { if (lastView !== "ob") scrollTo(0, 0); lastView = "ob"; return renderOb(); }
   const [v, a] = route();
+  // A shared recipe opened before the first setup: shown right after it.
+  if (!ST.onboarded) { if ((v === "r" || v === "import") && a) sessionStorage.setItem("panev:next", location.hash); if (lastView !== "ob") scrollTo(0, 0); lastView = "ob"; return renderOb(); }
   if (v !== "cook") leaveCook();
   const view = v + "/" + (a || "");
   if (view !== lastView) { if (sheetEl) closeSheet(true); scrollTo(0, 0); }
@@ -28,6 +30,7 @@ function render() {
   if (v === "shop") return renderShop(navHTML);
   if (v === "settings") return renderSettings(navHTML, a);
   if (v === "edit" && a) return renderEditor(decodeURIComponent(a));
+  if (v === "import" && a) return renderImport(a);
   return renderHome(navHTML);
 }
 setRender(render);

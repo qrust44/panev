@@ -47,7 +47,7 @@ export function renderOb() {
 }
 function finishOb() {
   Object.assign(ST, ob.p); ST.onboarded = true; ST.lang = getLang(); saveST();
-  ob = null; stopGuide(); go("", true); render(); scrollTo(0, 0);
+  ob = null; stopGuide(); const nx = sessionStorage.getItem("panev:next"); sessionStorage.removeItem("panev:next"); go(nx || "", true); render(); scrollTo(0, 0);
 }
 
 /* ---------- on a computer ---------- */

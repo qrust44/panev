@@ -2,11 +2,12 @@
 // and the buttons: start cooking, shopping list, share, and (when switched on) Sousto.
 import {
   $, app, esc, IC, t, getLang, S, FOODS, ST, saveST, byId, name, tile, nf, fmtTime, toast, openSheet, closeSheet, go, isFav, toggleFav,
-  rates, setRate, notes, cooked, avoidedIngs, dietOK, heatable, L2, clamp, ownRaw, goBack
+  rates, setRate, notes, cooked, avoidedIngs, dietOK, heatable, L2, clamp, ownRaw, goBack, isIOS, standalone
 } from "./core.js";
 import { qty, stepText } from "./units.js";
 import { SUBS } from "./subs.js";
-import { addToShop, shareText } from "./shop.js";
+import { addToShop } from "./shop.js";
+import { openShare } from "./share.js";
 
 // The ingredients in two groups: what makes the dish, then seasoning and extras (spices, oil, water,
 // fresh herbs, anything optional). Order within each group stays as written. One group if nothing is extra.
@@ -95,7 +96,7 @@ export function renderDetail(id) {
   const nt = $("#note"); nt.onchange = nt.onblur = () => { const all = { ...notes() }; const v = nt.value.trim(); if (v) all[r.id] = v; else delete all[r.id]; S.set("notes", all); };
   $("#cook").onclick = () => startCooking(r, n);
   $("#toshop").onclick = () => { const undo = addToShop(r.id, n); toast(t("addedShop", { n }), () => { undo(); }); };
-  $("#share").onclick = () => shareText(recipeText(r, n), name(r));
+  $("#share").onclick = () => openShare(r, n);
   $("#more").onclick = () => moreMenu(r);
   const so = $("#sousto"); if (so) so.onclick = () => openSousto(r);
 }
@@ -106,19 +107,14 @@ export function startCooking(r, n) {
   go("cook");
 }
 
-function recipeText(r, n) {
-  const k = n / r.s, lang = getLang();
-  return [name(r), `${n} ${t("servShort")} · ${fmtTime(r.t)} · ~${nf(r.per.kcal)} kcal/${t("servShort1")}`, "", t("ingredients") + ":",
-    ...r.ings.map(g => { const l = ingLine(g, k); return `• ${l.label} – ${l.amount}`; }), "", t("steps") + ":",
-    ...r.steps.map((s, i) => `${i + 1}. ${stepText(L2(s.t), lang, ST.units)}`), "", `${t("sharedFrom")} https://panev.hrot.org`].join("\n");
-}
-
 function moreMenu(r) {
   const sh = openSheet(name(r), `<div class="menu">
     ${r.own ? `<button class="mrow" id="m-edit">${IC.edit}${t("editRecipe")}</button>` : `<button class="mrow" id="m-copy">${IC.copy}${t("copyAsOwn")}</button>`}
     <button class="mrow" id="m-shop">${IC.cart}${t("toShop")}</button>
+    <button class="mrow" id="m-share">${IC.share}${t("shT")}</button>
     ${r.own ? `<button class="mrow danger" id="m-del">${IC.trash}${t("deleteRecipe")}</button>` : ""}</div>`);
   sh.querySelector("#m-shop").onclick = () => { const n = servOf(r); const undo = addToShop(r.id, n); closeSheet(); toast(t("addedShop", { n }), undo); };
+  sh.querySelector("#m-share").onclick = () => openShare(r, servOf(r));
   const e = sh.querySelector("#m-edit"); if (e) e.onclick = () => { closeSheet(true); go("edit/" + r.id); };
   const c = sh.querySelector("#m-copy"); if (c) c.onclick = () => { closeSheet(true); go("edit/copy:" + r.id); };
   const d = sh.querySelector("#m-del"); if (d) d.onclick = () => {
@@ -148,13 +144,16 @@ export async function soustoLink(r) {
   } catch (_) {}
   return "https://sousto.hrot.org/#recipe=" + best;
 }
+// A home-screen app on iPhone opens links in a throwaway in-app browser, where Sousto would start from scratch.
+// There the honest way is the clipboard: copy here, paste in Sousto.
 async function openSousto(r) {
-  const url = await soustoLink(r), N = r.per;
+  const url = await soustoLink(r), N = r.per, iosApp = isIOS && standalone();
   const sh = openSheet(t("soustoT"), `<p class="sub" style="margin:-4px 0 0">${t("soustoS")}</p>
     <div class="card sum"><b>${esc(name(r))}</b><span>${t("perServing")}: ${nf(N.kcal)} kcal · ${t("protein")} ${nf(N.p)} g · ${t("carbs")} ${nf(N.c)} g · ${t("fat")} ${nf(N.f)} g${r.portion ? ` · ~${nf(r.portion)} g` : ""}</span></div>
-    <a class="btn" id="so-go" href="${esc(url)}" target="_blank" rel="noopener">${IC.ext}${t("soustoOpen")}</a>
-    <p class="small">${t("soustoIos")}</p><button class="btn ghost small" id="so-copy">${IC.copy}${t("copyLink")}</button>`);
+    ${iosApp ? `<button class="btn" id="so-copy">${IC.copy}${t("soustoCopy")}</button><p class="small">${t("soustoIosApp")}</p>`
+    : `<a class="btn" id="so-go" href="${esc(url)}" target="_blank" rel="noopener">${IC.ext}${t("soustoOpen")}</a>
+    ${isIOS ? `<p class="small">${t("soustoIos")}</p>` : ""}<button class="btn ghost small" id="so-copy">${IC.copy}${t("copyLink")}</button>`}`);
   const copy = async () => { try { await navigator.clipboard.writeText(url); return true; } catch (_) { return false; } };
-  sh.querySelector("#so-go").addEventListener("click", () => { copy(); setTimeout(() => closeSheet(), 300); });
-  sh.querySelector("#so-copy").onclick = async () => toast(t(await copy() ? "linkCopied" : "copyFail"));
+  sh.querySelector("#so-go")?.addEventListener("click", () => { copy(); setTimeout(() => closeSheet(), 300); });
+  sh.querySelector("#so-copy").onclick = async () => { const ok = await copy(); if (iosApp && ok) { closeSheet(); toast(t("soustoCopied")); } else toast(t(ok ? "linkCopied" : "copyFail")); };
 }

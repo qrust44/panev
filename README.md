@@ -41,7 +41,9 @@ Název je vždy **Panev** / panev / PANEV, nikdy „Pánev“. Česky se nesklo�
   - u surovin, které se špatně shánějí (tamarind, doubanjiang, kala namak, pecorino, citronová tráva, mirin, kombu, šafrán, sečuánský pepř…), nenápadné „náhrada“: ťuknutím se ukáže, čím je nahradit (`js/subs.js`, 29 surovin, kontroluje `tools/check-recipes.mjs`);
   - když recept upravila komunita, nad surovinami je řádek „Upraveno komunitou · kuchařů: N“ se seznamem změn a odkazem „Zobrazit původní“;
   - postup s minutkami a tip; kdo má rád pálivé, dostane u pálivých a „pálivitelných“ jídel radu, jak přitlačit;
-  - tvoje hodnocení 1–5 hvězdiček a poznámka, oblíbené, sdílení jako text;
+  - tvoje hodnocení 1–5 hvězdiček a poznámka, oblíbené;
+  - u surovin se nezaškrtnuté políčko ukazuje prázdné, fajfka se objeví až po klepnutí;
+  - **sdílení receptu** (tlačítko Sdílet nahoře nebo v menu ⋯), viz „Sdílení receptu“ níže;
   - **Upravit po svém:** u receptu z knihovny tlačítko zkopíruje recept do Mých receptů, kde jde změnit cokoli (množství, suroviny, kroky, minutky). U vlastních receptů úprava a smazání.
 - **Režim vaření:**
   - velký text jednoho kroku a jen suroviny k tomu kroku s množstvím;
@@ -133,6 +135,27 @@ Kontrola knihovny: `node tools/check-recipes.mjs` (s `-v` vypíše kalorie, váh
 
 `js/foods.js`: 273 surovin, hodnoty na 100 g z veřejných tabulek složení (zaokrouhlené). Na řádek: id, česky, anglicky, kcal, bílkoviny, sacharidy, tuky, vláknina, cukry, sůl, oddělení obchodu, druh (podle něj se pozná strava), alergeny a vlastnosti (G lepek, M mléko, E vejce, N ořechy, P arašídy, S sója, Z sezam, F ryby, C korýši, H houby, K koriandr, X pálivé, A alkohol), jednotka, gramy na kus, gramy na lžíci, nabobtnání vařením, jestli se v US ukazuje v cups, slova pro kusy („stroužek, stroužky, stroužků, stroužku; clove, cloves“, čtvrtý český tvar je pro zlomky: „½ stroužku“). Kalorie receptu jsou proto vždy odhad, což aplikace u čísel i říká.
 
+## Sdílení receptu
+
+Okno **Sdílet recept** nejdřív nabídne **verzi**, pokud jich je víc:
+
+- **Původní**: recept z knihovny tak, jak je napsaný;
+- **Komunitní**: když ho komunita upravila (viz „Komunitní úpravy receptů“);
+- **Moje úprava**: každá tvoje kopie „Upravit po svém“ (víc kopií se očísluje).
+
+Vlastní recept napsaný od nuly má jen sám sebe. Sdílí se v počtu porcí, který máš zrovna nastavený. Formáty:
+
+| Formát | Co z toho je | Jak se pošle |
+|---|---|---|
+| Odkaz | Recept z knihovny beze změn: krátký `https://panev.hrot.org/#/r/<id>`. Cokoli upraveného: celý recept v odkazu `#/import/<kód>`. | systémové sdílení, nebo zkopírování |
+| Text | Název, porce, čas, kalorie, suroviny, postup, tip | systémové sdílení (zpráva, e-mail), nebo zkopírování |
+| Markdown | Totéž s nadpisy a odrážkami, do Obsidianu, Notionu, Bearu | soubor `.md`, nebo zkopírování |
+| Obrázek | PNG kartička 1080 px široká jako stránka z kuchařky (Mouka, Litina, Paprika, logo dole), vysoká podle receptu | sdílení souboru, kde to nejde, stáhne se |
+| PDF nebo tisk | Jen recept, suroviny ve dvou sloupcích, logo dole | okno tisku, v něm Uložit jako PDF |
+| Soubor Panev | `<název>.panev.json`, `{"panev":1,"recipe":{…}}` ve formátu vlastního receptu, s oběma jazyky | sdílení souboru, nebo stažení |
+
+**Kód v odkazu `#/import/`** je JSON receptu ve stejném tvaru jako vlastní recept (`n`, `s`, `t`, `d`, `m`, `c`, `diet`, `i`, `st`, případně `x` a `from`), zkomprimovaný gzipem a zakódovaný base64url s předponou `g.` (bez komprese `j.`). Jako u Sousta je všechno za `#`, takže se to na žádný server nepošle. Na druhém telefonu se recept ukáže jako náhled („Někdo ti poslal recept“) s tlačítkem **Uložit do mých receptů**. Kdo Panev ještě nemá, projde nejdřív úvodním nastavením a hned potom se mu recept ukáže (cíl si Panev pamatuje v `sessionStorage`). Soubor Panev se otevře v Moje recepty → Vlastní → **Otevřít soubor s receptem**. Přijatý recept se vždycky pročistí: neznámé suroviny se změní na text, délky a počty se ořežou, `from` se nechá jen u existujícího receptu z knihovny. Kód je v `js/share.js`.
+
 ## Propojení se Soustem (nepovinné)
 
 [Sousto](https://sousto.hrot.org) je aplikace na počítání kalorií od stejného autora. Panev ho **nepotřebuje** a ve výchozím stavu o něm v aplikaci nic není. V Nastavení → Sousto jde zapnout tlačítko **Do Sousta**. Pak je v detailu receptu a na konci vaření. Otevře Sousto s hodnotami **na jednu porci**, Sousto se zeptá, kolik jsi snědl(a), a zapíše to. Jsou to dvě samostatné aplikace na různých adresách, takže nesdílí úložiště. Propojení je jednosměrné, jen odkazem.
@@ -163,7 +186,13 @@ https://sousto.hrot.org/#recipe=g.<base64url(gzip(JSON))>
 | `fvp` | podíl ovoce a zeleniny v porci 0–1 (pro tečky v Soustu) |
 | `fruit`, `veg` | totéž zvlášť pro ovoce a pro zeleninu (0–1) |
 
-Kód je `soustoPayload` a `soustoLink` v `js/detail.js`. Na iPhonu se odkaz z aplikace na ploše otevře v Safari, ne v Soustu na ploše. Proto Panev odkaz zároveň zkopíruje a napíše, ať ho člověk vloží do Hledání v Soustu. Sousto odkaz čte od verze 1.11.0 (`readRecipeLink` v repozitáři Sousta). Otevře okno s gramy předvyplněné na jednu porci a jde vybrat ½, 1 nebo 2 porce.
+Kód je `soustoPayload` a `soustoLink` v `js/detail.js`.
+
+**Jak to funguje mezi webovými aplikacemi.** Panev a Sousto jsou dvě různé adresy, takže každá má vlastní úložiště a nic si nevidí. Přenáší se jen odkaz. Co se stane po klepnutí, záleží na telefonu:
+
+- **Android (Chrome):** nainstalovaná webová aplikace si „chytá“ odkazy na svou adresu, takže odkaz z Panve otevře rovnou Sousto z plochy.
+- **iPhone, Panev v Safari:** odkaz otevře Sousto v Safari. Aplikace na ploše má ale svoje vlastní úložiště, oddělené od Safari, takže tam Sousto začne od nuly.
+- **iPhone, Panev z plochy:** iOS neumí otevřít jinou aplikaci z plochy odkazem. Odkaz by se otevřel v dočasném okně prohlížeče uvnitř Panve, kde Sousto začíná od úvodního nastavení. Proto tam Panev odkaz neotvírá. Tlačítko **Zkopírovat pro Sousto** ho jen zkopíruje a napíše, ať člověk otevře Sousto z plochy a vloží ho do Hledání. Sousto odkaz čte od verze 1.11.0 (`readRecipeLink` v repozitáři Sousta). Otevře okno s gramy předvyplněné na jednu porci a jde vybrat ½, 1 nebo 2 porce.
 
 GitHub Pages posílá `Access-Control-Allow-Origin: *`, takže by si Sousto v budoucnu mohlo knihovnu receptů načíst i přímo (`data/*.js`).
 
@@ -177,7 +206,7 @@ Dole v Nastavení a v patičce stránky pro počítač je „Made by ⭐ Hrot an
 - `js/app.js` start, směrování (`#/`, `#/r/<id>`, `#/cook`, `#/mine`, `#/shop`, `#/settings`, `#/edit/<id|new|pick|copy:id>`), minutky a aktualizace
 - `js/core.js` nastavení, preference a jejich vyhodnocení, ikony, logo, okna, hlášky, podpora, návod na plochu
 - `js/home.js` hlavní obrazovka, filtry, řazení, spíž, Moje
-- `js/detail.js` detail receptu a Sousto; `js/subs.js` náhrady za těžko sehnatelné suroviny; `js/community.js` komunitní úpravy (rozdíl proti knihovně, odeslání, stažení a použití); `js/cook.js` režim vaření; `js/shop.js` nákupní seznam; `js/settings.js` Nastavení; `js/onboard.js` průvodce a stránka pro počítač; `js/editor.js` vlastní recepty
+- `js/detail.js` detail receptu a Sousto; `js/share.js` sdílení receptu ve všech formátech a otevření sdíleného receptu; `js/subs.js` náhrady za těžko sehnatelné suroviny; `js/community.js` komunitní úpravy (rozdíl proti knihovně, odeslání, stažení a použití); `js/cook.js` režim vaření; `js/shop.js` nákupní seznam; `js/settings.js` Nastavení; `js/onboard.js` průvodce a stránka pro počítač; `js/editor.js` vlastní recepty
 - `js/recipes.js` výpočty z receptů; `js/foods.js` suroviny; `js/units.js` jednotky; `js/store.js` úložiště; `js/i18n.js` všechny texty (CS + EN)
 - `data/` knihovna receptů
 - `fonts/` Fraunces (proměnné, i kurzíva), OFL, licence vedle, `vendor/qrcode.js` (qrcode-generator, MIT)
@@ -232,12 +261,17 @@ node tools/e2e2.cjs
 node tools/overflow.cjs
 ```
 
+```bash
+node tools/share.cjs
+```
+
 - `e2e.cjs` (telefon, česky) projde:
   - průvodce, hledání, filtry, řazení a spíž;
   - detail, porce, nákupní seznam se sčítáním, minutky, konec vaření;
   - vlastní recept, Nastavení, odkaz do Sousta (rozbalí ho a zkontroluje), zálohu a smazání.
 - `e2e2.cjs`: angličtina s americkými jednotkami, offline po první návštěvě, stránka pro počítač s QR kódem.
 - `overflow.cjs`: na 320 px širokém telefonu nic nepřetéká do strany, včetně všech receptů.
+- `share.cjs`: zaškrtávání surovin, sdílení vlastní úpravy ve všech šesti formátech (odkaz, text, Markdown, obrázek, tisk, soubor). Pak otevření odkazu na „druhém telefonu“ (nejdřív úvodní nastavení, potom náhled a uložení), otevření souboru a poškozený odkaz. Pokusné úpravy na komunitní server neposílá.
 
 Testy potřebují Playwright s Chromiem. Druhý argument je složka na screenshoty.
 
