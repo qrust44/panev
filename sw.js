@@ -1,6 +1,6 @@
 /* Panev offline copy. All of the app, recipes included, is kept in the browser, so it opens and cooks
    without internet. Only community edits go out (see js/community.js). Bump V when any file changes. */
-const V = "panev-1.3.2";
+const V = "panev-1.4.0";
 const CORE = [
   "./", "index.html", "app.css", "manifest.webmanifest",
   "js/app.js", "js/core.js", "js/i18n.js", "js/foods.js", "js/recipes.js", "js/units.js", "js/store.js",
@@ -12,7 +12,6 @@ const CORE = [
   "vendor/qrcode.js",
   "fonts/fraunces-latin-full-normal.woff2", "fonts/fraunces-latin-ext-full-normal.woff2",
   "fonts/fraunces-latin-full-italic.woff2", "fonts/fraunces-latin-ext-full-italic.woff2",
-  "fonts/jetbrains-mono-latin-wght-normal.woff2", "fonts/jetbrains-mono-latin-ext-wght-normal.woff2",
   "icons/favicon.svg", "icons/hrot-star.svg", "icons/favicon-64.png", "icons/favicon-32.png", "icons/favicon-180.png",
   "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png"
 ];

@@ -180,7 +180,7 @@ Dole v Nastavení a v patičce stránky pro počítač je „Made by ⭐ Hrot an
 - `js/detail.js` detail receptu a Sousto; `js/subs.js` náhrady za těžko sehnatelné suroviny; `js/community.js` komunitní úpravy (rozdíl proti knihovně, odeslání, stažení a použití); `js/cook.js` režim vaření; `js/shop.js` nákupní seznam; `js/settings.js` Nastavení; `js/onboard.js` průvodce a stránka pro počítač; `js/editor.js` vlastní recepty
 - `js/recipes.js` výpočty z receptů; `js/foods.js` suroviny; `js/units.js` jednotky; `js/store.js` úložiště; `js/i18n.js` všechny texty (CS + EN)
 - `data/` knihovna receptů
-- `fonts/` Fraunces (proměnné, i kurzíva) a JetBrains Mono (proměnné), obě OFL, licence vedle, `vendor/qrcode.js` (qrcode-generator, MIT)
+- `fonts/` Fraunces (proměnné, i kurzíva), OFL, licence vedle, `vendor/qrcode.js` (qrcode-generator, MIT)
 - `brand/` logo a ikona jako SVG a `brand/logo.json` (křivky písmen „panev“ a tečka), z něj se vše generuje: `node tools/make-icons.cjs` (Playwright) udělá `brand/*.svg` i všechny ikony v `icons/`
 - `server/` komunitní server (Cloudflare Worker `worker.js` + D1 `schema.sql`)
 - `tools/` kontroly (viz níže), `docs/zadani.md` původní zadání
@@ -204,7 +204,7 @@ Dva vzhledy (proměnné v `app.css`, `:root` a `[data-look=dark]`):
 
 Režim vaření je vždycky Litina se žlutou minutkou.
 
-Design jako **tištěná kuchařka**: ostré rohy, tenké linky místo stínů, čísla receptů „No. 001“, kurzívní číslice kroků, popisky a tlačítka velkými písmeny strojopisem. Písma Fraunces (nadpisy a text, i kurzíva) a JetBrains Mono (popisky, čísla, tlačítka), obě v `fonts/`. Záměrně jiný jazyk než Sousto, aby obě aplikace nevypadaly jako ze stejné dílny.
+Design jako **tištěná kuchařka**: ostré rohy, tenké linky místo stínů, čísla receptů „No. 001“, kurzívní číslice kroků, jediné písmo Fraunces na všechno (nadpisy, text, tlačítka, čísla), s malými písmeny jako v knize, popisky kurzívou a množství se stejně širokými číslicemi (`tabular-nums`). Žádné drobné verzálky ani strojopis. Písmo je v `fonts/`. Proměnná `--mono` v `app.css` zůstala jen jako název role (čísla a množství) a ukazuje taky na Fraunces. Záměrně jiný jazyk než Sousto, aby obě aplikace nevypadaly jako ze stejné dílny.
 
 Žádná zelená. Tón: kamarád v kuchyni.
 
