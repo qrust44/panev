@@ -1,7 +1,7 @@
 // All texts. English and Czech are both full languages. Tone: a friend in the kitchen, short sentences, no guilt.
 export const STR = {
   en: {
-    commT: "Community", commAbout: "When you make a library recipe your way, Panev can send what you changed: which ingredient you left out, added, or used more or less of. Nothing else: no name, no account, no other recipes. When at least five people change a recipe the same way, it changes for everyone, with the original one tap away.",
+    commT: "Community", commAbout: "When you make a library recipe your way, Panev can send what you changed: which ingredient you left out, added, or used more or less of. Nothing else: no name, no account, no other recipes. When at least three people change a recipe in a similar way (more garlic, less sugar, something hot added), it changes for everyone, with the original one tap away.",
     commShare: "Share my changes", commUse: "Use the community’s changes", commHow: "Sent anonymously with a random number to a small server of Panev’s own (Cloudflare). Your own recipes, notes, ratings and shopping list never leave the phone.",
     cmT: "Changed by the community · {n} cooks", cmOrig: "The original recipe", cmShowOrig: "Show the original", cmShow: "Show the community version",
     adjustIngs: "Change", editIngs: "Edit", ingsHint: "Missing something? Tap Change: the recipe becomes yours and you can swap, add or remove anything.",
@@ -126,7 +126,7 @@ export const STR = {
     }
   },
   cs: {
-    commT: "Komunita", commAbout: "Když si recept z knihovny upravíš po svém, Panev může poslat, co se změnilo: kterou surovinu vynecháváš, přidáváš, nebo dáváš víc či míň. Nic dalšího: žádné jméno, žádný účet, žádné jiné recepty. Když aspoň pět lidí změní recept stejně, změní se pro všechny a původní zůstane na jedno ťuknutí.",
+    commT: "Komunita", commAbout: "Když si recept z knihovny upravíš po svém, Panev může poslat, co se změnilo: kterou surovinu vynecháváš, přidáváš, nebo dáváš víc či míň. Nic dalšího: žádné jméno, žádný účet, žádné jiné recepty. Když aspoň tři lidé změní recept podobně (víc česneku, míň cukru, přidají něco pálivého), změní se pro všechny a původní zůstane na jedno ťuknutí.",
     commShare: "Posílat moje úpravy", commUse: "Používat úpravy komunity", commHow: "Posílá se anonymně s náhodným číslem na malý vlastní server aplikace Panev (Cloudflare). Tvoje vlastní recepty, poznámky, hodnocení a nákupní seznam z telefonu nikdy neodchází.",
     cmT: "Upraveno komunitou · kuchařů: {n}", cmOrig: "Původní recept", cmShowOrig: "Zobrazit původní", cmShow: "Zobrazit verzi komunity",
     adjustIngs: "Upravit", editIngs: "Upravit", ingsHint: "Něco nemáš? Ťukni na Upravit: recept bude tvůj a můžeš cokoli vyměnit, přidat nebo vynechat.",

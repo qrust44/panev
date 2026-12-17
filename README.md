@@ -277,11 +277,15 @@ Testy potřebují Playwright s Chromiem. Druhý argument je složka na screensho
 
 ## Komunitní úpravy receptů
 
-Když hodně lidí změní recept z knihovny stejně, změní se pro všechny.
+Když víc lidí změní recept z knihovny podobně, změní se pro všechny.
 
 1. **Upravit po svém** udělá kopii receptu, která si pamatuje, odkud je (`from`). Při uložení `js/community.js` spočítá rozdíl proti knihovně (přepočtený na porce originálu) a pošle jen ten: `-cukr` (vynecháno), `~česnek:1.5` (množství, zaokrouhlené na 0,25 / 0,5 / 0,75 / 1,25 / 1,5 / 2 / 3×), `+chilli:1:pc` (přidáno, s množstvím). K tomu id receptu a náhodné číslo instalace. Žádné jméno, účet, texty ani vlastní recepty. Nové uložení nahradí předchozí hlas, uložení beze změn ho vezme zpět.
 2. **Server** (`server/worker.js`, Cloudflare Worker `panev-community` na https://panev-community.hrot.workers.dev, databáze D1 `panev-community`): `POST /v1/edits` hlas uloží (přísná kontrola formátu, max. 4 kB, max. 60 receptů za den z jedné adresy), `GET /v1/community` vrátí schválené změny. IP adresa se neukládá, jen její osolený hash (sůl je tajná proměnná `SALT` workeru), aby jeden člověk nehlasoval víckrát. Hlasy starší než rok se nepočítají.
-3. **Pravidlo:** změna platí, když ji udělalo aspoň **5 různých lidí** a zároveň aspoň **polovina** všech, kdo daný recept upravili. U množství vyhraje nejčastější poměr, u přidané suroviny medián množství.
+3. **Pravidlo:** podobné změny se sčítají dohromady, nemusí být stejné do písmene. Počítá se **záměr** u každé suroviny receptu:
+   - **víc** suroviny (jakýkoli poměr nad 1×), nebo **míň** (poměr pod 1×, nebo úplné vynechání);
+   - **přidat** něco z **rodiny podobných surovin**: chilli, chilli vločky a pálivá paprika jsou jedno „přidat něco pálivého“, parmazán, pecorino, čedar a ementál jedno „přidat tvrdý sýr“, cibule, červená a jarní cibulka a pórek jedna rodina a tak dál. Rodiny jsou v `FAMILIES` ve workeru, surovina mimo ně je sama sebou. Výměna cibule za červenou cibuli a jiná výměna za jarní cibulku se tak sečtou jako jedna výměna.
+
+   Záměr platí, když ho má aspoň **3 různí lidé** a zároveň aspoň **polovina** všech, kdo daný recept upravili. Pak se z něj udělá konkrétní změna: u množství medián poměrů (zaokrouhlený na 0,25–3×), vynechání jen když surovinu vynechala aspoň polovina z nich (jinak se jen ubere), u přidání surovina, kterou z rodiny vybralo nejvíc lidí, s mediánem jejich množství. Když chce jedna skupina víc a druhá míň téhož, vyhraje větší. Aplikace dostává změny ve stejném tvaru jako dřív, takže se v ní nic měnit nemuselo. Sčítání (`aggregate`) jde vyzkoušet bez serveru: `node tools/community.mjs`.
 4. **Aplikace** stahuje schválené změny nejvýš dvakrát denně (4 s po startu) a použije je od další obrazovky: vynechaná surovina se stane nepovinnou (kroky se o ní dál zmiňují), množství se přepočítá, přidaná surovina jde na konec. V detailu je vidět, co komunita změnila, a „Zobrazit původní“.
 
 Nasazení serveru: vytvořit D1 databázi a spustit `server/schema.sql`, nahrát `server/worker.js` s vazbou `DB` na databázi a tajnou proměnnou `SALT` (náhodný řetězec; když se změní, staré hlasy se už nespárují s lidmi) a zapnout workers.dev. Povolené původy (CORS) jsou v `ORIGINS` ve workeru.

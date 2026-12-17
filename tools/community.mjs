@@ -1,0 +1,24 @@
+// Checks the community server's counting (server/worker.js, aggregate) without a server:
+//   node tools/community.mjs
+import { aggregate, FAMILIES } from "../server/worker.js";
+import { FOODS } from "../js/foods.js";
+let fails = 0;
+const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if (!c) fails++; };
+const run = (votes, min) => aggregate(votes.flatMap(([ip, chs]) => chs.length ? chs.map(c => { const [, , f, q, u] = c.match(/^([-~+])([a-z_]+):?([\d.]*):?([a-z]*)$/); return { rid: "r", ip, ch: c[0] === "+" ? "+" + f + ":" + u : c, q: c[0] === "+" ? +q : null }; }) : [{ rid: "r", ip, ch: "=", q: null }]), min).r?.c?.sort() || [];
+
+// Every food in a family exists.
+const all = FAMILIES.join(" ").split(" "), bad = all.filter(f => !FOODS[f]);
+ok(new Set(all).size === all.length, "no food is in two families");
+ok(!bad.length, "families only use known foods " + bad.join(","));
+
+ok(JSON.stringify(run([["a", ["~garlic:1.25"]], ["b", ["~garlic:1.5"]], ["c", ["~garlic:2"]]])) === '["~garlic:1.5"]', "more garlic by different amounts counts as one: median 1.5");
+ok(JSON.stringify(run([["a", ["~garlic:1.5"]], ["b", ["~garlic:1.5"]]])) === "[]", "two people are not enough");
+ok(JSON.stringify(run([["a", ["-sugar"]], ["b", ["-sugar"]], ["c", ["~sugar:0.5"]]])) === '["-sugar"]', "out or less: most took it out, so it goes");
+ok(JSON.stringify(run([["a", ["-sugar"]], ["b", ["~sugar:0.5"]], ["c", ["~sugar:0.75"]]])) === '["~sugar:0.75"]', "most only cut it: the median of the cuts");
+ok(JSON.stringify(run([["a", ["+chilli:1:pc"]], ["b", ["+chilli_flakes:1:tsp"]], ["c", ["+chilli:2:pc"]]])) === '["+chilli:2:pc"]', "chilli, flakes, chilli: the food most picked, median amount");
+ok(JSON.stringify(run([["a", ["-onion", "+red_onion:1:pc"]], ["b", ["-onion", "+spring_onion:3:pc"]], ["c", ["-onion", "+red_onion:1:pc"]]])) === '["+red_onion:1:pc","-onion"]', "a swap to similar foods counts as one swap");
+ok(JSON.stringify(run([["a", ["~salt:1.5"]], ["b", ["~salt:1.5"]], ["c", ["~salt:1.5"]], ["d", ["~salt:0.5"]], ["e", ["~salt:0.5"]], ["f", []]])) === '["~salt:1.5"]', "more beats less when more people want it");
+ok(JSON.stringify(run([["a", ["~salt:1.5"]], ["b", ["~salt:1.5"]], ["c", ["~salt:1.5"]], ["d", []], ["e", []], ["f", []], ["g", []]])) === "[]", "fewer than half of the editors: nothing changes");
+ok(JSON.stringify(run([["a", ["+parmesan:20:g"]], ["b", ["+basil:5:g"]], ["c", ["+cumin:1:tsp"]]])) === "[]", "unrelated additions don't add up");
+console.log(fails ? fails + " FAILED" : "ALL OK");
+process.exit(fails ? 1 : 0);
