@@ -2,8 +2,9 @@
 // and the buttons: start cooking, shopping list, share, and (when switched on) Sousto.
 import {
   $, app, esc, IC, t, getLang, S, FOODS, ST, saveST, byId, name, tile, nf, fmtTime, toast, openSheet, closeSheet, go, isFav, toggleFav,
-  rates, setRate, notes, cooked, avoidedIngs, dietOK, heatable, L2, clamp, ownRaw, goBack, isIOS, isAndroid, standalone
+  rates, setRate, notes, cooked, avoidedIngs, dietOK, heatable, L2, clamp, ownRaw, goBack, isIOS, isAndroid, standalone, feat
 } from "./core.js";
+import { PANS, panOf, panRatio, panStep, panNote, panLabel } from "./pan.js";
 import { qty, stepText } from "./units.js";
 import { SUBS } from "./subs.js";
 import { anyFood } from "./match.js";
@@ -23,6 +24,17 @@ const serv = {}; // servings chosen per recipe while the app is open
 // A cake, a tray of brownies or a batch of cookies is made whole: start from the recipe's own count.
 export const servOf = r => serv[r.id] || (r.own || r.m === "baking" || r.s > 6 ? r.s : ST.serv || r.s);
 const ticked = {};
+const panSel = {}; // the tin chosen per recipe while the app is open
+// The tin chosen for a recipe and how much that scales everything (1 when it's the recipe's own tin).
+export function panFor(r) {
+  const from = feat("pan") ? panOf(r) : null, to = from && PANS.find(p => p.k === panSel[r.id]);
+  return { from, to: to && to.k !== from.k ? to : null, k: to && to.k !== from.k ? panRatio(from, to) : 1 };
+}
+// A step's text in this language, with the chosen tin's size where it fits.
+export function stepOf(r, s, panKey) {
+  const from = panKey && feat("pan") ? panOf(r) : null, to = from && PANS.find(p => p.k === panKey);
+  return panStep(L2(s.t), from, to);
+}
 
 export const DIET_BADGES = ["vegan", "veg", "pesc", "gf", "df", "lowcarb", "keto", "paleo", "carni", "fruit", "hp"];
 export const badgeOK = (r, b) => b === "gf" || b === "df" || b === "hp" ? r.tags.includes(b) : !!r.fits[b];
@@ -58,7 +70,7 @@ export function renderDetail(id) {
   const cm = r?.comm, showOrig = !!cm && origView.has(id);
   if (showOrig) r = r.orig;
   if (!r) { app.innerHTML = `<div class="page"><header class="top"><button class="icon" id="back" aria-label="${t("back")}">${IC.back}</button></header><div class="empty">${IC.search}<b>${t("notFoundT")}</b><a class="btn small" href="#/">${t("browse")}</a></div></div>`; $("#back").onclick = () => goBack(""); return; }
-  const n = servOf(r), k = n / r.s, avoid = new Set(avoidedIngs(r)), tk = ticked[r.id] || (ticked[r.id] = new Set());
+  const pf = panFor(r), n = servOf(r), k = n / r.s * pf.k, avoid = new Set(avoidedIngs(r)), tk = ticked[r.id] || (ticked[r.id] = new Set());
   const fav = isFav(r.id), rt = rates()[r.id] || 0, note = notes()[r.id] || "", cc = (cooked()[r.id] || []).length;
   const warn = [];
   if (!dietOK(r)) warn.push(t("warnDiet", { d: t("diet_" + ST.diet).toLowerCase() }));
@@ -68,6 +80,7 @@ export function renderDetail(id) {
   app.innerHTML = `<div class="page detail">
     <header class="top"><button class="icon" id="back" aria-label="${t("back")}">${IC.back}</button><span class="sp"></span>
       <button class="icon ${fav ? "favon" : ""}" id="fav" aria-pressed="${fav}" aria-label="${t(fav ? "favOff" : "favOn")}">${fav ? IC.heartOn : IC.heart}</button>
+      ${feat("plan") ? `<button class="icon" id="toplan" aria-label="${t("toPlan")}">${IC.cal}</button>` : ""}
       <button class="icon" id="share" aria-label="${t("share")}">${IC.share}</button>
       <button class="icon" id="more" aria-label="${t("more")}">${IC.dots}</button></header>
     <div class="hero">${tile(r, "hero")}<div><h1>${esc(name(r))}</h1>
@@ -75,6 +88,7 @@ export function renderDetail(id) {
     ${badges.length ? `<div class="badges">${badges.map(b => `<span class="badge-d">${t("p_" + b)}</span>`).join("")}</div>` : ""}
     ${warn.length ? `<div class="msg warn">${warn.map(w => `<span>${esc(w)}</span>`).join("")}</div>` : ""}
     <div class="servrow"><span>${IC.users}<b>${t("servings")}</b></span><div class="step"><button id="s-minus" aria-label="${t("fewer")}">${IC.minus}</button><output id="sv" aria-live="polite">${n}</output><button id="s-plus" aria-label="${t("moreServ")}">${IC.plus}</button></div></div>
+    ${pf.from ? `<div class="panrow"><span>${t("panT")}</span><select id="pan" aria-label="${t("panT")}"><option value="">${esc(panLabel(pf.from))} · ${t("panOrig")}</option>${PANS.filter(p => p.k !== pf.from.k).map(p => `<option value="${p.k}" ${pf.to?.k === p.k ? "selected" : ""}>${esc(panLabel(p))}</option>`).join("")}</select></div>${pf.to ? `<p class="msg">${esc(panNote(pf.from, pf.to))}</p>` : ""}` : ""}
     <div class="acts">
       <button class="btn pap" id="cook">${IC.pan}${t("startCooking")}</button>
       <div class="row2"><button class="btn ghost" id="toshop">${IC.cart}${t("toShop")}</button>${ST.sousto ? `<button class="btn ghost" id="sousto">${IC.ext}${t("toSousto")}</button>` : ""}</div>
@@ -84,7 +98,7 @@ export function renderDetail(id) {
       <div class="nsm">${t("fiber")} ${nf(N.fib, 1)} g · ${t("sugar")} ${nf(N.sug, 1)} g · ${t("salt")} ${nf(N.salt, 1)} g${r.portion ? ` · ${t("portion")} ~${nf(r.portion)} g` : ""}</div>
       <p class="small">${t("nutNote")}</p>${nutGuess(r)}</section>
     <section class="ingsec"><div class="sech"><h2>${t("ingredients")}</h2><button class="sech-b" id="adjust2">${IC.edit}${t(r.own ? "editIngs" : "adjustIngs")}</button></div>${cm ? commNote(r, cm, showOrig) : ""}${ingGroups(r).map((grp, gi) => `${gi ? `<h3 class="ingsub">${t("ingsExtra")}</h3>` : ""}<ul class="ings">${grp.map(i => { const g = r.ings[i], l = ingLine(g, k), sub = !g.opt && SUBS[g.f]; return `<li class="${avoid.has(i) ? "avoid" : ""} ${tk.has(i) ? "tk" : ""}"><button data-tk="${i}" aria-pressed="${tk.has(i)}"><span class="ck">${IC.check}</span><span class="nm">${esc(l.label)}${g.opt ? ` <small>(${t("optional")})</small>` : ""}${g.fry ? ` <small>(${t("forFrying")})</small>` : ""}${avoid.has(i) ? ` <small class="av">${t("youAvoid")}</small>` : ""}</span><span class="am">${esc(l.amount)}</span></button>${sub ? `<button class="altb" data-alt="${i}" aria-expanded="false">${t("swap")}</button><p class="alt" id="alt-${i}" hidden><b>${t("noHave")}</b> ${esc(L2(sub))}</p>` : ""}</li>`; }).join("")}</ul>`).join("")}${r.own ? "" : `<p class="inghint">${t("ingsHint")}</p>`}</section>
-    <section><h2>${t("steps")}</h2><ol class="steps">${r.steps.map((s, i) => `<li><span class="n">${i + 1}</span><p>${esc(stepText(L2(s.t), getLang(), ST.units))}${s.min ? ` <span class="tbadge">${IC.timer}${fmtTime(s.min)}</span>` : ""}</p></li>`).join("")}</ol></section>
+    <section><h2>${t("steps")}</h2><ol class="steps">${r.steps.map((s, i) => `<li><span class="n">${i + 1}</span><p>${esc(stepText(stepOf(r, s, pf.to?.k), getLang(), ST.units))}${s.min ? ` <span class="tbadge">${IC.timer}${fmtTime(s.min)}</span>` : ""}</p></li>`).join("")}</ol></section>
     ${r.x ? `<section class="tip"><b>${t("tip")}</b><p>${esc(L2(r.x))}</p></section>` : ""}
     ${ST.hot && (r.flags.includes("X") || heatable(r)) ? `<section class="tip hot"><b>${IC.flame}${t("hotTip")}</b><p>${t(r.flags.includes("X") ? "hotMore" : "hotAdd")}</p></section>` : ""}
     <section class="card mine"><h2>${t("yourRating")}</h2><div class="stars" role="radiogroup" aria-label="${t("yourRating")}">${[1, 2, 3, 4, 5].map(v => `<button role="radio" aria-checked="${rt === v}" data-rt="${v}" aria-label="${v}/5" class="${v <= rt ? "on" : ""}">${v <= rt ? IC.starOn : IC.star}</button>`).join("")}</div>
@@ -104,8 +118,10 @@ export function renderDetail(id) {
   app.querySelectorAll("[data-rt]").forEach(b => b.onclick = () => { const v = +b.dataset.rt; setRate(r.id, v === rt ? 0 : v); re(); });
   $("#adjust").onclick = $("#adjust2").onclick = () => go("edit/" + (r.own ? r.id : "copy:" + r.id));
   const nt = $("#note"); nt.onchange = nt.onblur = () => { const all = { ...notes() }; const v = nt.value.trim(); if (v) all[r.id] = v; else delete all[r.id]; S.set("notes", all); };
-  $("#cook").onclick = () => startCooking(r, n);
-  $("#toshop").onclick = () => { const undo = addToShop(r.id, n); toast(t("addedShop", { n }), () => { undo(); }); };
+  $("#cook").onclick = () => startCooking(r, n, pf);
+  $("#toshop").onclick = () => { const undo = addToShop(r.id, Math.round(n * pf.k * 10) / 10); toast(t("addedShop", { n }), () => { undo(); }); };
+  const pn = $("#pan"); if (pn) pn.onchange = () => { if (pn.value) panSel[r.id] = pn.value; else delete panSel[r.id]; re(); };
+  const tp = $("#toplan"); if (tp) tp.onclick = async () => (await import("./plan.js")).pickDay(r.id, n);
   $("#share").onclick = () => openShare(r, n);
   $("#more").onclick = () => moreMenu(r);
   // Android: the link opens Sousto by itself (the installed app takes its links, and a browser tab shares its data),
@@ -113,9 +129,9 @@ export function renderDetail(id) {
   const so = $("#sousto"); if (so) { const link = isAndroid ? soustoLink(r) : null; so.onclick = async () => isAndroid ? window.open(await link, "_blank", "noopener") : openSousto(r); }
 }
 
-export function startCooking(r, n) {
-  const c = S.get("cook", null);
-  if (!c || c.id !== r.id || c.serv !== n) S.set("cook", { id: r.id, serv: n, step: 0, timers: {}, at: Date.now() });
+export function startCooking(r, n, pf = { k: 1 }) {
+  const c = S.get("cook", null), pan = pf.to?.k || "";
+  if (!c || c.id !== r.id || c.serv !== n || (c.pan || "") !== pan) S.set("cook", { id: r.id, serv: n, step: 0, timers: {}, at: Date.now(), ...(pan ? { pan, pk: pf.k } : {}) });
   go("cook");
 }
 
@@ -123,16 +139,22 @@ function moreMenu(r) {
   const sh = openSheet(name(r), `<div class="menu">
     ${r.own ? `<button class="mrow" id="m-edit">${IC.edit}${t("editRecipe")}</button>` : `<button class="mrow" id="m-copy">${IC.copy}${t("copyAsOwn")}</button>`}
     <button class="mrow" id="m-shop">${IC.cart}${t("toShop")}</button>
+    ${feat("plan") ? `<button class="mrow" id="m-plan">${IC.cal}${t("toPlan")}</button>` : ""}
+    ${feat("dinner") ? `<button class="mrow" id="m-dinner">${IC.clock}${t("dinnerT")}</button>` : ""}
+    ${feat("print") ? `<button class="mrow" id="m-print">${IC.print}${t("printRecipe")}</button>` : ""}
     <button class="mrow" id="m-share">${IC.share}${t("shT")}</button>
     ${r.own ? `<button class="mrow danger" id="m-del">${IC.trash}${t("deleteRecipe")}</button>` : ""}</div>`);
   sh.querySelector("#m-shop").onclick = () => { const n = servOf(r); const undo = addToShop(r.id, n); closeSheet(); toast(t("addedShop", { n }), undo); };
   sh.querySelector("#m-share").onclick = () => openShare(r, servOf(r));
+  const mp = sh.querySelector("#m-plan"); if (mp) mp.onclick = async () => (await import("./plan.js")).pickDay(r.id, servOf(r));
+  const md = sh.querySelector("#m-dinner"); if (md) md.onclick = async () => (await import("./dinner.js")).openDinner([{ id: r.id, serv: servOf(r) }]);
+  const mpr = sh.querySelector("#m-print"); if (mpr) mpr.onclick = async () => { closeSheet(true); (await import("./share.js")).printRecipe(r, servOf(r), panFor(r)); };
   const e = sh.querySelector("#m-edit"); if (e) e.onclick = () => { closeSheet(true); go("edit/" + r.id); };
   const c = sh.querySelector("#m-copy"); if (c) c.onclick = () => { closeSheet(true); go("edit/copy:" + r.id); };
   const d = sh.querySelector("#m-del"); if (d) d.onclick = () => {
     if (!d.dataset.armed) { d.dataset.armed = 1; d.textContent = t("deleteQ"); return; }
-    const prev = ownRaw(); S.set("own", prev.filter(x => x.id !== r.id)); closeSheet(true); go("mine");
-    toast(t("deleted"), () => { S.set("own", prev); go("r/" + r.id); });
+    const prev = ownRaw(), ph = S.get("ph:" + r.id, null); S.set("own", prev.filter(x => x.id !== r.id)); S.del("ph:" + r.id); closeSheet(true); go("mine");
+    toast(t("deleted"), () => { S.set("own", prev); if (ph) S.set("ph:" + r.id, ph); go("r/" + r.id); });
   };
 }
 

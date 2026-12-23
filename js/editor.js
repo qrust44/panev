@@ -1,12 +1,15 @@
 // Writing your own recipe (or your own copy of one from the library).
-import { $, app, esc, uid, IC, t, getLang, S, FOODS, norm, ST, byId, name, toast, go, goBack, MEALS, CUISINES, L2, clamp, ownRaw, openSheet, closeSheet, foodInDiet, pantry } from "./core.js";
+import { $, app, esc, uid, IC, t, getLang, S, FOODS, norm, ST, byId, name, toast, go, goBack, MEALS, CUISINES, L2, clamp, ownRaw, openSheet, closeSheet, foodInDiet, pantry, feat, photoOf } from "./core.js";
+import { makePhoto, pickImage, savePhoto, dropPhoto } from "./photo.js";
 import { AISLES } from "./foods.js";
 import { stepText } from "./units.js";
 import { shareEdit } from "./community.js";
 import { rank, matchFood } from "./match.js";
 
 const UNIT_OPTS = ["g", "ml", "pc", "tbsp", "tsp", "pinch", "tt"];
-let draft = null, draftKey = null;
+let draft = null, draftKey = null, pending = null;
+// A recipe read from pasted text (js/paste.js) opens here as a draft to check and save.
+export function setDraft(d) { pending = d; draft = null; draftKey = null; }
 
 function fromRecipe(r, copy) {
   const lang = getLang();
@@ -24,7 +27,8 @@ const blank = () => ({ id: "u-" + uid(), name: "", s: ST.serv || 2, t: 30, d: 1,
 export function renderEditor(arg) {
   if (draftKey !== arg || !draft) {
     draftKey = arg;
-    if (arg === "new") draft = blank();
+    if (arg === "paste") { draft = pending ? { ...blank(), ...pending } : blank(); pending = null; }
+    else if (arg === "new") draft = blank();
     else if (arg === "pick") { draft = blank(); draft.ings = []; setTimeout(() => openPicker(arg), 50); }
     else if (arg.startsWith("copy:")) { const r = byId(arg.slice(5)); draft = r ? fromRecipe(r, true) : blank(); }
     else { const r = byId(arg); draft = r && r.own ? fromRecipe(r, false) : blank(); }
@@ -33,6 +37,8 @@ export function renderEditor(arg) {
   app.innerHTML = `<div class="page editor">
     <header class="top"><button class="icon" id="ed-x" aria-label="${t("cancel")}">${IC.x}</button><h1 class="sm">${t(arg.startsWith("copy:") ? "adjustMine" : arg === "new" || arg === "pick" ? "newRecipe" : "editRecipe")}</h1><button class="btn small" id="ed-save">${t("save")}</button></header>
     <label class="fld"><span>${t("edName")}</span><input id="ed-name" type="text" maxlength="90" value="${esc(d.name)}" placeholder="${t("edNamePh")}"></label>
+    ${d.pasted ? `<p class="msg">${t("pasteCheck")}</p>` : ""}
+    ${feat("photos") ? photoBlock(d) : ""}
     <div class="grid3">
       <label class="fld"><span>${t("servings")}</span><input id="ed-s" type="number" inputmode="numeric" min="1" max="40" value="${d.s}"></label>
       <label class="fld"><span>${t("edTime")}</span><input id="ed-t" type="number" inputmode="numeric" min="1" max="1440" value="${d.t}"></label>
@@ -59,6 +65,13 @@ export function renderEditor(arg) {
   bind(arg);
 }
 
+// The photo as it will be saved: a new one, none (removed) or the one the recipe has.
+const curPhoto = d => d.photo === null ? null : d.photo || photoOf(d.id);
+function photoBlock(d) {
+  const p = curPhoto(d);
+  return `<div class="edphoto">${p ? `<img src="${p.big}" alt="${t("photo")}">` : `<span class="ph0">${IC.cam}</span>`}
+    <div class="col"><button class="btn ghost small" id="ed-ph">${IC.cam}${t(p ? "photoChange" : "photoAdd")}</button>${p ? `<button class="btn ghost small danger" id="ed-phx">${t("photoRemove")}</button>` : ""}<p class="small">${t("photoNote")}</p></div></div>`;
+}
 const AMT_U = { g: "g", gramu: "g", ml: "ml", ks: "pc", kus: "pc", kusy: "pc", pc: "pc", pcs: "pc", lzice: "tbsp", lzic: "tbsp", tbsp: "tbsp", lzicka: "tsp", lzicky: "tsp", lzicek: "tsp", tsp: "tsp", spetka: "pinch", pinch: "pinch" };
 const AMT = /^(\d+(?:[.,]\d+)?)\s*(g|gramů|ml|ks|kus|kusy|pc|pcs|lžíce|lžic|tbsp|lžička|lžičky|lžiček|tsp|špetka|pinch)?\.?\s+(\D.*)$/i;
 
@@ -90,6 +103,13 @@ function bind(arg) {
   const redraw = () => { const y = scrollY; renderEditor(arg); scrollTo(0, y); };
   const re = () => { readForm(); redraw(); };
   $("#ed-x").onclick = () => { draft = null; draftKey = null; goBack("mine"); };
+  const ph = $("#ed-ph"); if (ph) ph.onclick = async () => {
+    readForm(); const f = await pickImage(); if (!f) return;
+    ph.disabled = true;
+    try { draft.photo = await makePhoto(f); } catch (_) { toast(t("photoBad")); }
+    redraw();
+  };
+  const phx = $("#ed-phx"); if (phx) phx.onclick = () => { readForm(); draft.photo = null; redraw(); };
   $("#ed-pick").onclick = () => { readForm(); openPicker(arg); };
   $("#ed-addi").onclick = () => { readForm(); draft.ings.push({ f: "", name: "", q: "", u: "g" }); renderEditor(arg); app.querySelector(".edings li:last-child .ing-n")?.focus(); };
   $("#ed-adds").onclick = () => { readForm(); draft.steps.push({ text: "", min: "" }); renderEditor(arg); app.querySelector(".edsteps li:last-child textarea")?.focus(); };
@@ -138,6 +158,7 @@ function bind(arg) {
     if (d.from) shareEdit(d.from, { s: raw.s, ings: raw.i.map(g => ({ ...g, q: g.q === "" || g.q == null ? null : +g.q })) });
     const all = ownRaw().filter(x => x.id !== raw.id);
     S.set("own", [raw, ...all]);
+    if (d.photo === null) dropPhoto(raw.id); else if (d.photo) savePhoto(raw.id, d.photo);
     draft = null; draftKey = null;
     toast(t("edSaved"));
     go("r/" + raw.id, true);

@@ -6,7 +6,7 @@ import { FOODS, norm, DIET_KINDS, dietAllowsFood } from "./foods.js";
 import { LIB, LIB_BY_ID, prep } from "./recipes.js";
 import * as S from "./store.js";
 
-export const VERSION = "1.9.0";
+export const VERSION = "1.10.0";
 export const $ = s => document.querySelector(s);
 export const app = $("#app");
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -65,6 +65,13 @@ export const IC = {
   bookmark: P('<path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/>'),
   ext: P('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
   undo: P('<path d="M9 7 4.5 11.5 9 16"/><path d="M5 11.5h9a5 5 0 0 1 0 10h-2"/>'),
+  cal: P('<rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+  speak: P('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'),
+  mic: P('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>'),
+  cam: P('<path d="M4 7.5h3.5L9 5h6l1.5 2.5H20v12H4z"/><circle cx="12" cy="13" r="3.5"/>'),
+  print: P('<path d="M7 9V3.5h10V9M7 17H4.5V9h15v8H17"/><path d="M7 14h10v6.5H7z"/>'),
+  paste: P('<rect x="5" y="4.5" width="14" height="16" rx="1.5"/><path d="M9 4.5V3h6v1.5M8.5 10h7M8.5 13.5h7M8.5 17h4"/>'),
+  qr: P('<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2v2"/>'),
   bowl: P('<path d="M3.5 11h17a8.5 8.5 0 0 1-17 0z"/><path d="M8 20h8M9 7c0-1.5 1-2 1-3.5M13 7c0-1.5 1-2 1-3.5"/>')
 };
 
@@ -83,7 +90,8 @@ export function applyLook(look = ST.look) {
   if (!LOOKS.includes(look)) look = "system";
   const root = document.documentElement;
   if (look === "system") delete root.dataset.look; else root.dataset.look = look;
-  try { localStorage.setItem("panev:look", look); } catch (_) {}
+  if (ST?.font === "system") root.dataset.font = "system"; else delete root.dataset.font;
+  try { localStorage.setItem("panev:look", look); localStorage.setItem("panev:font", ST?.font === "system" ? "system" : "panev"); } catch (_) {}
   paintBar();
 }
 // The browser bar takes the page colour; in cooking mode it's cast iron.
@@ -99,18 +107,26 @@ export const PANMARK = (cls = "") => `<svg class="${cls}" viewBox="0 0 512 512" 
 /* ---------- settings ---------- */
 const UNIT_SYS = ["metric", "uk", "us"];
 const guessUnits = () => { const l = (navigator.languages || [navigator.language || ""]).join(","); return /en-US/i.test(l) ? "us" : /en-GB/i.test(l) ? "uk" : "metric"; };
-export const DEF = { lang: null, units: null, diet: "omni", avoid: [], avoidFoods: [], cuisines: [], maxTime: 0, skill: 2, serv: 2, goals: [], hot: false, share: true, community: true, sousto: false, push: false, pushAsked: false, look: "system", onboarded: false };
+// Features that can be switched off one by one in Settings → Features. Voice commands start off:
+// in some browsers (Chrome) the speech is recognised on Google's servers.
+export const FEATS = ["plan", "dinner", "voice", "voiceAuto", "voiceCmd", "paste", "pan", "listShare", "photos", "season", "print"];
+const FEAT_OFF = ["voiceAuto", "voiceCmd"];
+export const DEF = { lang: null, units: null, diet: "omni", avoid: [], avoidFoods: [], cuisines: [], maxTime: 0, skill: 2, serv: 2, goals: [], hot: false, share: true, community: true, sousto: false, push: false, pushAsked: false, look: "system", font: "panev", feat: Object.fromEntries(FEATS.map(f => [f, !FEAT_OFF.includes(f)])), onboarded: false };
 export let ST = loadST();
 export function loadST() {
   const s = { ...structuredClone(DEF), ...(S.get("settings", {}) || {}) };
   if (!UNIT_SYS.includes(s.units)) s.units = guessUnits();
   for (const k of ["avoid", "avoidFoods", "cuisines", "goals"]) if (!Array.isArray(s[k])) s[k] = [];
   s.serv = clamp(+s.serv || 2, 1, 12);
+  const fe = s.feat && typeof s.feat === "object" && !Array.isArray(s.feat) ? s.feat : {};
+  s.feat = Object.fromEntries(FEATS.map(f => [f, typeof fe[f] === "boolean" ? fe[f] : DEF.feat[f]]));
+  if (s.font !== "system") s.font = "panev";
   return s;
 }
 export const reloadST = () => { ST = loadST(); if (typeof document !== "undefined") applyLook(ST.look); return ST; };
 export const resetST = () => { ST = structuredClone(DEF); ST.units = guessUnits(); applyLook("system"); return ST; };
 export const saveST = () => S.set("settings", ST);
+export const feat = f => !!ST.feat?.[f];
 
 /* ---------- data on this phone ---------- */
 export const favs = () => S.get("favs", []);
@@ -199,8 +215,18 @@ export const MEALS = ["breakfast", "soup", "main", "salad", "side", "snack", "de
 export const CUISINES = ["cz", "it", "fr", "es", "gr", "me", "in", "th", "cn", "jp", "kr", "vn", "mx", "us", "uk", "hu", "int"];
 // A recipe's mark: its number in the book ("No. 042"), or the first letter of your own recipe.
 export function tile(r, cls = "") {
+  const ph = r.own && ST.feat?.photos ? photoOf(r.id) : null;
+  if (ph) return `<span class="tile ph ${cls}" aria-hidden="true"><img src="${cls === "hero" ? ph.big : ph.thumb}" alt="" loading="lazy" decoding="async"></span>`;
   const own = !r.no, ch = own ? esc((name(r).match(/[\p{L}\d]/u) || ["?"])[0].toUpperCase()) : String(r.no).padStart(3, "0");
   return `<span class="tile ${cls}${own ? " own" : ""}" aria-hidden="true"><i>${own ? t("mineShort") : "No."}</i><b>${ch}</b></span>`;
+}
+// Photos of your own recipes, kept on this phone as small JPEGs ("ph:<id>" = {big, thumb}). Only a real
+// base64 image gets into a src attribute, so a hand-edited backup can't put anything else there.
+const IMG_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
+export const okImg = s => typeof s === "string" && s.length < 3e6 && IMG_RE.test(s);
+export function photoOf(id) {
+  const p = S.get("ph:" + id, null);
+  return p && okImg(p.big) && okImg(p.thumb) ? p : null;
 }
 export const download = (blob, fname) => {
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fname;

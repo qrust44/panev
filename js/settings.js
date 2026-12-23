@@ -2,8 +2,9 @@
 import { applyCommunity, syncCommunity } from "./community.js";
 import {
   $, app, esc, IC, t, getLang, setLang, S, FOODS, ST, saveST, reloadST, resetST, VERSION, openSheet, closeSheet, toast, go, render, L2,
-  creditsHTML, verHTML, bindSupport, LOOKS, applyLook, avoidCovered, foodInDiet, allRecipes, fitsMe, standalone, installBlock, bindInstall, stopGuide, onSheetClose, AVOID, CUISINES, download, clamp, sheetEl
+  creditsHTML, verHTML, bindSupport, LOOKS, applyLook, avoidCovered, foodInDiet, allRecipes, fitsMe, standalone, installBlock, bindInstall, stopGuide, onSheetClose, AVOID, CUISINES, download, clamp, sheetEl, feat
 } from "./core.js";
+import { canSpeak, canListen, hasVoice, speak } from "./voice.js";
 import { DIETS } from "./foods.js";
 import { detectLang } from "./i18n.js";
 import { openPantry, bindFoodPicker } from "./home.js";
@@ -71,6 +72,17 @@ function editPref(k, after) {
   sh.querySelector("#pp-ok").onclick = () => { Object.assign(ST, p); saveST(); closeSheet(); after?.(); toast(t("prefsSaved")); };
 }
 
+/* ---------- features: each can be switched off ---------- */
+// Grouped as they show up in the app. Voice: reading aloud, then (under it) reading every step by itself and spoken commands.
+const FEAT_ROWS = [["plan", "cal"], ["dinner", "clock"], ["voice", "speak", ["voiceAuto", "voiceCmd"]], ["paste", "paste"], ["pan", "pan"], ["listShare", "qr"], ["photos", "cam"], ["season", "leaf"], ["print", "print"]];
+function featRows() {
+  const tg = (f, sub) => {
+    const na = (f === "voice" || f === "voiceAuto") && !canSpeak() ? "voiceNo" : f === "voiceCmd" && !canListen() ? "voiceCmdNo" : "";
+    return `<div class="tglrow ${sub ? "sub" : ""}"><span>${sub ? "" : IC[FEAT_ROWS.find(x => x[0] === f)[1]]}<span><b>${t("ft_" + f)}</b><small>${t("ft_" + f + "_d")}${na ? " " + t(na) : ""}</small></span></span><button class="tgl" data-ft="${f}" role="switch" aria-checked="${!!ST.feat[f]}" aria-label="${t("ft_" + f)}"><i></i></button></div>`;
+  };
+  return FEAT_ROWS.map(([f, , subs]) => tg(f) + (subs && ST.feat[f] ? subs.map(x => tg(x, true)).join("") + (f === "voice" && canSpeak() ? `<button class="link" id="voice-test">${IC.speak}${t("voiceTest")}</button>${hasVoice() ? "" : `<p class="small">${t("voiceNoLang")}</p>`}` : "") : "")).join("");
+}
+
 /* ---------- settings ---------- */
 export function renderSettings(nav, sub) {
   stopGuide();
@@ -81,7 +93,10 @@ export function renderSettings(nav, sub) {
       ${row("pantry", IC.home, t("pantryT"), t("pantryN", { n: (S.get("pantry", null) ?? []).length || 0 }))}</section>
     <section class="setgrp"><h2>${t("language")}</h2><div class="seg wide" role="group" aria-label="${t("language")}"><button data-l="cs" aria-pressed="${getLang() === "cs"}">Čeština</button><button data-l="en" aria-pressed="${getLang() === "en"}">English</button></div></section>
     <section class="setgrp"><h2>${t("units")}</h2><div class="seg wide" role="group" aria-label="${t("units")}">${["metric", "uk", "us"].map(u => `<button data-un="${u}" aria-pressed="${ST.units === u}">${t("u_" + u)}</button>`).join("")}</div><p class="small">${t("u_" + ST.units + "_d")}</p></section>
-    <section class="setgrp"><h2>${t("look")}</h2><div class="seg wide" role="group" aria-label="${t("look")}">${LOOKS.map(l => `<button data-lk="${l}" aria-pressed="${(ST.look || "system") === l}">${t("look_" + l)}</button>`).join("")}</div><p class="small">${t("look_d")}</p></section>
+    <section class="setgrp"><h2>${t("look")}</h2><div class="seg wide" role="group" aria-label="${t("look")}">${LOOKS.map(l => `<button data-lk="${l}" aria-pressed="${(ST.look || "system") === l}">${t("look_" + l)}</button>`).join("")}</div><p class="small">${t("look_d")}</p>
+      <div class="fld"><span>${t("fontT")}</span><div class="seg wide" role="group" aria-label="${t("fontT")}">${["panev", "system"].map(f => `<button data-fn="${f}" aria-pressed="${ST.font === f}">${t("font_" + f)}</button>`).join("")}</div></div><p class="small">${t("font_d")}</p></section>
+    <section class="setgrp feats"><h2>${t("featT")}</h2><p class="small">${t("featS")}</p>
+      ${featRows()}</section>
     <section class="setgrp"><h2>${t("commT")}</h2><p>${t("commAbout")}</p>
       <div class="tglrow"><span>${t("commShare")}</span><button class="tgl" id="cm-share" role="switch" aria-checked="${ST.share !== false}" aria-label="${t("commShare")}"><i></i></button></div>
       <div class="tglrow"><span>${t("commUse")}</span><button class="tgl" id="cm-use" role="switch" aria-checked="${ST.community !== false}" aria-label="${t("commUse")}"><i></i></button></div>
@@ -105,6 +120,12 @@ export function renderSettings(nav, sub) {
   app.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { setLang(b.dataset.l); ST.lang = b.dataset.l; saveST(); re(); });
   app.querySelectorAll("[data-lk]").forEach(b => b.onclick = () => { ST.look = b.dataset.lk; saveST(); applyLook(); re(); });
   app.querySelectorAll("[data-un]").forEach(b => b.onclick = () => { ST.units = b.dataset.un; saveST(); re(); });
+  app.querySelectorAll("[data-fn]").forEach(b => b.onclick = () => { ST.font = b.dataset.fn; saveST(); applyLook(); re(); });
+  app.querySelectorAll("[data-ft]").forEach(b => b.onclick = () => {
+    const f = b.dataset.ft; ST.feat[f] = !ST.feat[f]; saveST(); re();
+    if (f === "voice" && ST.feat.voice && canSpeak()) speak(t("voiceHello"));
+  });
+  const vt = $("#voice-test"); if (vt) vt.onclick = () => { if (!speak(t("voiceHello"))) toast(t("voiceNone")); };
   $("#cm-share").onclick = () => { ST.share = ST.share === false; saveST(); re(); };
   $("#cm-use").onclick = () => { ST.community = ST.community === false; saveST(); applyCommunity(); if (ST.community) syncCommunity(); re(); };
   const tp = $("#tp-tgl");

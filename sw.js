@@ -1,18 +1,18 @@
 /* Panev offline copy. All of the app, recipes included, is kept in the browser, so it opens and cooks
    without internet. Only community edits (js/community.js) and, when turned on, running timers (js/push.js) go out. Bump V when any file changes. */
-const V = "panev-1.9.0";
+const V = "panev-1.10.0";
 const CORE = [
   "./", "index.html", "app.css", "manifest.webmanifest",
   "js/app.js", "js/core.js", "js/guide.js", "js/i18n.js", "js/foods.js", "js/recipes.js", "js/units.js", "js/store.js",
-  "js/subs.js", "js/community.js", "js/share.js", "js/push.js", "js/home.js", "js/detail.js", "js/cook.js", "js/shop.js", "js/settings.js", "js/onboard.js", "js/editor.js", "js/match.js", "data/sousto-foods.js",
+  "js/subs.js", "js/community.js", "js/share.js", "js/push.js", "js/home.js", "js/detail.js", "js/cook.js", "js/shop.js", "js/settings.js", "js/onboard.js", "js/editor.js", "js/match.js", "js/plan.js", "js/dinner.js", "js/voice.js", "js/paste.js", "js/pan.js", "js/photo.js", "js/season.js", "data/sousto-foods.js",
   "data/1-breakfast.js", "data/2-soups.js", "data/3-czech.js", "data/4-italian.js", "data/5-asian.js",
   "data/6-world.js", "data/7-salads-sides.js", "data/8-fish-special.js", "data/9-desserts.js", "data/10-snacks-drinks.js",
   "data/11-more-breakfast-soups.js", "data/12-more-czech-italian.js", "data/13-more-asian.js",
   "data/14-more-world-veg.js", "data/15-more-sweet-sides-drinks.js", "data/16-breakfast-soups-3.js", "data/17-mains-3.js", "data/18-sides-salads-snacks-3.js", "data/19-sweet-drinks-3.js",
   "data/20-breakfast-soups-4.js", "data/21-mains-4.js", "data/22-sides-salads-snacks-4.js", "data/23-sweet-drinks-4.js", "data/24-classics-5.js",
   "vendor/qrcode.js",
-  "fonts/fraunces-latin-full-normal.woff2", "fonts/fraunces-latin-ext-full-normal.woff2",
-  "fonts/fraunces-latin-full-italic.woff2", "fonts/fraunces-latin-ext-full-italic.woff2",
+  "fonts/fraunces-latin-normal.woff2", "fonts/fraunces-latin-ext-normal.woff2",
+  "fonts/fraunces-latin-italic.woff2", "fonts/fraunces-latin-ext-italic.woff2",
   "icons/favicon.svg", "icons/hrot-star.svg", "icons/favicon-64.png", "icons/favicon-32.png", "icons/favicon-180.png",
   "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png"
 ];

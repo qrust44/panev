@@ -1,8 +1,10 @@
 // Cooking mode: one step at a time in big type, the screen stays on, each step's ingredients,
 // timers you start and pause with a tap (they keep running while you go on), and "Enjoy" at the end.
-import { $, app, esc, IC, t, getLang, S, ST, saveST, byId, name, fmtClock, fmtTime, toast, openSheet, go, rates, setRate, cooked, L2, vibrate, goBack, paintBar, isIOS, isAndroid, standalone } from "./core.js";
+import { $, app, esc, IC, t, getLang, S, ST, saveST, byId, name, fmtClock, fmtTime, toast, openSheet, go, rates, setRate, cooked, L2, vibrate, goBack, paintBar, isIOS, isAndroid, standalone, feat } from "./core.js";
 import { stepText } from "./units.js";
-import { ingLine } from "./detail.js";
+import { ingLine, stepOf } from "./detail.js";
+import { canSpeak, canListen, speak, stopSpeak, speaking, listen, stopListen, listening } from "./voice.js";
+import { checkDinner } from "./dinner.js";
 import { dayKey } from "./store.js";
 import { syncTimers, clearTimerNotes, pushWhy, pushOn } from "./push.js";
 
@@ -38,6 +40,7 @@ function beep() {
 // Called every second from anywhere in the app: a timer that has run out rings once.
 export function checkTimers() {
   syncTimers();   // timers on a locked phone (js/push.js), when that's on
+  checkDinner(() => { beep(); vibrate([300, 150, 300]); });   // "start cooking now" for dinner on time (js/dinner.js)
   const c = cookState(); if (!c) return;
   let changed = false;
   for (const [i, x] of Object.entries(c.timers || {})) {
@@ -55,7 +58,8 @@ export function checkTimers() {
 }
 
 /* ---------- the view ---------- */
-let tick = 0, finish = false;
+let tick = 0, finish = false, spokenAt = "";
+const stepSay = (c, r, i) => stepText(stepOf(r, r.steps[i], c.pan), getLang(), ST.units);
 export function renderCook() {
   const c = cookState(), r = c && byId(c.id);
   if (!r) { go("", true); return; }
@@ -65,7 +69,7 @@ export function renderCook() {
   clearInterval(tick);
   tick = setInterval(() => { if (!location.hash.startsWith("#/cook")) return clearInterval(tick); updateClocks(); }, 250);
 }
-export function leaveCook() { clearInterval(tick); releaseLock(); document.body.classList.remove("cooking", "ring"); paintBar(); document.title = "Panev"; }
+export function leaveCook() { clearInterval(tick); releaseLock(); stopSpeak(); stopListen(); spokenAt = ""; document.body.classList.remove("cooking", "ring"); paintBar(); document.title = "Panev"; }
 
 function timerOf(c, r, i) {
   const s = r.steps[i]; if (!s?.min) return null;
@@ -77,7 +81,7 @@ function timerOf(c, r, i) {
 function draw() {
   const c = cookState(), r = c && byId(c.id);
   if (!r) return;
-  const lang = getLang(), k = c.serv / r.s;
+  const lang = getLang(), k = c.serv / r.s * (+c.pk > 0 ? +c.pk : 1);
   if (finish) return drawFinish(c, r);
   const i = Math.min(c.step, r.steps.length - 1), s = r.steps[i], last = i === r.steps.length - 1;
   const tm = timerOf(c, r, i);
@@ -86,10 +90,12 @@ function draw() {
   app.innerHTML = `<div class="cook" id="cook">
     <header class="ck-top"><button class="icon dk" id="ck-x" aria-label="${t("closeCooking")}">${IC.x}</button>
       <span class="wake">${IC.sun}${t("screenOn")}</span>
+      ${feat("voiceCmd") && canListen() ? `<button class="icon dk ${listening() ? "lit" : ""}" id="ck-mic" aria-pressed="${listening()}" aria-label="${t("voiceCmdB")}">${IC.mic}</button>` : ""}
+      ${feat("voice") && canSpeak() ? `<button class="icon dk" id="ck-say" aria-label="${t("readAloud")}">${IC.speak}</button>` : ""}
       <button class="icon dk" id="ck-ing" aria-label="${t("ingredients")}">${IC.list}</button></header>
     <div class="ck-prog" aria-hidden="true">${r.steps.map((_, j) => `<i class="${j <= i ? "on" : ""}"></i>`).join("")}</div>
     <h1 class="ck-k">${t("stepOf", { n: i + 1, m: r.steps.length })} · ${esc(name(r))}</h1>
-    <p class="ck-t" id="ck-t">${esc(stepText(L2(s.t), lang, ST.units))}</p>
+    <p class="ck-t" id="ck-t">${esc(stepSay(c, r, i))}</p>
     ${ings.length ? `<div class="ck-ings">${ings.map(j => { const l = ingLine(r.ings[j], k); return `<span><b>${esc(l.amount)}</b> ${esc(l.label)}</span>`; }).join("")}</div>` : ""}
     <div class="sp"></div>
     ${others.length ? `<div class="ck-others">${others.map(([j, x]) => `<button data-jump="${j}" class="${x.leftNow <= 0 ? "done" : ""}">${IC.timer}<span>${t("stepN", { n: j + 1 })}</span><b data-clk="${j}">${x.leftNow <= 0 ? t("timerDone") : fmtClock(x.leftNow)}</b></button>`).join("")}</div>` : ""}
@@ -101,6 +107,9 @@ function draw() {
     <div class="ck-nav"><button class="btn ghost dk" id="ck-prev" ${i === 0 ? "disabled" : ""}>${t("prevStep")}</button><button class="btn pap" id="ck-next">${last ? t("finish") : t("nextStep")}</button></div>
   </div>`;
   bind(c, r, i);
+  // Read each new step aloud when that's switched on (not again on a timer's redraw).
+  const at = c.id + ":" + i;
+  if (at !== spokenAt) { spokenAt = at; if (feat("voice") && feat("voiceAuto") && canSpeak()) speak(stepSay(c, r, i)); }
 }
 
 function bind(c, r, i) {
@@ -109,8 +118,20 @@ function bind(c, r, i) {
   if (tpOn) tpOn.onclick = async () => { tpOn.disabled = true; const res = await pushOn(); toast(t(res === "on" ? "pushOnDone" : res === "denied" ? "pushDenied" : "pushFail")); draw(); };
   if (tpNo) tpNo.onclick = () => { ST.pushAsked = true; saveST(); draw(); };
   $("#ck-x").onclick = () => goBack("r/" + r.id);
+  const say = $("#ck-say"); if (say) say.onclick = () => { if (speaking()) stopSpeak(); else speak(stepSay(c, r, i)); };
+  const mic = $("#ck-mic"); if (mic) mic.onclick = () => {
+    if (listening()) { stopListen(); draw(); return; }
+    const ok = listen(cmd => {
+      const cc = cookState(), j = cc ? Math.min(cc.step, r.steps.length - 1) : 0;
+      if (cmd === "again") return speak(stepSay(cc, r, j));
+      const b = { next: "#ck-next", prev: "#ck-prev", timer: "#tm", ings: "#ck-ing" }[cmd];
+      const el = b && $(b); if (el && !el.disabled) el.click(); else if (cmd === "timer") speak(t("voiceNoTimer"));
+    }, st => { if (st === "denied") toast(t("voiceDenied")); if (location.hash.startsWith("#/cook")) draw(); });
+    if (ok) toast(t("voiceListening")); else toast(t("voiceDenied"));
+    draw();
+  };
   $("#ck-ing").onclick = () => {
-    const k = c.serv / r.s;
+    const k = c.serv / r.s * (+c.pk > 0 ? +c.pk : 1);
     openSheet(t("ingredients") + ` · ${c.serv} ${t("servShort")}`, `<ul class="ings plain">${r.ings.map(g => { const l = ingLine(g, k); return `<li><span class="nm">${esc(l.label)}</span><span class="am">${esc(l.amount)}</span></li>`; }).join("")}</ul>`);
   };
   $("#ck-prev").onclick = () => set(cc => { cc.step = Math.max(0, i - 1); });

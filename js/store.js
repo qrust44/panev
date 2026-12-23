@@ -1,6 +1,7 @@
 // Everything is kept in this browser's IndexedDB as key/value pairs, and mirrored in memory.
 // Keys: "settings", "favs" (recipe ids), "rates" ({id: 1–5}), "notes" ({id: text}), "own" (your recipes),
-// "shop" (shopping list), "pantry" (what you have at home), "cooked" ({id: [days]}), "cook" (cooking now), "pushmsg" (words for timer notifications, read by sw.js).
+// "shop" (shopping list), "pantry" (what you have at home), "cooked" ({id: [days]}), "cook" (cooking now), "pushmsg" (words for timer notifications, read by sw.js),
+// "plan" ({day: [{id, serv}]}, the week's meals), "dinner" (reminders for dinner on time), "ph:<recipe id>" (photo of your own recipe: {big, thumb}).
 const DB = "panev", OS = "kv";
 let db = null;
 const mem = new Map();
@@ -50,10 +51,10 @@ export function wipe() {
   for (const k of [...mem.keys()]) del(k);
 }
 // Only Panev's own keys are taken from a backup, and nothing is wiped unless there's something to put back.
-const OWN = /^(settings|favs|rates|notes|own|shop|pantry|cooked)$/;
+const OWN = /^(settings|favs|rates|notes|own|shop|pantry|cooked|plan|dinner|ph:u-[\w-]{1,40})$/;
 // What each saved key must look like, so a damaged or hand-edited backup can't break the app.
-const SHAPE = { settings: "object", favs: "array", rates: "object", notes: "object", own: "array", shop: "object", pantry: "array", cooked: "object" };
-const fits = (k, v) => SHAPE[k] === "array" ? Array.isArray(v) : !!v && typeof v === "object" && !Array.isArray(v);
+const SHAPE = { settings: "object", favs: "array", rates: "object", notes: "object", own: "array", shop: "object", pantry: "array", cooked: "object", plan: "object", dinner: "object" };
+const fits = (k, v) => (SHAPE[k] || "object") === "array" ? Array.isArray(v) : !!v && typeof v === "object" && !Array.isArray(v);
 export function restore(obj) {
   const keep = Object.entries(obj || {}).filter(([k, v]) => OWN.test(k) && fits(k, v));
   if (!keep.length) throw new Error("empty backup");

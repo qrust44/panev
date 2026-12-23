@@ -1,11 +1,12 @@
 // Start-up, the router (#/…), the intro and updates.
-import { app, ST, setLang, getLang, S, setRender, route, go, closeSheet, sheetEl, stopGuide, reloadST, toast, t, applyLook, paintBar } from "./core.js";
+import { app, ST, setLang, getLang, S, setRender, route, go, closeSheet, sheetEl, stopGuide, reloadST, toast, t, applyLook, paintBar, feat } from "./core.js";
 import { detectLang } from "./i18n.js";
 import { applyCommunity, syncCommunity } from "./community.js";
 import { renderHome, renderMine, navHTML, setMineTab } from "./home.js";
 import { renderDetail } from "./detail.js";
 import { renderCook, leaveCook, checkTimers } from "./cook.js";
-import { renderShop } from "./shop.js";
+import { renderShop, renderListImport } from "./shop.js";
+import { renderPlan } from "./plan.js";
 import { renderSettings } from "./settings.js";
 import { renderOb, renderDesk, showDesk } from "./onboard.js";
 import { renderEditor } from "./editor.js";
@@ -18,7 +19,7 @@ function render() {
   document.body.classList.remove("deskmode");
   const [v, a] = route();
   // A shared recipe opened before the first setup: shown right after it.
-  if (!ST.onboarded) { if ((v === "r" || v === "import") && a) sessionStorage.setItem("panev:next", location.hash); if (lastView !== "ob") scrollTo(0, 0); lastView = "ob"; return renderOb(); }
+  if (!ST.onboarded) { if ((v === "r" || v === "import" || v === "list") && a) sessionStorage.setItem("panev:next", location.hash); if (lastView !== "ob") scrollTo(0, 0); lastView = "ob"; return renderOb(); }
   if (v !== "cook") leaveCook();
   const view = v + "/" + (a || "");
   if (view !== lastView) { if (sheetEl) closeSheet(true); scrollTo(0, 0); }
@@ -28,6 +29,8 @@ function render() {
   if (v === "cook") return renderCook();
   if (v === "mine") return renderMine(navHTML);
   if (v === "shop") return renderShop(navHTML);
+  if (v === "plan" && feat("plan")) return renderPlan(navHTML);
+  if (v === "list" && a) return renderListImport(a);
   if (v === "settings") return renderSettings(navHTML, a);
   if (v === "edit" && a) return renderEditor(decodeURIComponent(a));
   if (v === "import" && a) return renderImport(a);

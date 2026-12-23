@@ -1,15 +1,17 @@
 // Home ("What are you cooking today?"), search and filters, what I have at home, and My recipes.
 import {
   $, app, esc, IC, t, getLang, S, FOODS, norm, ST, saveST, allRecipes, byId, name, fitsMe, dietOK, avoidedIngs, score, todayNum, hash,
-  isFav, toggleFav, rates, cooked, pantry, ownList, tile, LOGO, nf, fmtTime, fmtClock, openSheet, closeSheet, toast, go, MEALS, CUISINES, L2, onSheetClose, foodInDiet
+  isFav, toggleFav, rates, cooked, pantry, ownList, tile, LOGO, nf, fmtTime, fmtClock, openSheet, closeSheet, toast, go, MEALS, CUISINES, L2, onSheetClose, foodInDiet, feat
 } from "./core.js";
+import { seasonHTML } from "./season.js";
 import { AISLES, STAPLES } from "./foods.js";
 import { shopCount } from "./shop.js";
 
 export function navHTML(on) {
   const n = shopCount();
   const it = (k, href, ic) => `<a href="${href}" class="${on === k ? "on" : ""}" ${on === k ? 'aria-current="page"' : ""}>${ic}<span>${t("nav_" + k)}</span>${k === "shop" && n ? `<i class="badge">${n > 99 ? "99+" : n}</i>` : ""}</a>`;
-  return `<nav class="nav" aria-label="${t("menu")}">${it("home", "#/", IC.pan)}${it("mine", "#/mine", IC.heart)}${it("shop", "#/shop", IC.cart)}${it("settings", "#/settings", IC.gear)}</nav>`;
+  const plan = feat("plan");
+  return `<nav class="nav${plan ? " n5" : ""}" aria-label="${t("menu")}">${it("home", "#/", IC.pan)}${it("mine", "#/mine", IC.heart)}${plan ? it("plan", "#/plan", IC.cal) : ""}${it("shop", "#/shop", IC.cart)}${it("settings", "#/settings", IC.gear)}</nav>`;
 }
 
 /* ---------- state of the home screen (kept while the app is open) ---------- */
@@ -124,6 +126,7 @@ export function renderHome(nav) {
     const card = r => `<a class="hcard" href="#/r/${esc(r.id)}">${tile(r, "big")}<b>${esc(name(r))}</b><small>${fmtTime(r.t)} · ${nf(r.per.kcal)} kcal</small></a>`;
     body = `${rod ? `<a class="rod" href="#/r/${esc(rod.id)}"><span class="egg" aria-hidden="true"><i></i><i></i><i></i></span>
         <span class="k">${t("rodT")}</span><b>${esc(name(rod))}</b><span class="m">${fmtTime(rod.t)} · ${rod.s} ${t("servShort")} · ${t("diff_" + rod.d)}</span><span class="go">${t("rodOpen")} ${IC.right}</span></a>` : ""}
+      ${feat("season") ? seasonHTML(fit, card) : ""}
       ${quick.length > 2 ? `<section class="rowsec"><h2>${t("secQuick")}</h2><div class="hscroll">${quick.map(card).join("")}</div></section>` : ""}
       ${classic.length > 2 ? `<section class="rowsec"><h2>${t("secClassic")}</h2><div class="hscroll">${classic.map(card).join("")}</div></section>` : ""}
       <section><div class="lhead"><h2>${t("secForYou")}</h2>${sortBtn()}</div>
@@ -272,7 +275,7 @@ export function renderMine(nav) {
   const cookedList = Object.entries(C).map(([id, days]) => [byId(id), days]).filter(([r]) => r).sort((a, b) => (b[1].at(-1) || "").localeCompare(a[1].at(-1) || ""));
   let list = "";
   if (mineTab === "fav") list = favList.length ? `<ul class="rlist">${favList.map(r => rowHTML(r)).join("")}</ul>` : `<div class="empty">${IC.heart}<b>${t("favEmptyT")}</b><p>${t("favEmptyS")}</p></div>`;
-  if (mineTab === "own") list = `<div class="row2"><a class="btn" href="#/edit/new">${IC.plus}${t("newRecipe")}</a><a class="btn ghost" href="#/edit/pick">${IC.check}${t("fromIngs")}</a></div><button class="link" id="imp-file">${t("impFile")}</button>${own.length ? `<ul class="rlist">${own.map(r => rowHTML(r)).join("")}</ul>` : `<div class="empty">${IC.edit}<b>${t("ownEmptyT")}</b><p>${t("ownEmptyS")}</p></div>`}`;
+  if (mineTab === "own") list = `<div class="row2"><a class="btn" href="#/edit/new">${IC.plus}${t("newRecipe")}</a><a class="btn ghost" href="#/edit/pick">${IC.check}${t("fromIngs")}</a></div>${feat("paste") ? `<button class="btn ghost small" id="paste-t">${IC.paste}${t("pasteBtn")}</button>` : ""}<button class="link" id="imp-file">${t("impFile")}</button>${own.length ? `<ul class="rlist">${own.map(r => rowHTML(r)).join("")}</ul>` : `<div class="empty">${IC.edit}<b>${t("ownEmptyT")}</b><p>${t("ownEmptyS")}</p></div>`}`;
   if (mineTab === "cooked") list = cookedList.length ? `<ul class="rlist">${cookedList.map(([r, days]) => rowHTML(r, esc(t("cookedN", { n: days.length }) + " · " + new Date(days.at(-1) + "T12:00").toLocaleDateString(getLang() === "cs" ? "cs-CZ" : "en-GB", { day: "numeric", month: "short" }) + (R[r.id] ? " · ★ " + R[r.id] : "")))).join("")}</ul>` : `<div class="empty">${IC.pan}<b>${t("cookedEmptyT")}</b><p>${t("cookedEmptyS")}</p></div>`;
   app.innerHTML = `<div class="page mine"><header class="top"><h1>${t("nav_mine")}</h1></header>
     <div class="seg wide" role="tablist">${["fav", "own", "cooked"].map(k => `<button role="tab" data-mt="${k}" aria-selected="${mineTab === k}">${t("mine_" + k)}</button>`).join("")}</div>
@@ -280,5 +283,6 @@ export function renderMine(nav) {
   app.querySelectorAll("[data-mt]").forEach(b => b.onclick = () => { mineTab = b.dataset.mt; renderMine(nav); });
   bindFavs(app, () => { if (mineTab === "fav") renderMine(nav); });
   const imf = $("#imp-file"); if (imf) imf.onclick = async () => (await import("./share.js")).pickFile();
+  const pt = $("#paste-t"); if (pt) pt.onclick = async () => (await import("./paste.js")).openPaste();
 }
 export const setMineTab = k => { mineTab = k; };

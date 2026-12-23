@@ -1,11 +1,11 @@
 // Sharing a recipe: pick the version (the original, the community's, yours) and a format: a link that opens
 // in Panev, plain text, Markdown, a picture, PDF or print, or a Panev file. And the other end: a shared link
 // (#/import/…) or file opens as a preview that can be saved to your recipes.
-import { $, app, esc, IC, t, getLang, S, FOODS, ST, name, nf, fmtTime, toast, openSheet, closeSheet, go, goBack, L2, uid, ownRaw, ownList, download, LOGO } from "./core.js";
+import { $, app, esc, IC, t, getLang, S, FOODS, ST, name, nf, fmtTime, toast, openSheet, closeSheet, go, goBack, L2, uid, ownRaw, ownList, download, LOGO, feat } from "./core.js";
 import { LIB_BY_ID, prep } from "./recipes.js";
 import { ORIG } from "./community.js";
 import { stepText } from "./units.js";
-import { ingLine } from "./detail.js";
+import { ingLine, stepOf } from "./detail.js";
 
 const SITE = "https://panev.hrot.org/";
 const INKLOGO = () => LOGO("light").replace(/class="lgi"/g, 'fill="#1F1A17"');
@@ -69,12 +69,12 @@ async function linkFor(v) {
   return SITE + "#/import/" + await encode(toRaw(v.r));
 }
 
-function lines(r, n) {
-  const k = n / r.s, lang = getLang();
+function lines(r, n, pf) {
+  const k = n / r.s * (pf?.k || 1), lang = getLang();
   return {
     title: name(r), meta: `${n} ${t("servShort")} · ${fmtTime(r.t)} · ~${nf(r.per.kcal)} kcal/${t("servShort1")}`,
     ings: r.ings.map(g => { const l = ingLine(g, k); return { a: l.amount, l: l.label + (g.opt ? ` (${t("optional")})` : "") }; }),
-    steps: r.steps.map(s => stepText(L2(s.t), lang, ST.units)), tip: r.x ? L2(r.x) : ""
+    steps: r.steps.map(s => stepText(stepOf(r, s, pf?.to?.k), lang, ST.units)), tip: r.x ? L2(r.x) : ""
   };
 }
 const asText = (r, n) => { const x = lines(r, n);
@@ -138,23 +138,30 @@ async function asImage(r, n) {
 }
 
 /* ---------- print / PDF ---------- */
-function printOut(r, n) {
-  const x = lines(r, n);
+// Anything printed (a recipe, the shopping list, the week's plan) goes through one clean page: ink on white, the logo at the foot.
+// The HTML given here is already escaped.
+export function printHTML(inner, cls = "") {
   document.getElementById("printout")?.remove();
-  const d = document.createElement("div"); d.id = "printout";
-  d.innerHTML = `<h1>${esc(x.title)}</h1><p class="pm">${esc(x.meta)}</p><h2>${t("ingredients")}</h2><ul>${x.ings.map(i => `<li><b>${esc(i.a)}</b> ${esc(i.l)}</li>`).join("")}</ul>
-    <h2>${t("steps")}</h2><ol>${x.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>${x.tip ? `<p class="pt"><b>${t("tip")}:</b> ${esc(x.tip)}</p>` : ""}<footer>${INKLOGO()}<span>panev.hrot.org</span></footer>`;
+  const d = document.createElement("div"); d.id = "printout"; if (cls) d.className = cls;
+  d.innerHTML = `${inner}<footer>${INKLOGO()}<span>panev.hrot.org</span></footer>`;
   document.body.append(d);
   const done = () => { d.remove(); removeEventListener("afterprint", done); };
   addEventListener("afterprint", done);
   setTimeout(() => window.print(), 60);
 }
+const photoImg = r => { const p = r.own && feat("photos") ? S.get("ph:" + r.id, null) : null; return p && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(p.big) ? `<img class="pph" src="${p.big}" alt="">` : ""; };
+function printOut(r, n, pf) {
+  const x = lines(r, n, pf);
+  printHTML(`${photoImg(r)}<h1>${esc(x.title)}</h1><p class="pm">${esc(x.meta)}</p>${pf?.to ? `<p class="pt">${esc(t("panIn", { pan: (pf.to.shape === "r" ? t("panRound", { d: pf.to.d }) : t("panRect", { w: pf.to.w, h: pf.to.h })) }))}</p>` : ""}<h2>${t("ingredients")}</h2><ul>${x.ings.map(i => `<li><b>${esc(i.a)}</b> ${esc(i.l)}</li>`).join("")}</ul>
+    <h2>${t("steps")}</h2><ol>${x.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>${x.tip ? `<p class="pt"><b>${t("tip")}:</b> ${esc(x.tip)}</p>` : ""}`);
+}
+export const printRecipe = (r, n, pf) => printOut(r, n, pf);
 
 /* ---------- the sheet ---------- */
 export function openShare(cur, n) {
   const vs = versions(cur);
   let v = vs.find(x => x.r === cur) || vs.find(x => x.r.id === cur.id && x.k !== "orig") || vs[0] || { k: "one", r: cur };
-  const FMT = [["link", "fLink"], ["text", "fText"], ["md", "fMd"], ["img", "fImg"], ["pdf", "fPdf"], ["file", "fFile"]];
+  const FMT = [["link", "fLink"], ["text", "fText"], ["md", "fMd"], ["img", "fImg"], ...(feat("print") ? [["pdf", "fPdf"]] : []), ["file", "fFile"]];
   const sh = openSheet(t("shT"), `${vs.length > 1 ? `<div class="fld"><span>${t("shVer")}</span><div class="pills" id="sv-v">${vs.map((x, i) => `<button class="pill" data-v="${i}" aria-pressed="${x === v}">${esc(x.lab)}</button>`).join("")}</div></div>` : ""}
     <p class="small" id="sv-n"></p>
     <div class="menu shmenu">${FMT.map(([k, l]) => `<div class="shrow"><button class="mrow" data-f="${k}">${FI[k]}<span><b>${t(l)}</b><small>${t(l + "S")}</small></span></button>${["link", "text", "md"].includes(k) ? `<button class="icon" data-c="${k}" aria-label="${t("copyLink")}">${IC.copy}</button>` : ""}</div>`).join("")}</div>`);
