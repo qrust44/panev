@@ -494,7 +494,7 @@ body.deskmode #app{max-width:none}
 /* Ingredients: the dish, then seasoning & extras; a quiet swap for what's hard to get */
 .ingsub{font:italic 500 16px var(--serif);color:var(--mut);margin:18px 0 0}
 .ings li{position:relative}
-.ings .altb{position:absolute;right:0;bottom:-1px;width:auto!important;padding:0 0 3px!important;font:500 13.5px var(--mono);color:var(--markt);text-decoration:underline;text-underline-offset:3px}
+.ings .altb{position:absolute;right:0;bottom:-1px;width:auto!important;min-height:24px;display:inline-flex;align-items:flex-end;padding:0 0 3px!important;font:500 13.5px var(--mono);color:var(--markt);text-decoration:underline;text-underline-offset:3px}
 .ings li:has(.altb)>button[data-tk]{padding-bottom:18px}
 .ings .alt{margin:0 0 10px 32px;font-style:italic;color:var(--mut);font-size:15px}
 .ings .alt b{font-style:normal;color:var(--ink);font-weight:500}

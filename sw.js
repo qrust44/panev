@@ -1,6 +1,6 @@
 /* Panev offline copy. All of the app, recipes included, is kept in the browser, so it opens and cooks
    without internet. Only community edits (js/community.js) and, when turned on, running timers (js/push.js) go out. Bump V when any file changes. */
-const V = "panev-1.6.0";
+const V = "panev-1.6.1";
 const CORE = [
   "./", "index.html", "app.css", "manifest.webmanifest",
   "js/app.js", "js/core.js", "js/i18n.js", "js/foods.js", "js/recipes.js", "js/units.js", "js/store.js",

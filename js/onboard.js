@@ -15,7 +15,7 @@ export function renderOb() {
   const dots = `<div class="dots" aria-hidden="true">${steps.slice(1).map((_, j) => `<i class="${j === ob.i - 1 ? "on" : ""}"></i>`).join("")}</div>`;
   let body, foot = `<button class="btn" id="ob-next">${last ? t("obDone") : t("next")}</button>`;
   if (k === "hello") {
-    body = `<div class="hello">${LOGO("light", "big")}<p class="tag">${t("tagline")}</p>
+    body = `<div class="hello"><div role="heading" aria-level="1" style="display:contents">${LOGO("light", "big")}</div><p class="tag">${t("tagline")}</p>
       <div class="seg" role="group" aria-label="${t("language")}"><button data-l="cs" aria-pressed="${getLang() === "cs"}">Čeština</button><button data-l="en" aria-pressed="${getLang() === "en"}">English</button></div>
       <ul class="hl">${["obF1", "obF2", "obF3"].map(x => `<li>${IC.check}<span>${t(x, { n: allRecipes().length })}</span></li>`).join("")}</ul></div>`;
     foot = `<button class="btn pap" id="ob-next">${t("start")}</button><p class="small center">${t("noAccount")}</p>`;
