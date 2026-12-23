@@ -1,10 +1,10 @@
 /* Panev offline copy. All of the app, recipes included, is kept in the browser, so it opens and cooks
-   without internet. Only community edits go out (see js/community.js). Bump V when any file changes. */
-const V = "panev-1.5.5";
+   without internet. Only community edits (js/community.js) and, when turned on, running timers (js/push.js) go out. Bump V when any file changes. */
+const V = "panev-1.6.0";
 const CORE = [
   "./", "index.html", "app.css", "manifest.webmanifest",
   "js/app.js", "js/core.js", "js/i18n.js", "js/foods.js", "js/recipes.js", "js/units.js", "js/store.js",
-  "js/subs.js", "js/community.js", "js/share.js", "js/home.js", "js/detail.js", "js/cook.js", "js/shop.js", "js/settings.js", "js/onboard.js", "js/editor.js",
+  "js/subs.js", "js/community.js", "js/share.js", "js/push.js", "js/home.js", "js/detail.js", "js/cook.js", "js/shop.js", "js/settings.js", "js/onboard.js", "js/editor.js",
   "data/1-breakfast.js", "data/2-soups.js", "data/3-czech.js", "data/4-italian.js", "data/5-asian.js",
   "data/6-world.js", "data/7-salads-sides.js", "data/8-fish-special.js", "data/9-desserts.js", "data/10-snacks-drinks.js",
   "data/11-more-breakfast-soups.js", "data/12-more-czech-italian.js", "data/13-more-asian.js",
@@ -30,5 +30,38 @@ self.addEventListener("fetch", e => {
     const net = fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => null);
     if (hit) { e.waitUntil(net); return hit; }
     return (await net) || new Response("Offline", { status: 503 });
+  }));
+});
+
+/* Timers on a locked phone (js/push.js, server/timers.js). The push says only which timer it is ({"t":"…"});
+   the words come from this phone: the app keeps them under "pushmsg" in its IndexedDB. */
+const readMsg = () => new Promise(res => {
+  try {
+    const r = indexedDB.open("panev", 1);
+    r.onupgradeneeded = () => { r.transaction.abort(); res(null); };
+    r.onerror = () => res(null);
+    r.onsuccess = () => { try { const g = r.result.transaction("kv").objectStore("kv").get("pushmsg"); g.onsuccess = () => { res(g.result || null); r.result.close(); }; g.onerror = () => res(null); } catch (_) { res(null); } };
+  } catch (_) { res(null); }
+});
+self.addEventListener("push", e => {
+  let id = ""; try { id = String(e.data?.json()?.t || ""); } catch (_) {}
+  e.waitUntil((async () => {
+    const m = await readMsg(), w = m?.m?.[id];
+    const cs = (m?.lang || (/^(cs|sk)/i.test(self.navigator?.language || "") ? "cs" : "en")) === "cs";
+    const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    // With the app on screen it rings by itself; the notification then stays quiet.
+    const seen = wins.some(c => c.visibilityState === "visible");
+    await self.registration.showNotification("⏰ " + (w?.title || (cs ? "Minutka doběhla" : "Timer done")), {
+      body: w?.body || "Panev", tag: "panev-timer-" + id, renotify: true, requireInteraction: !seen, silent: seen,
+      ...(seen ? {} : { vibrate: [300, 150, 300, 150, 600] }), lang: cs ? "cs" : "en", icon: "icons/icon-192.png", badge: "icons/favicon-64.png", data: { go: "cook" }
+    });
+  })());
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+    const c = list.find(x => x.url.startsWith(new URL("./", self.location).href));
+    if (c) { c.postMessage({ go: "cook" }); return c.focus(); }
+    return self.clients.openWindow(new URL("./#/cook", self.location).href);
   }));
 });

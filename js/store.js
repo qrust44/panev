@@ -1,6 +1,6 @@
 // Everything is kept in this browser's IndexedDB as key/value pairs, and mirrored in memory.
 // Keys: "settings", "favs" (recipe ids), "rates" ({id: 1–5}), "notes" ({id: text}), "own" (your recipes),
-// "shop" (shopping list), "pantry" (what you have at home), "cooked" ({id: [days]}), "cook" (cooking now).
+// "shop" (shopping list), "pantry" (what you have at home), "cooked" ({id: [days]}), "cook" (cooking now), "pushmsg" (words for timer notifications, read by sw.js).
 const DB = "panev", OS = "kv";
 let db = null;
 const mem = new Map();

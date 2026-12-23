@@ -1,9 +1,10 @@
 // Cooking mode: one step at a time in big type, the screen stays on, each step's ingredients,
 // timers you start and pause with a tap (they keep running while you go on), and "Enjoy" at the end.
-import { $, app, esc, IC, t, getLang, S, ST, byId, name, fmtClock, fmtTime, toast, openSheet, go, rates, setRate, cooked, L2, vibrate, goBack, paintBar, isIOS, isAndroid, standalone } from "./core.js";
+import { $, app, esc, IC, t, getLang, S, ST, saveST, byId, name, fmtClock, fmtTime, toast, openSheet, go, rates, setRate, cooked, L2, vibrate, goBack, paintBar, isIOS, isAndroid, standalone } from "./core.js";
 import { stepText } from "./units.js";
 import { ingLine } from "./detail.js";
 import { dayKey } from "./store.js";
+import { syncTimers, clearTimerNotes, pushWhy, pushOn } from "./push.js";
 
 const cookState = () => S.get("cook", null);
 const saveCook = c => S.set("cook", c);
@@ -36,6 +37,7 @@ function beep() {
 }
 // Called every second from anywhere in the app: a timer that has run out rings once.
 export function checkTimers() {
+  syncTimers();   // timers on a locked phone (js/push.js), when that's on
   const c = cookState(); if (!c) return;
   let changed = false;
   for (const [i, x] of Object.entries(c.timers || {})) {
@@ -46,6 +48,7 @@ export function checkTimers() {
       if (!location.hash.startsWith("#/cook")) toast(t("timerDoneStep", { n: +i + 1 }), () => go("cook"), t("open"));
       else { document.body.classList.add("ring"); setTimeout(() => document.body.classList.remove("ring"), 2600); }
       if (r) document.title = "⏰ " + name(r);
+      setTimeout(clearTimerNotes, 1500);
     }
   }
   if (changed) { saveCook(c); if (location.hash.startsWith("#/cook")) draw(); }
@@ -94,13 +97,17 @@ function draw() {
         <span class="tl">${tm.leftNow <= 0 ? t("timerDone") : tm.run ? t("timerRunning") : tm.leftNow < tm.dur ? t("timerPaused") : t("timerTap")}</span>
         <b data-clk="${i}">${fmtClock(tm.leftNow)}</b><span class="tb">${tm.leftNow <= 0 ? IC.undo : tm.run ? IC.pause : IC.play}</span></button>
         <button id="tm-add" class="tadd" aria-label="+1 min · ${t("plusMin")}">+1 min</button></div>` : ""}
+    ${tm && tm.run && !ST.push && !ST.pushAsked && !pushWhy() ? `<div class="tpush"><p>${t("pushAsk")}</p><div><button class="btn small" id="tp-on">${t("pushOnB")}</button><button class="btn small ghost dk" id="tp-no">${t("pushNo")}</button></div></div>` : ""}
     <div class="ck-nav"><button class="btn ghost dk" id="ck-prev" ${i === 0 ? "disabled" : ""}>${t("prevStep")}</button><button class="btn pap" id="ck-next">${last ? t("finish") : t("nextStep")}</button></div>
   </div>`;
   bind(c, r, i);
 }
 
 function bind(c, r, i) {
-  const set = fn => { const cc = cookState(); fn(cc); saveCook(cc); draw(); };
+  const set = fn => { const cc = cookState(); fn(cc); saveCook(cc); draw(); syncTimers(); };
+  const tpOn = $("#tp-on"), tpNo = $("#tp-no");
+  if (tpOn) tpOn.onclick = async () => { tpOn.disabled = true; const res = await pushOn(); toast(t(res === "on" ? "pushOnDone" : res === "denied" ? "pushDenied" : "pushFail")); draw(); };
+  if (tpNo) tpNo.onclick = () => { ST.pushAsked = true; saveST(); draw(); };
   $("#ck-x").onclick = () => goBack("r/" + r.id);
   $("#ck-ing").onclick = () => {
     const k = c.serv / r.s;

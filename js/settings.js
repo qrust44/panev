@@ -8,6 +8,7 @@ import { DIETS } from "./foods.js";
 import { detectLang } from "./i18n.js";
 import { openPantry, bindFoodPicker } from "./home.js";
 import { dayKey } from "./store.js";
+import { pushWhy, pushLive, pushOn, pushOff } from "./push.js";
 
 /* ---------- preference panels: each edits the object it's given ---------- */
 export const GOALS = ["quick", "protein", "light", "veggie", "budget", "mealprep", "kids"];
@@ -88,6 +89,9 @@ export function renderSettings(nav, sub) {
     <section class="setgrp sousto"><h2>Sousto</h2><p>${t("soustoAbout")}</p>
       <div class="tglrow"><span>${t("soustoToggle")}</span><button class="tgl" id="so-tgl" role="switch" aria-checked="${ST.sousto}" aria-label="${t("soustoToggle")}"><i></i></button></div>
       <p class="small">${t("soustoHow")}</p><a class="link" href="https://sousto.hrot.org/" target="_blank" rel="noopener">sousto.hrot.org ${IC.ext}</a></section>
+    <section class="setgrp"><h2>${t("pushT")}</h2><p>${t("pushAbout")}</p>
+      ${pushWhy() && !pushLive() ? `<p class="small">${t("pushWhy_" + pushWhy())}</p>` : `<div class="tglrow"><span>${t("pushToggle")}</span><button class="tgl" id="tp-tgl" role="switch" aria-checked="${pushLive()}" aria-label="${t("pushToggle")}"><i></i></button></div>`}
+      <p class="small">${t("pushHow")}</p></section>
     ${!standalone() ? `<section class="setgrp"><h2>${t("installT")}</h2><p class="small">${t("installS")}</p><button class="btn ghost" id="inst-open">${IC.phone}${t("installHow")}</button></section>` : ""}
     <section class="setgrp"><h2>${t("dataT")}</h2><p class="small">${t("dataS")}</p>
       <div class="col"><button class="btn ghost" id="exp">${t("backupDl")}</button><button class="btn ghost" id="send">${t("backupSend")}</button>
@@ -103,6 +107,13 @@ export function renderSettings(nav, sub) {
   app.querySelectorAll("[data-un]").forEach(b => b.onclick = () => { ST.units = b.dataset.un; saveST(); re(); });
   $("#cm-share").onclick = () => { ST.share = ST.share === false; saveST(); re(); };
   $("#cm-use").onclick = () => { ST.community = ST.community === false; saveST(); applyCommunity(); if (ST.community) syncCommunity(); re(); };
+  const tp = $("#tp-tgl");
+  if (tp) tp.onclick = async () => {
+    tp.disabled = true;
+    if (pushLive()) { await pushOff(); toast(t("pushOffDone")); }
+    else { const res = await pushOn(); toast(t(res === "on" ? "pushOnDone" : res === "denied" ? "pushDenied" : "pushFail")); }
+    re();
+  };
   $("#so-tgl").onclick = () => { ST.sousto = !ST.sousto; saveST(); re(); toast(t(ST.sousto ? "soustoOn" : "soustoOff")); };
   const io = $("#inst-open"); if (io) io.onclick = () => { const sh = openSheet(t("installT"), `<p class="sub" style="margin:-4px 0 0">${t("installS")}</p>${installBlock()}`); bindInstall(sh, () => closeSheet()); onSheetClose(stopGuide); };
   $("#exp").onclick = () => download(backupBlob(), `panev-${dayKey(new Date())}.json`);

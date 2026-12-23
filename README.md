@@ -50,6 +50,7 @@ Název je vždy **Panev** / panev / PANEV, nikdy „Pánev“. Česky se nesklo�
   - displej nezhasne (Wake Lock);
   - přejíždění prstem mezi kroky, seznam všech surovin;
   - **minutky** (jediné místo, kde je žlutá): ťuknutí spustí a zastaví, +1 min. Běží i v jiných krocích (ty jsou vidět dole) a i když je aplikace v pozadí: ukládá se čas konce. Na konci pípnutí, vibrace a hláška, i když jsi zrovna jinde v aplikaci.
+  - **Minutky na zamčeném telefonu** (nepovinné): pod první spuštěnou minutkou se jednou objeví dotaz „Má minutka zazvonit i se zamčeným telefonem?“ (Zapnout / Teď ne), jde to zapnout i vypnout v Nastavení → Minutky. Pak minutka zazvoní upozorněním i se zamčeným displejem nebo v jiné aplikaci, viz „Minutky na zamčeném telefonu“ níže.
   - Na hlavní obrazovce je tmavý pruh „Právě vaříš“ s živou minutkou.
   - Na konci „Dobrou chuť!“, hodnocení a (se Soustem) odeslání do Sousta. Recept se zapíše do „Uvařené“.
 - **Nákupní seznam:**
@@ -206,12 +207,12 @@ Dole v Nastavení a v patičce stránky pro počítač je „Made by ⭐ Hrot an
 - `js/app.js` start, směrování (`#/`, `#/r/<id>`, `#/cook`, `#/mine`, `#/shop`, `#/settings`, `#/edit/<id|new|pick|copy:id>`), minutky a aktualizace
 - `js/core.js` nastavení, preference a jejich vyhodnocení, ikony, logo, okna, hlášky, podpora, návod na plochu
 - `js/home.js` hlavní obrazovka, filtry, řazení, spíž, Moje
-- `js/detail.js` detail receptu a Sousto; `js/share.js` sdílení receptu ve všech formátech a otevření sdíleného receptu; `js/subs.js` náhrady za těžko sehnatelné suroviny; `js/community.js` komunitní úpravy (rozdíl proti knihovně, odeslání, stažení a použití); `js/cook.js` režim vaření; `js/shop.js` nákupní seznam; `js/settings.js` Nastavení; `js/onboard.js` průvodce a stránka pro počítač; `js/editor.js` vlastní recepty
+- `js/detail.js` detail receptu a Sousto; `js/share.js` sdílení receptu ve všech formátech a otevření sdíleného receptu; `js/subs.js` náhrady za těžko sehnatelné suroviny; `js/community.js` komunitní úpravy (rozdíl proti knihovně, odeslání, stažení a použití); `js/cook.js` režim vaření; `js/push.js` minutky na zamčeném telefonu (push); `js/shop.js` nákupní seznam; `js/settings.js` Nastavení; `js/onboard.js` průvodce a stránka pro počítač; `js/editor.js` vlastní recepty
 - `js/recipes.js` výpočty z receptů; `js/foods.js` suroviny; `js/units.js` jednotky; `js/store.js` úložiště; `js/i18n.js` všechny texty (CS + EN)
 - `data/` knihovna receptů
 - `fonts/` Fraunces (proměnné, i kurzíva), OFL, licence vedle, `vendor/qrcode.js` (qrcode-generator, MIT)
 - `brand/` logo a ikona jako SVG a `brand/logo.json` (křivky písmen „panev“ a tečka), z něj se vše generuje: `node tools/make-icons.cjs` (Playwright) udělá `brand/*.svg` i všechny ikony v `icons/`
-- `server/` komunitní server (Cloudflare Worker `worker.js` + D1 `schema.sql`)
+- `server/` komunitní server (Cloudflare Worker `worker.js` + D1 `schema.sql`) a server minutek (`timers.js`, Worker `panev-push` s Durable Objectem)
 - `tools/` kontroly (viz níže), `docs/zadani.md` původní zadání
 
 ## Identita
@@ -269,6 +270,10 @@ node tools/share.cjs
 node tools/backup.cjs
 ```
 
+```bash
+node tools/push.cjs
+```
+
 - `e2e.cjs` (telefon, česky) projde:
   - průvodce, hledání, filtry, řazení a spíž;
   - detail, porce, nákupní seznam se sčítáním, minutky, konec vaření;
@@ -277,6 +282,8 @@ node tools/backup.cjs
 - `overflow.cjs`: na 320 px širokém telefonu nic nepřetéká do strany, včetně všech receptů.
 - `share.cjs`: zaškrtávání surovin, sdílení vlastní úpravy ve všech šesti formátech (odkaz, text, Markdown, obrázek, tisk, soubor). Pak otevření odkazu na „druhém telefonu“ (nejdřív úvodní nastavení, potom náhled a uložení), otevření souboru a poškozený odkaz. Pokusné úpravy na komunitní server neposílá.
 - `backup.cjs`: obnoví sedm poškozených záloh (HTML v každém poli, špatné typy, rozbitý nákupní seznam, „Uvařené“ jako čísla, vlastní recepty bez surovin…) a ověří, že aplikace po nich i po restartu normálně funguje a nic z nich se nespustí.
+- `push.cjs` (plný Chromium, starý headless režim upozornění neumí): dotaz pod běžící minutkou, co přesně jde na server minutek při zapnutí, +1 min, pauze, druhé minutce a konci vaření (jen `id` a čas), texty uložené v telefonu, upozornění ze service workeru po doručení push zprávy (přes DevTools), „Teď ne“, vypnutí v Nastavení a iPhone v Safari. Push služba i server jsou tu jen náhražky, nic neodchází.
+- `node tools/push-live.mjs` je zkouška naostro proti nasazenému serveru: přihlásí se ke skutečné push službě Mozilly jako prohlížeč, naplánuje pokusné minutky (náhodná id) a ověří, že push dorazí včas (obvykle 0,1 s po čase), dá se rozšifrovat, zrušená minutka nezazvoní, posunutá zazvoní jednou a server odmítne cizí weby i nesmyslná data. Za proxy potřebuje `npm i undici`. Do běžných kontrol před commitem nepatří.
 
 Testy potřebují Playwright s Chromiem. Druhý argument je složka na screenshoty.
 
@@ -294,6 +301,18 @@ Když víc lidí změní recept z knihovny podobně, změní se pro všechny.
 4. **Aplikace** stahuje schválené změny nejvýš dvakrát denně (4 s po startu) a použije je od další obrazovky: vynechaná surovina se stane nepovinnou (kroky se o ní dál zmiňují), množství se přepočítá, přidaná surovina jde na konec. V detailu je vidět, co komunita změnila, a „Zobrazit původní“.
 
 Nasazení serveru: vytvořit D1 databázi a spustit `server/schema.sql`, nahrát `server/worker.js` s vazbou `DB` na databázi a tajnou proměnnou `SALT` (náhodný řetězec; když se změní, staré hlasy se už nespárují s lidmi) a zapnout workers.dev. Povolené původy (CORS) jsou v `ORIGINS` ve workeru.
+
+## Minutky na zamčeném telefonu
+
+Telefon aplikaci na pozadí uspí, takže minutka sama zazvonit nemůže. Když je to zapnuté, zazvoní za ni malý server přes push upozornění.
+
+1. **Aplikace** (`js/push.js`): po zapnutí si od prohlížeče vyžádá povolení upozornění a push předplatné. Při každé změně běžících minutek (spuštění, pauza, +1 min, druhá minutka, konec vaření) pošle na server **celý seznam** běžících minutek: `POST /v1/timers` s `{ sub, timers: [{ id, at }] }`. `id` je náhodné (`<začátek vaření v base36>s<krok>`), `at` je čas konce v ms. Prázdný seznam = nic neběží. Seznam se kontroluje každou vteřinu (`checkTimers`) a hned po ťuknutí na minutku, na server jde jen když se změnil; když se odeslání nepovede (offline), zkusí to znovu za 15 s.
+2. **Co server vidí:** jen push adresu telefonu, náhodné `id` a čas. Text upozornění („Minutka u kroku 3 doběhla“, název jídla) si aplikace uloží u sebe pod klíčem `pushmsg` a service worker ho při příchodu push zprávy přečte z IndexedDB. Push zpráva obsahuje jen `{"t":"<id>"}` a je šifrovaná (RFC 8291). Doběhlá minutka se ze serveru hned smaže.
+3. **Server** (`server/timers.js`, Cloudflare Worker `panev-push` na https://panev-push.hrot.workers.dev): pro každý telefon jeden Durable Object (`TimerBox`, jméno = SHA-256 push adresy), který si nastaví budík (`setAlarm`) přesně na čas nejbližší minutky a v tu vteřinu pošle push. Přijímá jen požadavky z `panev.hrot.org`, push adresy známých služeb (Apple, Google, Mozilla, Microsoft), nejvýš 12 minutek, nejdál den dopředu a 300 změn za hodinu na telefon. Když push služba řekne, že předplatné už neplatí (404/410), všechno o telefonu smaže.
+4. **Service worker** (`sw.js`): ukáže upozornění „⏰ Minutka u kroku N doběhla“ s názvem jídla (neznámá minutka: „⏰ Minutka doběhla“), ťuknutí otevře režim vaření. Když je aplikace zrovna na obrazovce, upozornění je tiché (aplikace pípá sama) a po zazvonění v aplikaci se zavře.
+5. **Kde to jde:** Android (Chrome, Samsung Internet, Firefox) i v prohlížeči; iPhone od iOS 16.4 jen v aplikaci na ploše, v Safari Nastavení vysvětlí proč. Zakázaná upozornění se v Nastavení taky vysvětlí.
+
+Nasazení serveru: nahrát `server/timers.js` jako modul s vazbou Durable Object `BOX` na třídu `TimerBox` (migrace `new_sqlite_classes: ["TimerBox"]`, funguje i na bezplatném plánu) a tajnou proměnnou `VAPID_PRIVATE` (soukromý klíč P-256 jako JWK). Veřejná část klíče je `VAPID_PUBLIC` v `server/timers.js` a `VAPID` v `js/push.js`; když se klíč změní, telefony se musí přihlásit znovu (vypnout a zapnout). Zapnout workers.dev. Klíč byl vygenerovaný přímo v Cloudflare, soukromá část nikde jinde není.
 
 ## Nasazení
 
