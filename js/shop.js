@@ -5,7 +5,15 @@ import { AISLES } from "./foods.js";
 import { qty } from "./units.js";
 import { grams } from "./recipes.js";
 
-export const shopData = () => ({ rs: [], items: [], checked: {}, hidden: {}, ...(S.get("shop", {}) || {}) });
+// Only well-formed parts are used, so a damaged or hand-edited backup can't break the list (or the app).
+const obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
+export function shopData() {
+  const d = obj(S.get("shop", {}));
+  return { ...d,
+    rs: (Array.isArray(d.rs) ? d.rs : []).filter(r => r && typeof r.id === "string" && +r.serv > 0).map(r => ({ id: r.id, serv: Math.min(+r.serv, 400) })),
+    items: (Array.isArray(d.items) ? d.items : []).filter(i => i && i.id != null && typeof i.name === "string").map(i => ({ id: String(i.id), name: i.name })),
+    checked: obj(d.checked), hidden: obj(d.hidden) };
+}
 const save = d => S.set("shop", d);
 
 export function addToShop(id, serv) {

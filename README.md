@@ -71,7 +71,7 @@ Název je vždy **Panev** / panev / PANEV, nikdy „Pánev“. Česky se nesklo�
 - **Data** (Nastavení):
   - stažení zálohy (JSON);
   - poslání do jiného telefonu (sdílení souboru, kde to nejde, stáhne se);
-  - obnovení ze zálohy (kontroluje tvar dat, poškozená záloha nic nerozbije);
+  - obnovení ze zálohy (kontroluje tvar dat i jednotlivé položky uvnitř, takže ani poškozená nebo ručně upravená záloha nic nerozbije; nákupní seznam a „Uvařené“ si při čtení nechají jen platné položky);
   - smazání všeho (dvě ťuknutí).
 
 ## Knihovna receptů
@@ -265,6 +265,10 @@ node tools/overflow.cjs
 node tools/share.cjs
 ```
 
+```bash
+node tools/backup.cjs
+```
+
 - `e2e.cjs` (telefon, česky) projde:
   - průvodce, hledání, filtry, řazení a spíž;
   - detail, porce, nákupní seznam se sčítáním, minutky, konec vaření;
@@ -272,6 +276,7 @@ node tools/share.cjs
 - `e2e2.cjs`: angličtina s americkými jednotkami, offline po první návštěvě, stránka pro počítač s QR kódem.
 - `overflow.cjs`: na 320 px širokém telefonu nic nepřetéká do strany, včetně všech receptů.
 - `share.cjs`: zaškrtávání surovin, sdílení vlastní úpravy ve všech šesti formátech (odkaz, text, Markdown, obrázek, tisk, soubor). Pak otevření odkazu na „druhém telefonu“ (nejdřív úvodní nastavení, potom náhled a uložení), otevření souboru a poškozený odkaz. Pokusné úpravy na komunitní server neposílá.
+- `backup.cjs`: obnoví sedm poškozených záloh (HTML v každém poli, špatné typy, rozbitý nákupní seznam, „Uvařené“ jako čísla, vlastní recepty bez surovin…) a ověří, že aplikace po nich i po restartu normálně funguje a nic z nich se nespustí.
 
 Testy potřebují Playwright s Chromiem. Druhý argument je složka na screenshoty.
 

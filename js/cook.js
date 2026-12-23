@@ -85,7 +85,7 @@ function draw() {
       <span class="wake">${IC.sun}${t("screenOn")}</span>
       <button class="icon dk" id="ck-ing" aria-label="${t("ingredients")}">${IC.list}</button></header>
     <div class="ck-prog" aria-hidden="true">${r.steps.map((_, j) => `<i class="${j <= i ? "on" : ""}"></i>`).join("")}</div>
-    <p class="ck-k">${t("stepOf", { n: i + 1, m: r.steps.length })} · ${esc(name(r))}</p>
+    <h1 class="ck-k">${t("stepOf", { n: i + 1, m: r.steps.length })} · ${esc(name(r))}</h1>
     <p class="ck-t" id="ck-t">${esc(stepText(L2(s.t), lang, ST.units))}</p>
     ${ings.length ? `<div class="ck-ings">${ings.map(j => { const l = ingLine(r.ings[j], k); return `<span><b>${esc(l.amount)}</b> ${esc(l.label)}</span>`; }).join("")}</div>` : ""}
     <div class="sp"></div>
@@ -93,7 +93,7 @@ function draw() {
     ${tm ? `<div class="timer ${tm.run ? "run" : ""} ${tm.leftNow <= 0 ? "done" : ""}"><button id="tm" class="tmain">
         <span class="tl">${tm.leftNow <= 0 ? t("timerDone") : tm.run ? t("timerRunning") : tm.leftNow < tm.dur ? t("timerPaused") : t("timerTap")}</span>
         <b data-clk="${i}">${fmtClock(tm.leftNow)}</b><span class="tb">${tm.leftNow <= 0 ? IC.undo : tm.run ? IC.pause : IC.play}</span></button>
-        <button id="tm-add" class="tadd" aria-label="${t("plusMin")}">+1 min</button></div>` : ""}
+        <button id="tm-add" class="tadd" aria-label="+1 min · ${t("plusMin")}">+1 min</button></div>` : ""}
     <div class="ck-nav"><button class="btn ghost dk" id="ck-prev" ${i === 0 ? "disabled" : ""}>${t("prevStep")}</button><button class="btn pap" id="ck-next">${last ? t("finish") : t("nextStep")}</button></div>
   </div>`;
   bind(c, r, i);

@@ -16,7 +16,7 @@
 }
 /* light: white paper, cast-iron ink, paprika marks */
 :root,[data-look=light]{
-  --bg:#FFFFFF;--ink:#1F1A17;--mut:#4F4741;--faint:#8A7F77;--line:#E4DACB;--rule:#1F1A17;--soft:#F7F1E8;--paper:#FFFFFF;
+  --bg:#FFFFFF;--ink:#1F1A17;--mut:#4F4741;--faint:#736860;--line:#E4DACB;--rule:#1F1A17;--soft:#F7F1E8;--paper:#FFFFFF;
   --mark:#E4572E;--markt:#B5401C;--btn:#1F1A17;--btnt:#FFFFFF;--hot:#E4572E;--hott:#1F1A17;
   --rod:#E4572E;--rodt:#1F1A17;--pan:#1F1A17;--white:#FFF8EC;--scrim:rgba(31,26,23,.5);--logo:#1F1A17;--hole:#FFFFFF;
   color-scheme:light;
@@ -286,7 +286,7 @@ textarea{resize:vertical}
 .seg{display:inline-flex;border:1px solid var(--rule);overflow:hidden}
 .seg button{border:0;background:none;padding:8px 14px;min-height:42px;font-weight:500;font-size:15px;}
 .seg button+button{border-left:1px solid var(--rule)}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button[aria-pressed=true],.seg button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 .seg.wide{display:flex;width:100%}.seg.wide button{flex:1;padding-inline:4px}
 .tgl{width:50px;height:28px;border:1.5px solid var(--rule);background:transparent;position:relative;flex:none;padding:0;transition:background .2s}
 .tgl i{position:absolute;top:3px;left:3px;width:19px;height:19px;background:var(--ink);transition:transform .2s}
@@ -303,7 +303,7 @@ body.cooking,html:has(body.cooking){background:var(--litina)}
 .ck-prog{display:flex;gap:4px}
 .ck-prog i{flex:1;height:3px;background:#4A403A}
 .ck-prog i.on{background:var(--pap)}
-.ck-k{font-weight:500;font-size:14.5px;color:#D8CEC4}
+.ck-k{font-weight:500;font-size:14.5px;color:#D8CEC4;letter-spacing:0;line-height:inherit;font-variation-settings:normal}
 .ck-t{font:400 clamp(25px,7vw,32px)/1.28 var(--serif);letter-spacing:-.01em}
 .ck-ings{display:flex;flex-wrap:wrap;gap:6px}
 .ck-ings span{padding:7px 10px;border:1px solid #5A4F48;font-size:17px;color:#D8CEC4}

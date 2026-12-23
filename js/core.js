@@ -5,7 +5,7 @@ import { FOODS, norm, DIET_KINDS, dietAllowsFood } from "./foods.js";
 import { LIB, LIB_BY_ID, prep } from "./recipes.js";
 import * as S from "./store.js";
 
-export const VERSION = "1.5.4";
+export const VERSION = "1.5.5";
 export const $ = s => document.querySelector(s);
 export const app = $("#app");
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -118,7 +118,11 @@ export function toggleFav(id) { const f = favs(); S.set("favs", f.includes(id) ?
 export const rates = () => S.get("rates", {});
 export const setRate = (id, v) => { const r = { ...rates() }; if (v) r[id] = v; else delete r[id]; S.set("rates", r); };
 export const notes = () => S.get("notes", {});
-export const cooked = () => S.get("cooked", {});
+export function cooked() {
+  const c = S.get("cooked", {}), o = {};
+  if (c && typeof c === "object") for (const [k, v] of Object.entries(c)) { const d = Array.isArray(v) ? v.filter(x => typeof x === "string" && !isNaN(Date.parse(x))) : []; if (d.length) o[k] = d; }
+  return o;
+}
 export const pantry = () => S.get("pantry", null) ?? [...STAPLES_DEFAULT];
 import { STAPLES } from "./foods.js";
 const STAPLES_DEFAULT = STAPLES;
