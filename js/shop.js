@@ -4,6 +4,7 @@ import { $, app, esc, uid, IC, t, getLang, S, FOODS, norm, ST, byId, name, pantr
 import { AISLES } from "./foods.js";
 import { qty } from "./units.js";
 import { grams } from "./recipes.js";
+import { matchFood } from "./match.js";
 
 // Only well-formed parts are used, so a damaged or hand-edited backup can't break the list (or the app).
 const obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
@@ -28,10 +29,10 @@ export function addToShop(id, serv) {
 }
 
 // A free-text item goes to the right aisle when it's something we know ("mleko" finds Milk).
+// Your own items go to the right aisle too ("2 cibule" with the vegetables), see js/match.js.
 function guessFood(txt) {
-  const n = norm(txt).trim();
-  if (n.length < 3) return null;
-  return Object.values(FOODS).find(f => norm(f.cs) === n || norm(f.en) === n) || Object.values(FOODS).find(f => norm(f.cs).startsWith(n) || norm(f.en).startsWith(n)) || null;
+  const f = matchFood(txt);
+  return f && !f.sousto ? f : null;
 }
 
 export function shopRows() {
@@ -45,7 +46,7 @@ export function shopRows() {
       const f = FOODS[g.f];
       if (f?.kind === "water") continue;
       const key = f ? f.id : "n:" + norm(g.name);
-      if (!map.has(key)) map.set(key, { key, f: f?.id || null, label: f ? L2([f.cs, f.en]) : g.name, parts: [], from: new Set(), aisle: f?.aisle || "other" });
+      if (!map.has(key)) map.set(key, { key, f: f?.id || null, label: f ? L2([f.cs, f.en]) : g.name, parts: [], from: new Set(), aisle: f?.aisle || FOODS[g.auto]?.aisle || "other" });
       const row = map.get(key);
       row.parts.push({ q: g.q == null ? null : g.q * k, u: g.u, g: f ? grams(g, serv) * (g.q == null ? 0 : 1) : 0 });
       row.from.add(name(r));

@@ -273,6 +273,9 @@ textarea{resize:vertical}
 .fgrp h3{font-size:17px;font-style:italic;font-weight:500}
 .sugg{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .sugg:empty{display:none}
+.edings .auto{margin:4px 0 0;color:var(--mut);font-style:italic;font-size:15px}
+.edings .auto:empty{display:none}
+.detail .guess{margin-top:4px}
 .fpick{display:grid}
 /* options: a ruled list, the chosen one marked in the margin */
 .opts{display:grid;border-top:1px solid var(--rule)}

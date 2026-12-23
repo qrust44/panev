@@ -60,6 +60,7 @@ Název je vždy **Panev** / panev / PANEV, nikdy „Pánev“. Česky se nesklo�
   - odškrtávání, vlastní položky („pytle na odpadky“), smazání odškrtnutých, „Vrátit“, sdílení jako text (WhatsApp, zpráva…), počet položek na ikoně v liště.
 - **Moje:** Oblíbené, Moje recepty, Uvařené (s datem).
   - Vlastní editor: suroviny s našeptávačem z tabulky, takže se spočítají kalorie a strava; jde napsat i cokoli jiného.
+  - **Suroviny vlastními slovy:** surovinu jde napsat po svém, česky i anglicky, s diakritikou i bez a v jakémkoli tvaru („2 cibule“, „hrášku“, „stroužek česneku“, „onions“, „kuře“, „smetana na šlehání“), a Panev ji sám pozná a započítá do kalorií. Pod políčkem se hned ukáže, za co ji počítá („≈ Hrášek (mražený)“), nebo že ji nezná. Když je množství prázdné a v názvu je číslo („2 cibule“, „200 g špaget“, „1 lžíce oleje“), Panev si ho vezme do množství a jednotky sám, a u surovin počítaných na kusy přepne jednotku na kusy. Našeptávač nabízí nejbližší suroviny. Jak to funguje (`js/match.js`, všechno v telefonu, bez serveru a zdarma): 1. tabulka surovin aplikace Panev podle názvu a hrubého kmene slova (cibule, cibuli, cibulí; hrášek, hrášku; tomatoes); 2. slovník jiných názvů (`ALIAS`: kuře, slehačka, zucchini, špagety, bujón…); 3. když ji Panev nezná, potraviny ze Sousta (`data/sousto-foods.js`, 347 základních potravin zkopírovaných ze sousto.hrot.org příkazem `node tools/sousto-foods.mjs ../sousto`, třeba tvarůžky nebo hummus). Uloží se jen to, co jsi napsal(a), rozpoznání se počítá pokaždé znovu, takže formát receptů, sdílení i staré recepty zůstávají stejné a starší vlastní recepty se začnou počítat samy. Poznaná surovina se započítá do kalorií, porce a podílu ovoce a zeleniny (i do Sousta), ale strava (vegan, bez lepku…) se u receptu s vlastními slovy dál řídí jen tím, co zaškrtneš, protože jde o odhad. V detailu receptu je pod živinami „Poznáno podle názvu: hrách = Žlutý loupaný hrách“ a „Nepočítá se (neznámé): …“. Vlastní položky v nákupním seznamu se podle toho zařadí do správného oddělení.
   - **Poskládat ze surovin** (`#/edit/pick`) a v editoru „Naklikat suroviny“: celá tabulka surovin podle oddělení obchodu s hledáním a volbou „Označit, co mám doma“. Ťukáním se vybere, co do jídla patří, a pak se jen doplní množství a postup.
 - **Jednotky:** metrické, britské (lžíce, °C a plynová trouba) a americké (cups, oz, lb, °F, palce u forem). Teploty v postupu se píšou jako `{180}`, velikosti forem jako `{cm24}` a převádí se samy.
 - **Pálivé mi chutná** (schované na konci „Na čem mi záleží“, v průvodci není): pálivá jídla jdou v „Nejlíp pro tebe“ dopředu (+2), jídla kuchyní, které pálivé snesou, trochu (+0,6, `heatable` v `js/core.js`), a v detailu je rada, jak přitlačit. Vylučuje se s vynecháním „Pálivé“: novější volba vyhraje.
@@ -272,6 +273,10 @@ node tools/backup.cjs
 
 ```bash
 node tools/push.cjs
+```
+
+```bash
+node tools/match.cjs
 ```
 
 - `e2e.cjs` (telefon, česky) projde:

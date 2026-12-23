@@ -6,6 +6,8 @@ import {
 } from "./core.js";
 import { qty, stepText } from "./units.js";
 import { SUBS } from "./subs.js";
+import { anyFood } from "./match.js";
+import { norm } from "./foods.js";
 import { addToShop } from "./shop.js";
 import { openShare } from "./share.js";
 
@@ -32,6 +34,14 @@ export function ingLine(g, k) {
   let label = f ? L2([f.cs, f.en]) : g.name;
   if (f && getLang() === "en" && g.u === "pc" && !f.pw && g.q != null && g.q * k <= 1) label = one(label);
   return { label, amount: qty(g.f ? g : { ...g, f: null }, k, getLang(), ST.units) };
+}
+
+// Ingredients written in your own words: what each was recognised as, and what couldn't be counted.
+function nutGuess(r) {
+  const lab = id => { const f = anyFood(id); return L2([f.cs, f.en]) + (f.sousto ? " (Sousto)" : ""); };
+  const g = r.guessed.filter(([n, id]) => norm(n) !== norm(L2([anyFood(id).cs, anyFood(id).en])));
+  return (g.length ? `<p class="small guess">${t("nutGuessed")} ${g.map(([n, id]) => `${esc(n)} = ${esc(lab(id))}`).join(", ")}.</p>` : "")
+    + (r.uncounted.length ? `<p class="small guess">${t("nutUncounted")} ${r.uncounted.map(esc).join(", ")}.</p>` : "");
 }
 
 // Library recipes changed by the community: what changed, in a line, and the original one tap away.
@@ -72,7 +82,7 @@ export function renderDetail(id) {
     <section class="card nut"><div class="nk"><b>${nf(N.kcal)}</b><span>kcal<br>${t("perServing")}</span></div>
       <div class="nm3"><span><b>${nf(N.p)} g</b>${t("protein")}</span><span><b>${nf(N.c)} g</b>${t("carbs")}</span><span><b>${nf(N.f)} g</b>${t("fat")}</span></div>
       <div class="nsm">${t("fiber")} ${nf(N.fib, 1)} g · ${t("sugar")} ${nf(N.sug, 1)} g · ${t("salt")} ${nf(N.salt, 1)} g${r.portion ? ` · ${t("portion")} ~${nf(r.portion)} g` : ""}</div>
-      <p class="small">${t("nutNote")}</p></section>
+      <p class="small">${t("nutNote")}</p>${nutGuess(r)}</section>
     <section class="ingsec"><div class="sech"><h2>${t("ingredients")}</h2><button class="sech-b" id="adjust2">${IC.edit}${t(r.own ? "editIngs" : "adjustIngs")}</button></div>${cm ? commNote(r, cm, showOrig) : ""}${ingGroups(r).map((grp, gi) => `${gi ? `<h3 class="ingsub">${t("ingsExtra")}</h3>` : ""}<ul class="ings">${grp.map(i => { const g = r.ings[i], l = ingLine(g, k), sub = !g.opt && SUBS[g.f]; return `<li class="${avoid.has(i) ? "avoid" : ""} ${tk.has(i) ? "tk" : ""}"><button data-tk="${i}" aria-pressed="${tk.has(i)}"><span class="ck">${IC.check}</span><span class="nm">${esc(l.label)}${g.opt ? ` <small>(${t("optional")})</small>` : ""}${g.fry ? ` <small>(${t("forFrying")})</small>` : ""}${avoid.has(i) ? ` <small class="av">${t("youAvoid")}</small>` : ""}</span><span class="am">${esc(l.amount)}</span></button>${sub ? `<button class="altb" data-alt="${i}" aria-expanded="false">${t("swap")}</button><p class="alt" id="alt-${i}" hidden><b>${t("noHave")}</b> ${esc(L2(sub))}</p>` : ""}</li>`; }).join("")}</ul>`).join("")}${r.own ? "" : `<p class="inghint">${t("ingsHint")}</p>`}</section>
     <section><h2>${t("steps")}</h2><ol class="steps">${r.steps.map((s, i) => `<li><span class="n">${i + 1}</span><p>${esc(stepText(L2(s.t), getLang(), ST.units))}${s.min ? ` <span class="tbadge">${IC.timer}${fmtTime(s.min)}</span>` : ""}</p></li>`).join("")}</ol></section>
     ${r.x ? `<section class="tip"><b>${t("tip")}</b><p>${esc(L2(r.x))}</p></section>` : ""}

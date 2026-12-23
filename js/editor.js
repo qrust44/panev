@@ -3,6 +3,7 @@ import { $, app, esc, uid, IC, t, getLang, S, FOODS, norm, ST, byId, name, toast
 import { AISLES } from "./foods.js";
 import { stepText } from "./units.js";
 import { shareEdit } from "./community.js";
+import { rank, matchFood } from "./match.js";
 
 const UNIT_OPTS = ["g", "ml", "pc", "tbsp", "tsp", "pinch", "tt"];
 let draft = null, draftKey = null;
@@ -43,7 +44,7 @@ export function renderEditor(arg) {
     </div>
     <h2>${t("ingredients")}</h2><p class="small">${t("edIngNote")}</p>${d.ings.length ? "" : `<p class="small"><i>${t("edNoIng")}</i></p>`}
     <ul class="edings">${d.ings.map((g, i) => `<li data-i="${i}">
-      <div class="nmwrap"><input class="ing-n" type="text" maxlength="80" value="${esc(g.name)}" placeholder="${t("edIngPh")}" aria-label="${t("edIngPh")}" autocomplete="off">${g.f ? `<span class="known" title="${t("edKnown")}">${IC.check}</span>` : ""}<div class="sugg"></div></div>
+      <div class="nmwrap"><input class="ing-n" type="text" maxlength="80" value="${esc(g.name)}" placeholder="${t("edIngPh")}" aria-label="${t("edIngPh")}" autocomplete="off">${g.f ? `<span class="known" title="${t("edKnown")}">${IC.check}</span>` : ""}<p class="auto small" aria-live="polite">${g.f ? "" : autoNote(g.name)}</p><div class="sugg"></div></div>
       <input class="ing-q" type="number" inputmode="decimal" step="any" min="0" value="${g.q ?? ""}" placeholder="0" aria-label="${t("edAmount")}" ${g.u === "tt" ? "disabled" : ""}>
       <select class="ing-u" aria-label="${t("edUnit")}">${UNIT_OPTS.map(u => `<option value="${u}" ${g.u === u ? "selected" : ""}>${t("unit_" + u)}</option>`).join("")}</select>
       <button class="icon sm" data-rmi="${i}" aria-label="${t("remove")}">${IC.x}</button></li>`).join("")}</ul>
@@ -58,13 +59,29 @@ export function renderEditor(arg) {
   bind(arg);
 }
 
+const AMT_U = { g: "g", gramu: "g", ml: "ml", ks: "pc", kus: "pc", kusy: "pc", pc: "pc", pcs: "pc", lzice: "tbsp", lzic: "tbsp", tbsp: "tbsp", lzicka: "tsp", lzicky: "tsp", lzicek: "tsp", tsp: "tsp", spetka: "pinch", pinch: "pinch" };
+const AMT = /^(\d+(?:[.,]\d+)?)\s*(g|gramů|ml|ks|kus|kusy|pc|pcs|lžíce|lžic|tbsp|lžička|lžičky|lžiček|tsp|špetka|pinch)?\.?\s+(\D.*)$/i;
+
+// Under an ingredient written in your own words: what Panev counts it as, or that it can't count it.
+function autoNote(nm) {
+  if (!nm || nm.trim().length < 2) return "";
+  const f = matchFood(nm);
+  return f ? `≈ ${esc(L2([f.cs, f.en]))}${f.sousto ? " · Sousto" : ""}` : `<i>${t("edNotCounted")}</i>`;
+}
+
 function readForm() {
   const d = draft;
   d.name = $("#ed-name").value.trim(); d.s = clamp(+$("#ed-s").value || 1, 1, 40); d.t = clamp(+$("#ed-t").value || 1, 1, 1440); d.d = +$("#ed-d").value; d.m = $("#ed-m").value; d.c = $("#ed-c").value;
   app.querySelectorAll(".edings li").forEach(li => {
-    const g = d.ings[+li.dataset.i]; const nm = li.querySelector(".ing-n").value.trim();
+    const g = d.ings[+li.dataset.i]; let nm = li.querySelector(".ing-n").value.trim();
+    let q = li.querySelector(".ing-q").value; g.u = li.querySelector(".ing-u").value;
+    // "2 cibule", "200 g špaget", "1 lžíce oleje" with the amount box empty: the amount comes out of the name.
+    const am = q === "" && g.u !== "tt" && nm.match(AMT);
+    if (am) { q = am[1].replace(",", "."); if (am[2]) g.u = AMT_U[norm(am[2])]; nm = am[3]; li.querySelector(".ing-n").value = nm; }
     if (g.f && nm !== g.name) g.f = ""; g.name = nm;
-    const q = li.querySelector(".ing-q").value; g.u = li.querySelector(".ing-u").value; g.q = g.u === "tt" || q === "" ? null : +q;
+    g.q = g.u === "tt" || q === "" ? null : +q;
+    // "2 cibule" with no amount yet: measure it the way that food usually is (pieces for onions).
+    if (!g.f && (q === "" || (am && !am[2])) && g.u === "g") { const m = matchFood(nm); if (m && !m.sousto && m.unit !== "g") g.u = m.unit; }
   });
   app.querySelectorAll(".edsteps li").forEach(li => { const s = d.steps[+li.dataset.s]; s.text = li.querySelector(".st-t").value.trim(); s.min = li.querySelector(".st-m").value; });
 }
@@ -79,22 +96,34 @@ function bind(arg) {
   app.querySelectorAll("[data-rmi]").forEach(b => b.onclick = () => { readForm(); draft.ings.splice(+b.dataset.rmi, 1); if (!draft.ings.length) draft.ings.push({ f: "", name: "", q: "", u: "g" }); redraw(); });
   app.querySelectorAll("[data-rms]").forEach(b => b.onclick = () => { readForm(); draft.steps.splice(+b.dataset.rms, 1); if (!draft.steps.length) draft.steps.push({ text: "", min: "" }); redraw(); });
   app.querySelectorAll(".ing-u").forEach(sel => sel.onchange = () => { sel.parentElement.querySelector(".ing-q").disabled = sel.value === "tt"; });
-  // Ingredient names suggest foods from Panev's table, so nutrition can be counted.
+  // Ingredients can be written in your own words: Panev recognises them (js/match.js) and says what it counts them as.
+  // The suggestions offer the closest foods, Panev's own first, then Sousto's.
   app.querySelectorAll(".edings li").forEach(li => {
-    const inp = li.querySelector(".ing-n"), box = li.querySelector(".sugg");
+    const inp = li.querySelector(".ing-n"), box = li.querySelector(".sugg"), note = li.querySelector(".auto"), known = li.querySelector(".known");
     inp.oninput = () => {
+      if (known) known.remove();
+      note.innerHTML = autoNote(inp.value);
       const n = norm(inp.value.trim());
       if (n.length < 2) { box.innerHTML = ""; return; }
-      const hits = Object.values(FOODS).filter(f => norm(f.cs).includes(n) || norm(f.en).includes(n)).slice(0, 6);
-      box.innerHTML = hits.map(f => `<button type="button" class="pill" data-f="${f.id}">${esc(L2([f.cs, f.en]))}</button>`).join("");
+      const near = rank(inp.value, 6).map(x => x.f);
+      const typed = Object.values(FOODS).filter(f => norm(f.cs).includes(n) || norm(f.en).includes(n));
+      const hits = [...new Map([...near, ...typed].map(f => [f.id, f])).values()].slice(0, 6);
+      box.innerHTML = hits.map(f => `<button type="button" class="pill" data-f="${f.id}">${esc(L2([f.cs, f.en]))}${f.sousto ? " · Sousto" : ""}</button>`).join("");
       box.querySelectorAll("[data-f]").forEach(b => b.onmousedown = b.onclick = e => {
         e.preventDefault(); readForm();
         const g = draft.ings[+li.dataset.i], f = FOODS[b.dataset.f];
-        g.f = f.id; g.name = L2([f.cs, f.en]); if (g.q == null || g.q === "") { g.u = f.unit; }
+        // Sousto's foods are kept by name: the name is all a recipe stores, and it's recognised again each time.
+        if (!f) { const s = near.find(x => x.id === b.dataset.f); g.f = ""; g.name = L2([s.cs, s.en]); }
+        else { g.f = f.id; g.name = L2([f.cs, f.en]); if (g.q == null || g.q === "") g.u = f.unit; }
         renderEditor(arg); app.querySelector(`.edings li[data-i="${li.dataset.i}"] .ing-q`)?.focus();
       });
     };
-    inp.onblur = () => setTimeout(() => { box.innerHTML = ""; }, 200);
+    inp.onblur = () => setTimeout(() => {
+      box.innerHTML = "";
+      // "2 cibule" with no amount yet: measure it the way that food usually is (pieces for onions).
+      const f = matchFood(inp.value), q = li.querySelector(".ing-q"), u = li.querySelector(".ing-u");
+      if (f && !f.sousto && !q.value && u.value === "g" && f.unit !== "g") u.value = f.unit;
+    }, 200);
   });
   $("#ed-save").onclick = () => {
     readForm();

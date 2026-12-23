@@ -1,6 +1,7 @@
 // The recipe library and everything worked out from ingredients: nutrition per serving, which diets a
 // recipe fits, allergens, the weight of a portion and how much of it is fruit and veg.
 import { FOODS, DIET_KINDS, DIET_NOFLAGS, isFV, norm } from "./foods.js";
+import { matchFood, anyFood } from "./match.js";
 import B from "../data/1-breakfast.js";
 import S from "../data/2-soups.js";
 import CZ from "../data/3-czech.js";
@@ -31,8 +32,9 @@ export function parseIng(s) {
 }
 
 // Grams of one ingredient line (ml count as grams: close enough for food).
+// An ingredient written in your own words counts as the food it was recognised as (ing.auto, js/match.js).
 export function grams(ing, serv = 1) {
-  const f = FOODS[ing.f];
+  const f = FOODS[ing.f] || anyFood(ing.auto);
   if (!f) return 0;
   if (ing.q == null) return ing.f === "salt" ? 0.75 * serv : ing.f === "pepper" ? 0.15 * serv : 0;
   const tb = f.tb || 15;
@@ -44,20 +46,24 @@ const r1 = v => Math.round(v * 10) / 10;
 
 // Everything a recipe card needs, worked out once.
 export function prep(r, own = false) {
-  const ings = r.i.map(x => typeof x === "string" ? parseIng(x) : x);
+  // Your own words ("2 cibule", "hrášek") are recognised as a food, so they count too; the name you wrote stays.
+  const ings = r.i.map(x => typeof x === "string" ? parseIng(x) : x).map(x => { if (x.f || !x.name) return x; const m = matchFood(x.name); return m ? { ...x, auto: m.id } : x; });
   const sum = Object.fromEntries(KEYS.map(k => [k, 0]));
   let total = 0, fv = 0, fr = 0, known = 0, unknown = 0;
+  const guessed = [], uncounted = [];
   const kinds = new Set(), flags = new Set();
   for (const ing of ings) {
-    const f = FOODS[ing.f];
-    if (!f) { unknown++; continue; }
-    if (!ing.opt) { kinds.add(f.kind); f.flags.forEach(x => flags.add(x)); }
+    const f = FOODS[ing.f] || anyFood(ing.auto);
+    if (!f) { unknown++; if (!ing.opt && ing.u !== "tt") uncounted.push(ing.name); continue; }
+    // A recognised name is a good guess, not a promise: it counts for calories, but diets still go by what you ticked.
+    if (ing.auto) { unknown++; guessed.push([ing.name, f.id]); }
+    if (!ing.opt && !f.sousto) { kinds.add(f.kind); f.flags.forEach(x => flags.add(x)); }
     if (ing.opt) continue;
     known++;
     const g = grams(ing, r.s) * (ing.fry ? FRY : 1);
     for (const k of KEYS) sum[k] += f.n[k] * g / 100;
     if (f.kind !== "water" || r.m === "soup" || r.m === "drink") total += g * f.cook;
-    if (isFV(f)) { fv += g; if (f.kind === "fruit") fr += g; }
+    if (f.sousto ? f.fv : isFV(f)) { fv += g; if (f.sousto ? f.fv === "f" : f.kind === "fruit") fr += g; }
   }
   const per = Object.fromEntries(KEYS.map(k => [k, k === "kcal" ? Math.round(sum[k] / r.s) : r1(sum[k] / r.s)]));
   const portion = Math.round(total / r.s);
@@ -79,8 +85,8 @@ export function prep(r, own = false) {
   if (per.kcal <= 450 && ["main", "soup", "salad", "breakfast"].includes(r.m)) tags.add("light");
   const names = r.n;
   return {
-    ...r, own, ings, steps, per, portion, fvp: total ? r1(fv / total) : 0, fruitp: total ? r1(fr / total) : 0, vegp: total ? r1(fv / total) - r1(fr / total) : 0, fits, flags: [...flags], kinds: [...kinds], tags: [...tags], net: r1(net),
-    hay: norm([names[0], names[1], ...ings.map(g => g.f ? FOODS[g.f].cs + " " + FOODS[g.f].en : g.name)].join(" ")),
+    ...r, own, ings, steps, per, guessed, uncounted, portion, fvp: total ? r1(fv / total) : 0, fruitp: total ? r1(fr / total) : 0, vegp: total ? r1(fv / total) - r1(fr / total) : 0, fits, flags: [...flags], kinds: [...kinds], tags: [...tags], net: r1(net),
+    hay: norm([names[0], names[1], ...ings.map(g => g.f ? FOODS[g.f].cs + " " + FOODS[g.f].en : g.name + (g.auto ? " " + anyFood(g.auto).cs + " " + anyFood(g.auto).en : ""))].join(" ")),
     nameHay: norm(names[0] + " " + names[1])
   };
 }
