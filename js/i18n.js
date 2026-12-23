@@ -115,21 +115,6 @@ export const STR = {
     chipFree: "Free", chipNoAcc: "No account", chipNoAds: "No ads", chipOffline: "Works offline",
     f1t: "Recipes for every diet", f1d: "Vegan, keto, carnivore, gluten-free… you only see what fits you.", f2t: "Made to measure", f2d: "Leave out what you don’t eat, pick cuisines you love.", f3t: "Cooking mode", f3d: "Big steps, timers, and the screen stays on.", f4t: "Shopping list", f4d: "Ingredients added up and sorted by aisle.", f5t: "What I have at home", f5d: "Find what you can cook right now.", f6t: "Private", f6d: "Everything stays on your phone.",
     qrT: "Open it on your phone", qrS: "Point your phone’s camera at the code.", desktopAnyway: "Use it on this computer anyway", deskFoot: "Panev belongs to the hrot.org family.",
-    mr: { copy: "Copy", bookmark: "Add Bookmark", home: "Add to Home Screen", share: "Share", newtab: "New tab", bookmarks: "Bookmarks", install: "Install app", addpage: "Add page to", history: "History", addhome: "Add to Home screen", installBtn: "Install" },
-    guide: {
-      ios: {
-        safari: ["Tap Share in the bottom bar (on newer iPhones, tap ⋯ first)", "Scroll down and tap “Add to Home Screen”", "Tap “Add” in the top corner"],
-        chrome: ["Tap Share in the address bar at the top", "Scroll down and tap “Add to Home Screen”", "Tap “Add” in the top corner"],
-        firefox: ["Tap ☰ in the bottom bar", "Tap Share, then “Add to Home Screen”", "Tap “Add” in the top corner"],
-        brave: null
-      },
-      android: {
-        chrome: ["Tap the ⋮ menu in the top corner", "Tap “Install app” or “Add to Home screen”", "Confirm with “Install”"],
-        samsung: ["Tap ☰ in the bottom bar", "Tap “Add page to”, then “Home screen”", "Tap “Add”"],
-        firefox: ["Tap ⋮ next to the address bar", "Tap “Add to Home screen” (or “Add app to Home screen”)", "Tap “Add”"],
-        brave: ["Tap ⋮ in the corner (top or bottom)", "Tap “Install app” or “Add to Home screen”", "Confirm with “Install” or “Add”"]
-      }
-    }
   },
   cs: {
     commT: "Komunita", commAbout: "Když si recept z knihovny upravíš po svém, Panev může poslat, co se změnilo: kterou surovinu vynecháváš, přidáváš, nebo dáváš víc či míň. Nic dalšího: žádné jméno, žádný účet, žádné jiné recepty. Když aspoň tři lidé změní recept podobně (víc česneku, míň cukru, přidají něco pálivého), změní se pro všechny a původní zůstane na jedno ťuknutí.",
@@ -246,21 +231,6 @@ export const STR = {
     chipFree: "Zdarma", chipNoAcc: "Bez účtu", chipNoAds: "Bez reklam", chipOffline: "Funguje offline",
     f1t: "Recepty pro každou stravu", f1d: "Vegan, keto, carnivore, bez lepku… uvidíš jen to, co ti sedí.", f2t: "Na míru", f2d: "Vynech, co nejíš, vyber kuchyně, které máš rád.", f3t: "Režim vaření", f3d: "Velké kroky, minutky a displej nezhasne.", f4t: "Nákupní seznam", f4d: "Suroviny sečtené a seřazené podle oddělení.", f5t: "Co mám doma", f5d: "Najdi, co uvaříš hned teď.", f6t: "Soukromé", f6d: "Všechno zůstává v tvém telefonu.",
     qrT: "Otevři si to v telefonu", qrS: "Namiř na kód fotoaparát telefonu.", desktopAnyway: "Přesto použít na počítači", deskFoot: "Panev patří do rodiny hrot.org.",
-    mr: { copy: "Kopírovat", bookmark: "Přidat záložku", home: "Přidat na plochu", share: "Sdílet", newtab: "Nová karta", bookmarks: "Záložky", install: "Instalovat aplikaci", addpage: "Přidat stránku na", history: "Historie", addhome: "Přidat na plochu", installBtn: "Instalovat" },
-    guide: {
-      ios: {
-        safari: ["Ťukni na Sdílet v dolní liště (na novějších iPhonech nejdřív na ⋯)", "Sjeď dolů a ťukni na „Přidat na plochu“", "Ťukni na „Přidat“ v rohu"],
-        chrome: ["Ťukni na Sdílet v adresním řádku nahoře", "Sjeď dolů a ťukni na „Přidat na plochu“", "Ťukni na „Přidat“ v rohu"],
-        firefox: ["Ťukni na ☰ v dolní liště", "Ťukni na Sdílet a pak na „Přidat na plochu“", "Ťukni na „Přidat“ v rohu"],
-        brave: null
-      },
-      android: {
-        chrome: ["Ťukni na ⋮ v horním rohu", "Ťukni na „Instalovat aplikaci“ nebo „Přidat na plochu“", "Potvrď „Instalovat“"],
-        samsung: ["Ťukni na ☰ v dolní liště", "Ťukni na „Přidat stránku na“ a pak „Domovská obrazovka“", "Ťukni na „Přidat“"],
-        firefox: ["Ťukni na ⋮ vedle adresního řádku", "Ťukni na „Přidat na plochu“ (nebo „Přidat aplikaci na plochu“)", "Ťukni na „Přidat“"],
-        brave: ["Ťukni na ⋮ v rohu (nahoře nebo dole)", "Ťukni na „Instalovat aplikaci“ nebo „Přidat na plochu“", "Potvrď „Instalovat“ nebo „Přidat“"]
-      }
-    }
   }
 };
 

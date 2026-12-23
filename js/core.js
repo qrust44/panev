@@ -1,11 +1,12 @@
 // Shared pieces: helpers, icons, the logo, settings, data on this phone, preferences, toasts and sheets,
 // support and the "add to home screen" guide. Views import what they need from here.
 import { STR, t, setLang, getLang } from "./i18n.js";
+import { makeGuide } from "./guide.js";
 import { FOODS, norm, DIET_KINDS, dietAllowsFood } from "./foods.js";
 import { LIB, LIB_BY_ID, prep } from "./recipes.js";
 import * as S from "./store.js";
 
-export const VERSION = "1.7.1";
+export const VERSION = "1.7.2";
 export const $ = s => document.querySelector(s);
 export const app = $("#app");
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -292,65 +293,10 @@ export function openSupport() {
 }
 export const bindSupport = root => root.querySelectorAll("[data-support]").forEach(b => b.onclick = openSupport);
 
-/* ---------- add to home screen: pick a phone and a browser, an animated phone shows the taps ---------- */
-const BROWSERS = { ios: ["safari", "chrome", "firefox", "brave"], android: ["chrome", "samsung", "firefox", "brave"] };
-const BNAME = { safari: "Safari", chrome: "Chrome", firefox: "Firefox", brave: "Brave", samsung: "Samsung Internet" };
-const GUIDES = {
-  ios: {
-    safari: { bar: "bottom", icon: "share", center: 1, menu: ["copy", "bookmark", "home"], hi: 2, ok: "add" },
-    chrome: { bar: "top", icon: "share", menu: ["copy", "bookmark", "home"], hi: 2, ok: "add" },
-    firefox: { bar: "bottom", icon: "menu", menu: ["bookmarks", "history", "share"], hi: 2, ok: "add" },
-    // Brave on iPhone has no "Add to Home Screen": send people to Safari.
-    brave: { safari: 1 }
-  },
-  android: {
-    chrome: { bar: "top", icon: "dots", menu: ["newtab", "bookmarks", "install"], hi: 2, ok: "installBtn" },
-    samsung: { bar: "bottom", icon: "menu", menu: ["bookmarks", "history", "addpage"], hi: 2, ok: "add" },
-    firefox: { bar: "top", icon: "dots", menu: ["newtab", "bookmarks", "addhome"], hi: 2, ok: "add" },
-    brave: { bar: "bottom", icon: "dots", menu: ["newtab", "bookmarks", "install"], hi: 2, ok: "installBtn" }
-  }
-};
-const detectBrowser = () => navigator.brave ? "brave" : /CriOS|Chrome/.test(ua) && !/SamsungBrowser|EdgA|EdgiOS/.test(ua) ? "chrome" : /FxiOS|Firefox/.test(ua) ? "firefox" : /SamsungBrowser/.test(ua) ? "samsung" : isIOS ? "safari" : "chrome";
-let gPlat = isAndroid ? "android" : "ios", gBrow = detectBrowser(), guideTimer = 0;
-export const stopGuide = () => clearInterval(guideTimer);
-function mockHTML(sp) {
-  const M = STR[getLang()].mr;
-  const btn = `<span class="hi" id="m-btn">${IC[sp.icon === "dots" ? "dotsV" : sp.icon] || IC[sp.icon]}</span>`, addr = `<span class="addr">panev.hrot.org</span>`;
-  const bar = sp.bar === "top" ? `<div class="bar top">${addr}${btn}</div>`
-    : `<div class="bar top">${addr}</div><div class="bar">${sp.center ? `${IC.back}<span style="opacity:.4">${IC.right}</span>${btn}${IC.bookmark}${IC.tabs}` : `${IC.back}<span style="opacity:.4">${IC.right}</span>${IC.plus}${IC.tabs}${btn}`}</div>`;
-  const rows = sp.menu.map((k, i) => `<div class="row ${i === sp.hi ? "hi2" : ""}">${esc(M[k])}</div>`).join("");
-  return `<div class="mock" id="mock">${bar}<div class="${sp.bar === "top" ? "menu" : "msheet"}" id="m-sheet">${rows}</div>
-    <div class="confirm" id="m-conf"><div class="ap"><div>${PANMARK()}</div><b>Panev</b></div><div class="ct"><span>${t("cancel")}</span><b class="hi">${esc(sp.ok === "add" ? t("add") : M.installBtn)}</b></div></div></div>`;
-}
-IC.share2 = IC.share; IC.dotsV = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></svg>';
-export function mountGuide(root) {
-  const box = root.querySelector("#guide"); if (!box) return;
-  if (!BROWSERS[gPlat].includes(gBrow)) gBrow = BROWSERS[gPlat][0];
-  const toSafari = !!GUIDES[gPlat][gBrow].safari, sp = toSafari ? GUIDES.ios.safari : GUIDES[gPlat][gBrow];
-  const steps = STR[getLang()].guide[gPlat][toSafari ? "safari" : gBrow];
-  const url = location.origin + location.pathname;
-  box.innerHTML = `<div class="fld"><span>${t("pickBrowser")}</span><div class="seg" role="group"><button data-gp="ios" aria-pressed="${gPlat === "ios"}">iPhone</button><button data-gp="android" aria-pressed="${gPlat === "android"}">Android</button></div></div>
-    <div class="pills">${BROWSERS[gPlat].map(b => `<button class="pill" data-gb="${b}" aria-pressed="${b === gBrow}">${BNAME[b]}</button>`).join("")}</div>
-    ${toSafari ? `<div class="msg warn"><b>${t("braveIosT")}</b><span>${t("braveIosS")}</span>
-      <div class="row2"><a class="btn small" href="x-safari-${esc(url)}">${t("openSafari")}</a><button class="btn ghost small" id="g-copy">${t("copyLink")}</button></div></div><b>${t("thenSafari")}</b>` : ""}
-    ${mockHTML(sp)}${steps.map((k, i) => `<div class="stepbox" data-gs="${i}"><span class="n">${i + 1}</span><span>${esc(k)}</span></div>`).join("")}
-    ${gPlat === "ios" && gBrow !== "safari" && !toSafari ? `<p class="small">${t("iosNote")}</p>` : ""}`;
-  box.querySelectorAll("[data-gp]").forEach(b => b.onclick = () => { gPlat = b.dataset.gp; gBrow = gPlat === "ios" ? (isIOS ? detectBrowser() : "safari") : (isAndroid ? detectBrowser() : "chrome"); mountGuide(root); });
-  box.querySelectorAll("[data-gb]").forEach(b => b.onclick = () => { gBrow = b.dataset.gb; mountGuide(root); });
-  const gc = box.querySelector("#g-copy");
-  if (gc) gc.onclick = async () => { try { await navigator.clipboard.writeText(url); toast(t("linkCopied")); } catch (_) { toast(url); } };
-  clearInterval(guideTimer);
-  let f = 0;
-  const show = () => {
-    box.querySelector("#m-sheet")?.classList.toggle("on", f === 1);
-    box.querySelector("#m-conf")?.classList.toggle("on", f === 2);
-    box.querySelector("#m-btn")?.classList.toggle("hi", f === 0);
-    box.querySelectorAll("[data-gs]").forEach(x => x.classList.toggle("on", +x.dataset.gs === f));
-    f = (f + 1) % 3;
-  };
-  show();
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) guideTimer = setInterval(() => { if (!box.isConnected) return clearInterval(guideTimer); show(); }, 2200);
-}
+/* ---------- add to home screen: the guide with the animated phone lives in guide.js ---------- */
+const GD = makeGuide({ name: "Panev", host: "panev.hrot.org", logo: () => PANMARK(), t, getLang, esc, toast: (...a) => toast(...a), isIOS, isAndroid });
+export const stopGuide = () => GD.stop();
+export const mountGuide = root => GD.mount(root);
 export const installBlock = () => installEvt
   ? `<button class="btn" id="inst">${IC.phone}${t("installNow")}</button><p class="small center">${t("installOr")}</p><div id="guide" class="guide"></div>`
   : `<div id="guide" class="guide"></div>`;
