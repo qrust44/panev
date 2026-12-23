@@ -2,7 +2,7 @@
 import { applyCommunity, syncCommunity } from "./community.js";
 import {
   $, app, esc, IC, t, getLang, setLang, S, FOODS, ST, saveST, reloadST, resetST, VERSION, openSheet, closeSheet, toast, go, render, L2,
-  creditsHTML, bindSupport, LOOKS, applyLook, avoidCovered, foodInDiet, allRecipes, fitsMe, standalone, installBlock, bindInstall, stopGuide, onSheetClose, AVOID, CUISINES, download, clamp, sheetEl
+  creditsHTML, verHTML, bindSupport, LOOKS, applyLook, avoidCovered, foodInDiet, allRecipes, fitsMe, standalone, installBlock, bindInstall, stopGuide, onSheetClose, AVOID, CUISINES, download, clamp, sheetEl
 } from "./core.js";
 import { DIETS } from "./foods.js";
 import { detectLang } from "./i18n.js";
@@ -93,7 +93,7 @@ export function renderSettings(nav, sub) {
       <div class="col"><button class="btn ghost" id="exp">${t("backupDl")}</button><button class="btn ghost" id="send">${t("backupSend")}</button>
       <label class="btn ghost" for="imp">${t("backupRestore")}</label><input id="imp" type="file" accept="application/json,.json" hidden>
       <button class="btn ghost danger" id="wipe">${t("wipe")}</button></div></section>
-    <section class="setgrp about"><h2>${t("aboutT")}</h2><p>${t("aboutS")}</p><p class="small">${t("version")} ${VERSION}</p>${creditsHTML()}</section>
+    <section class="setgrp about"><h2>${t("aboutT")}</h2><p>${t("aboutS")}</p>${creditsHTML()}<p class="small">${verHTML()}</p></section>
   </div>${nav("settings")}`;
   const re = () => { const y = scrollY; renderSettings(nav); scrollTo(0, y); };
   ["diet", "avoid", "cuisines", "kitchen", "goals"].forEach(k => $("#pf-" + k).onclick = () => editPref(k, re));

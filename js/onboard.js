@@ -1,6 +1,6 @@
 // First run: language, how you eat, what you leave out, cuisines, your kitchen, what matters,
 // and putting Panev on the home screen (on a phone that comes right after the first screen). On a computer: what Panev is, and a QR code to open it on the phone.
-import { $, app, esc, IC, t, getLang, setLang, ST, saveST, render, go, LOGO, PANMARK, standalone, installBlock, bindInstall, stopGuide, creditsHTML, bindSupport, fitsMe, allRecipes, isMobile, isIOS } from "./core.js";
+import { $, app, esc, IC, t, getLang, setLang, ST, saveST, render, go, LOGO, PANMARK, standalone, installBlock, bindInstall, stopGuide, creditsHTML, verHTML, bindSupport, fitsMe, allRecipes, isMobile, isIOS } from "./core.js";
 import { PANELS } from "./settings.js";
 
 const STEPS = ["hello", "diet", "avoid", "cuisines", "kitchen", "goals", "install"];
@@ -72,7 +72,7 @@ export function renderDesk() {
         <div class="url">${esc(url.replace(/^https?:\/\//, ""))}</div>
       </div><button class="link" id="anyway">${t("desktopAnyway")}</button></div>
     </section>
-    <footer class="dk-f">${creditsHTML()}<span>${t("deskFoot")}</span></footer></div>`;
+    <footer class="dk-f">${creditsHTML()}<span>${verHTML()} · ${t("deskFoot")}</span></footer></div>`;
   app.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { setLang(b.dataset.l); ST.lang = b.dataset.l; saveST(); renderDesk(); });
   bindSupport(app);
   $("#anyway").onclick = () => { sessionStorage.setItem("panev-desk", "1"); document.body.classList.remove("deskmode"); render(); };

@@ -586,3 +586,4 @@ body.deskmode #app{max-width:none}
   #printout footer{display:flex;justify-content:space-between;align-items:center;margin-top:18pt;color:#4F4741;font-style:italic}
   #printout footer svg{width:34mm;height:auto}
 }
+.ver .st{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:5px;vertical-align:1px;opacity:.75}.ver a{color:inherit}
