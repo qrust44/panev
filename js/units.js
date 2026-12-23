@@ -6,14 +6,18 @@ const FR = [[0, ""], [0.25, "¼"], [1 / 3, "⅓"], [0.5, "½"], [2 / 3, "⅔"], 
 
 const num = (v, lang, d = 1) => new Intl.NumberFormat(lang === "cs" ? "cs-CZ" : "en-GB", { maximumFractionDigits: d }).format(v);
 // 1.5 → "1½", 0.33 → "⅓"
-export function frac(v, lang) {
-  if (v >= 10) return num(Math.round(v), lang);
+export const frac = (v, lang) => fracV(v, lang)[0];
+// The text and the number it shows, so the word after it agrees with what you read ("1 cup", not "1 cups").
+function fracV(v, lang) {
+  if (v >= 10) return [num(Math.round(v), lang), Math.round(v)];
   let w = Math.floor(v), r = v - w, best = FR[0];
   for (const f of FR) if (Math.abs(r - f[0]) < Math.abs(r - best[0])) best = f;
   if (best[0] === 1) { w++; best = FR[0]; }
-  if (!w && !best[1]) return num(Math.round(v * 100) / 100, lang, 2);
-  return (w ? String(w) : "") + best[1];
+  if (!w && !best[1]) { const x = Math.round(v * 100) / 100; return [num(x, lang, 2), x]; }
+  return [(w ? String(w) : "") + best[1], w + best[0]];
 }
+// "1½ cups", "2 lžíce": the amount and its word, both from the number shown.
+const amountWord = (v, lang, word) => { const [s, x] = fracV(v, lang); return `${s} ${word(x)}`; };
 // "1 cup", "1½ cups"; "1 hrnek", "2 hrnky", "5 hrnků", "½ hrnku".
 const cupWord = (c, lang) => lang === "cs" ? (Math.ceil(c) !== c ? "hrnku" : plural(c, ["hrnek", "hrnky", "hrnků"], lang)) : c > 1 ? "cups" : "cup";
 const plural = (n, forms, lang) => {
@@ -41,21 +45,21 @@ export function qty(ing, k, lang, sys) {
   const v = ing.q * k;
   if (ing.u === "pc") {
     const n = f.id === "egg" || f.id === "egg_yolk" ? Math.max(1, Math.round(v * 2) / 2) : v < 1 ? Math.max(0.25, Math.round(v * 4) / 4) : Math.round(v * 4) / 4;
+    if (f.pw) return amountWord(n, lang, x => plural(x, f.pw[lang] || f.pw.en, lang));
     const s = frac(n, lang);
-    if (f.pw) return `${s} ${plural(n, f.pw[lang] || f.pw.en, lang)}`;
     return L.pc ? `${s} ${L.pc}` : s;
   }
   if (ing.u === "tbsp" || ing.u === "tsp" || ing.u === "pinch") {
     // Lots of spoons read better as grams or cups.
     if (ing.u === "tbsp" && v > 8) return qty({ ...ing, q: v * (f.tb || 15), u: f.unit === "ml" ? "ml" : "g" }, 1, lang, sys);
     const n = Math.max(0.25, Math.round(v * 4) / 4);
-    return `${frac(n, lang)} ${plural(n, L[ing.u], lang)}`;
+    return amountWord(n, lang, x => plural(x, L[ing.u], lang));
   }
   if (ing.u === "ml") {
     if (sys === "us") {
       if (v < 50) return qty({ ...ing, q: v / 15, u: "tbsp" }, 1, lang, sys);
       const c = Math.round(v / ML_CUP * 4) / 4 || 0.25;
-      return `${frac(c, lang)} ${cupWord(c, lang)}`;
+      return amountWord(c, lang, x => cupWord(x, lang));
     }
     if (v >= 1000) return `${num(Math.round(v / 50) / 20, lang, 2)} l`;
     return `${num(roundG(v), lang)} ml`;
@@ -65,10 +69,12 @@ export function qty(ing, k, lang, sys) {
     if (f.cup && f.tb) {
       const cups = v / (f.tb * 16);
       const c = Math.round(cups * 12) / 12;
-      if (cups >= 0.25) return `${frac(c, lang)} ${cupWord(c, lang)}`;
+      if (cups >= 0.25) return amountWord(c, lang, x => cupWord(x, lang));
       return qty({ ...ing, q: v / f.tb, u: "tbsp" }, 1, lang, sys);
     }
     const oz = v / G_OZ;
+    // A few grams of herbs or yeast are spoons, not "0 oz".
+    if (oz < 0.25) return f.tb ? qty({ ...ing, q: v / f.tb, u: "tbsp" }, 1, lang, sys) : `${lang === "cs" ? "méně než" : "under"} ¼ oz`;
     if (oz >= 16) return `${num(Math.round(oz / 16 * 4) / 4, lang, 2)} lb`;
     return `${num(oz < 2 ? Math.round(oz * 4) / 4 : Math.round(oz), lang, 2)} oz`;
   }

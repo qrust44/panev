@@ -35,7 +35,7 @@ export const STR = {
     meal_breakfast: "Breakfast", meal_soup: "Soup", meal_main: "Main", meal_salad: "Salad", meal_side: "Side", meal_snack: "Snack & dip", meal_dessert: "Dessert", meal_baking: "Baking", meal_drink: "Drink",
     c_cz: "Czech", c_it: "Italian", c_fr: "French", c_es: "Spanish", c_gr: "Greek", c_me: "Middle Eastern", c_in: "Indian", c_th: "Thai", c_cn: "Chinese", c_jp: "Japanese", c_kr: "Korean", c_vn: "Vietnamese", c_mx: "Mexican", c_us: "American", c_uk: "British", c_hu: "Hungarian", c_int: "Modern",
     p_vegan: "Vegan", p_veg: "Vegetarian", p_pesc: "Pescatarian", p_gf: "Gluten-free", p_df: "Dairy-free", p_hp: "High protein", p_light: "Light", p_lowcarb: "Low-carb", p_keto: "Keto", p_paleo: "Paleo", p_carni: "Carnivore", p_fruit: "Fruitarian", p_budget: "Budget", p_mealprep: "Meal prep", p_onepot: "One pot", p_kids: "Kid-friendly", p_nocook: "No cooking",
-    diff_1: "Easy", diff_2: "Medium", diff_3: "Takes care",
+    diff_1: "Easy", diff_2: "Medium", diff_3: "Takes effort",
     missing: "Missing", haveAll: "You have everything", pantryHint: "Sorted by what you have at home ({n} things).", pantryEdit: "Edit",
     pantryT: "What I have at home", pantryS: "Tick what’s in your kitchen. Salt, pepper and spices always count as there.", pantryMore: "Something else", pantryNone: "Untick all", pantryBasic: "Just the basics", pantryN: ["{n} thing", "{n} things"],
     cookingNow: "Cooking now", stepOf: "Step {n} of {m}", stepN: "Step {n}",

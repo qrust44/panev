@@ -314,6 +314,7 @@ fava_beans|Bob (konzerva, okapaný)|Fava beans (tin, drained)|75 5.5 12 0.4 5 1 
 chickpea_flour|Cizrnová mouka|Gram (chickpea) flour|360 22 58 6 11 10 0|world|legume||g||8
 cherries|Třešně|Cherries|63 1.1 16 0.2 2.1 12.8 0|veg|fruit||g
 egg_white|Bílek|Egg white|52 11 0.7 0.2 0 0.7 0.4|dairy|egg|E|pc|33||||bílek,bílky,bílků,bílku;egg white,egg whites
+savoy_cabbage|Kapusta|Savoy cabbage|27 2 6 0.1 3.1 2.3 0.07|veg|veg||g
 `;
 
 // Diets, by what each kind of ingredient is. A recipe fits a diet when every ingredient's kind is allowed.

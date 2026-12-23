@@ -78,7 +78,7 @@ Název je vždy **Panev** / panev / PANEV, nikdy „Pánev“. Česky se nesklo�
 
 ## Knihovna receptů
 
-489 receptů v `data/*.js`, všechny česky i anglicky. Jsou to **vlastní texty** k oblíbeným a nejlépe hodnoceným klasikám (inspirace: žebříčky nejoblíbenějších a nejlépe hodnocených receptů Allrecipes, Food52, Food.com, Taste of Home, BBC Good Food, Serious Eats, české žebříčky nejhledanějších jídel, TasteAtlas). Recepty jsou kuchařsky zkontrolované: typické suroviny a postupy originálu (kala namak v tofu scramble, pecorino v cacio e pepe, tamarind v pad thai, doubanjiang a sečuánský pepř v mapo tofu, kroupy v kubě, citronová tráva v tom kha, šafrán v paelle, čaj a kardamom v chai, kombu dashi v miso polévce, marsala v kuřeti na marsale, mušle vongole ve špagetách, zelená papája v som tam, cizrnová mouka v bhaji, třešně s peckami v clafoutis). Žádný text ani hodnocení nejsou převzaté. Hvězdičky si dává jen uživatel sám.
+523 receptů v `data/*.js`, všechny česky i anglicky. Jsou to **vlastní texty** k oblíbeným a nejlépe hodnoceným klasikám (inspirace: žebříčky nejoblíbenějších a nejlépe hodnocených receptů Allrecipes, Food52, Food.com, Taste of Home, BBC Good Food, Serious Eats, české žebříčky nejhledanějších jídel, TasteAtlas). Recepty jsou kuchařsky zkontrolované: typické suroviny a postupy originálu (kala namak v tofu scramble, pecorino v cacio e pepe, tamarind v pad thai, doubanjiang a sečuánský pepř v mapo tofu, kroupy v kubě, citronová tráva v tom kha, šafrán v paelle, čaj a kardamom v chai, kombu dashi v miso polévce, marsala v kuřeti na marsale, mušle vongole ve špagetách, zelená papája v som tam, cizrnová mouka v bhaji, třešně s peckami v clafoutis). Žádný text ani hodnocení nejsou převzaté. Hvězdičky si dává jen uživatel sám.
 
 | soubor | co v něm je |
 |---|---|
@@ -105,8 +105,9 @@ Název je vždy **Panev** / panev / PANEV, nikdy „Pánev“. Česky se nesklo�
 | `21-mains-4.js` | další hlavní jídla (pečené koleno, BBQ žebra, kuře na marsale, kuře generála Tsa, jerk kuře, arroz con pollo, feijoada, carnitas, spaghetti alle vongole, pasta e ceci, ossobuco, kuře po kyjevsku, beef Wellington, hainanské kuře, piri-piri, švédské kuličky, cannelloni, ruské pirohy) |
 | `22-sides-salads-snacks-4.js` | další přílohy, svačiny a saláty (yorkshirský pudink, frijoles refritos, turecký pilaf, dušený špenát, bramborové krokety, šťouchané brambory, kachumber, onion bhaji, pajeon, empanadas, sausage rolls, dip se špenátem a artyčoky, som tam, salade lyonnaise, taco salát, fenykl s pomerančem) |
 | `23-sweet-drinks-4.js` | další dezerty, pečení a nápoje (lemon posset, clafoutis, profiteroly, tvarohové knedlíky, crêpes Suzette, lanýže, Sachrův dort, medovník, kokosky, bagely, preclíky, madlenky, citronové řezy, agua de jamaica, thajský ledový čaj, marocký mátový čaj, eggnog) |
+| `24-classics-5.js` | klasiky z méně zastoupených kuchyní a česká domácí kuchyně (rakott krumpli, túrós csusza, gyeran-jjim, yangnyeom chicken, cà ri gà, gà kho gừng, rajčata s vejci, cibulové placky, sečuánské fazolky, karaage, nikujaga, nasu dengaku, huevos rotos, lentejas, gigantes plaki, amatriciana, tarte tatin, matar paneer, imam bayıldı, mercimek köftesi, welsh rarebit, buchtičky se šodó, kynuté knedlíky, švestkový koláč, hrachová kaše…) |
 
-Pokrytí stravy (počítá se samo ze surovin): všechno 489, pescetarián 317, vegetarián 292, vegan 95, low-carb 122, keto 36, paleo 48, carnivore 13, fruitarián 16.
+Pokrytí stravy (počítá se samo ze surovin): všechno 523, pescetarián 339, vegetarián 313, vegan 103, low-carb 128, keto 40, paleo 52, carnivore 13, fruitarián 16.
 
 Podle druhu jídla: snídaně 45, polévky 50, hlavní jídla 189, přílohy 41, svačiny 35, saláty 28, dezerty 34, pečení 40, nápoje 27.
 

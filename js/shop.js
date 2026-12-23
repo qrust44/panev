@@ -48,7 +48,7 @@ export function shopRows() {
       const key = f ? f.id : "n:" + norm(g.name);
       if (!map.has(key)) map.set(key, { key, f: f?.id || null, label: f ? L2([f.cs, f.en]) : g.name, parts: [], from: new Set(), aisle: f?.aisle || FOODS[g.auto]?.aisle || "other" });
       const row = map.get(key);
-      row.parts.push({ q: g.q == null ? null : g.q * k, u: g.u, g: f ? grams(g, serv) * (g.q == null ? 0 : 1) : 0 });
+      row.parts.push({ q: g.q == null ? null : g.q * k, u: g.u, g: f && g.q != null ? grams(g) * k : 0 });
       row.from.add(name(r));
     }
   }
