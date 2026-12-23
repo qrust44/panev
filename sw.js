@@ -1,6 +1,6 @@
 /* Panev offline copy. All of the app, recipes included, is kept in the browser, so it opens and cooks
    without internet. Only community edits (js/community.js) and, when turned on, running timers (js/push.js) go out. Bump V when any file changes. */
-const V = "panev-1.7.2";
+const V = "panev-1.8.0";
 const CORE = [
   "./", "index.html", "app.css", "manifest.webmanifest",
   "js/app.js", "js/core.js", "js/guide.js", "js/i18n.js", "js/foods.js", "js/recipes.js", "js/units.js", "js/store.js",
@@ -9,6 +9,7 @@ const CORE = [
   "data/6-world.js", "data/7-salads-sides.js", "data/8-fish-special.js", "data/9-desserts.js", "data/10-snacks-drinks.js",
   "data/11-more-breakfast-soups.js", "data/12-more-czech-italian.js", "data/13-more-asian.js",
   "data/14-more-world-veg.js", "data/15-more-sweet-sides-drinks.js", "data/16-breakfast-soups-3.js", "data/17-mains-3.js", "data/18-sides-salads-snacks-3.js", "data/19-sweet-drinks-3.js",
+  "data/20-breakfast-soups-4.js", "data/21-mains-4.js", "data/22-sides-salads-snacks-4.js", "data/23-sweet-drinks-4.js",
   "vendor/qrcode.js",
   "fonts/fraunces-latin-full-normal.woff2", "fonts/fraunces-latin-ext-full-normal.woff2",
   "fonts/fraunces-latin-full-italic.woff2", "fonts/fraunces-latin-ext-full-italic.woff2",

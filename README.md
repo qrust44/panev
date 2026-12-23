@@ -38,7 +38,7 @@ Název je vždy **Panev** / panev / PANEV, nikdy „Pánev“. Česky se nesklo�
   - kalorie, bílkoviny, sacharidy a tuky na porci, k tomu vláknina, cukry, sůl a váha porce;
   - suroviny k odškrtnutí, přepočítané na porce a jednotky, u nadpisu tlačítko **Upravit** (u receptu z knihovny udělá vlastní kopii, kde jde cokoli vyměnit, přidat nebo vynechat) a pod seznamem krátká nápověda;
   - suroviny rozdělené na to hlavní a „Koření a doladění“ (koření, olej, voda, čerstvé bylinky a všechno nepovinné; `ingGroups` v `js/detail.js`);
-  - u surovin, které se špatně shánějí (tamarind, doubanjiang, kala namak, pecorino, citronová tráva, mirin, kombu, šafrán, sečuánský pepř…), nenápadné „náhrada“: ťuknutím se ukáže, čím je nahradit (`js/subs.js`, 29 surovin, kontroluje `tools/check-recipes.mjs`);
+  - u surovin, které se špatně shánějí (tamarind, doubanjiang, kala namak, pecorino, citronová tráva, mirin, kombu, šafrán, sečuánský pepř…), nenápadné „náhrada“: ťuknutím se ukáže, čím je nahradit (`js/subs.js`, 52 surovin, kontroluje `tools/check-recipes.mjs`);
   - když recept upravila komunita, nad surovinami je řádek „Upraveno komunitou · kuchařů: N“ se seznamem změn a odkazem „Zobrazit původní“;
   - postup s minutkami a tip; kdo má rád pálivé, dostane u pálivých a „pálivitelných“ jídel radu, jak přitlačit;
   - tvoje hodnocení 1–5 hvězdiček a poznámka, oblíbené;
@@ -78,7 +78,7 @@ Název je vždy **Panev** / panev / PANEV, nikdy „Pánev“. Česky se nesklo�
 
 ## Knihovna receptů
 
-426 receptů v `data/*.js`, všechny česky i anglicky. Jsou to **vlastní texty** k oblíbeným a nejlépe hodnoceným klasikám (inspirace: žebříčky nejoblíbenějších a nejlépe hodnocených receptů Allrecipes, Food52, Food.com, Taste of Home, BBC Good Food, Serious Eats, české žebříčky nejhledanějších jídel, TasteAtlas). Recepty jsou kuchařsky zkontrolované: typické suroviny a postupy originálu (kala namak v tofu scramble, pecorino v cacio e pepe, tamarind v pad thai, doubanjiang a sečuánský pepř v mapo tofu, kroupy v kubě, citronová tráva v tom kha, šafrán v paelle, čaj a kardamom v chai, kombu dashi v miso polévce). Žádný text ani hodnocení nejsou převzaté. Hvězdičky si dává jen uživatel sám.
+489 receptů v `data/*.js`, všechny česky i anglicky. Jsou to **vlastní texty** k oblíbeným a nejlépe hodnoceným klasikám (inspirace: žebříčky nejoblíbenějších a nejlépe hodnocených receptů Allrecipes, Food52, Food.com, Taste of Home, BBC Good Food, Serious Eats, české žebříčky nejhledanějších jídel, TasteAtlas). Recepty jsou kuchařsky zkontrolované: typické suroviny a postupy originálu (kala namak v tofu scramble, pecorino v cacio e pepe, tamarind v pad thai, doubanjiang a sečuánský pepř v mapo tofu, kroupy v kubě, citronová tráva v tom kha, šafrán v paelle, čaj a kardamom v chai, kombu dashi v miso polévce, marsala v kuřeti na marsale, mušle vongole ve špagetách, zelená papája v som tam, cizrnová mouka v bhaji, třešně s peckami v clafoutis). Žádný text ani hodnocení nejsou převzaté. Hvězdičky si dává jen uživatel sám.
 
 | soubor | co v něm je |
 |---|---|
@@ -101,10 +101,14 @@ Název je vždy **Panev** / panev / PANEV, nikdy „Pánev“. Česky se nesklo�
 | `17-mains-3.js` | další hlavní jídla (parmigiana, Stroganov, rogan josh, korma, pad see ew, gyudon, adobo, rendang, coq au vin, pastitsio, čevapčiči, holubky, moravský vrabec, bún chả, lomo saltado…) |
 | `18-sides-salads-snacks-3.js` | další přílohy, saláty a svačiny (houskový a bramborový knedlík, naan, polenta, waldorf, cobb, ceviche, vlašský a šopský salát, chlebíčky, utopenci, nakládaný hermelín, arancini, gyozy…) |
 | `19-sweet-drinks-3.js` | další dezerty, pečení a nápoje (churros, flan, fondant, banoffee, pastel de nata, baklava, apple pie, koblihy, vánočka, linecké, perníčky, frgál, míša řezy, horchata, frappé, grog…) |
+| `20-breakfast-soups-4.js` | další snídaně a polévky (migas, kedgeree, ful medames, domácí granola, batátový hash, laksa, italská svatební, egg drop, zuppa toscana, salmorejo, polévka z černých fazolí, kapustnica) |
+| `21-mains-4.js` | další hlavní jídla (pečené koleno, BBQ žebra, kuře na marsale, kuře generála Tsa, jerk kuře, arroz con pollo, feijoada, carnitas, spaghetti alle vongole, pasta e ceci, ossobuco, kuře po kyjevsku, beef Wellington, hainanské kuře, piri-piri, švédské kuličky, cannelloni, ruské pirohy) |
+| `22-sides-salads-snacks-4.js` | další přílohy, svačiny a saláty (yorkshirský pudink, frijoles refritos, turecký pilaf, dušený špenát, bramborové krokety, šťouchané brambory, kachumber, onion bhaji, pajeon, empanadas, sausage rolls, dip se špenátem a artyčoky, som tam, salade lyonnaise, taco salát, fenykl s pomerančem) |
+| `23-sweet-drinks-4.js` | další dezerty, pečení a nápoje (lemon posset, clafoutis, profiteroly, tvarohové knedlíky, crêpes Suzette, lanýže, Sachrův dort, medovník, kokosky, bagely, preclíky, madlenky, citronové řezy, agua de jamaica, thajský ledový čaj, marocký mátový čaj, eggnog) |
 
-Pokrytí stravy (počítá se samo ze surovin): všechno 426, pescetarián 280, vegetarián 258, vegan 87, low-carb 103, keto 33, paleo 44, carnivore 13, fruitarián 16.
+Pokrytí stravy (počítá se samo ze surovin): všechno 489, pescetarián 317, vegetarián 292, vegan 95, low-carb 122, keto 36, paleo 48, carnivore 13, fruitarián 16.
 
-Podle druhu jídla: snídaně 40, polévky 43, hlavní jídla 171, přílohy 34, svačiny 30, saláty 24, dezerty 28, pečení 33, nápoje 23.
+Podle druhu jídla: snídaně 45, polévky 50, hlavní jídla 189, přílohy 41, svačiny 35, saláty 28, dezerty 34, pečení 40, nápoje 27.
 
 Pořadí v souborech určuje číslo receptu v kuchařce („No. 001“ na dlaždici). Nové recepty proto patří na konec posledního souboru nebo do nového, ať se čísla nemění.
 
@@ -142,7 +146,7 @@ Kontrola knihovny: `node tools/check-recipes.mjs` (s `-v` vypíše kalorie, váh
 
 ### Tabulka surovin
 
-`js/foods.js`: 287 surovin, hodnoty na 100 g z veřejných tabulek složení (zaokrouhlené). Na řádek: id, česky, anglicky, kcal, bílkoviny, sacharidy, tuky, vláknina, cukry, sůl, oddělení obchodu, druh (podle něj se pozná strava), alergeny a vlastnosti (G lepek, M mléko, E vejce, N ořechy, P arašídy, S sója, Z sezam, F ryby, C korýši, H houby, K koriandr, X pálivé, A alkohol), jednotka, gramy na kus, gramy na lžíci, nabobtnání vařením, jestli se v US ukazuje v cups, slova pro kusy („stroužek, stroužky, stroužků, stroužku; clove, cloves“, čtvrtý český tvar je pro zlomky: „½ stroužku“). Kalorie receptu jsou proto vždy odhad, což aplikace u čísel i říká.
+`js/foods.js`: 301 surovin, hodnoty na 100 g z veřejných tabulek složení (zaokrouhlené). Na řádek: id, česky, anglicky, kcal, bílkoviny, sacharidy, tuky, vláknina, cukry, sůl, oddělení obchodu, druh (podle něj se pozná strava), alergeny a vlastnosti (G lepek, M mléko, E vejce, N ořechy, P arašídy, S sója, Z sezam, F ryby, C korýši, H houby, K koriandr, X pálivé, A alkohol), jednotka, gramy na kus, gramy na lžíci, nabobtnání vařením, jestli se v US ukazuje v cups, slova pro kusy („stroužek, stroužky, stroužků, stroužku; clove, cloves“, čtvrtý český tvar je pro zlomky: „½ stroužku“). Kalorie receptu jsou proto vždy odhad, což aplikace u čísel i říká.
 
 ## Sdílení receptu
 
@@ -211,7 +215,7 @@ Dole v Nastavení a v patičce stránky pro počítač je „Made by ⭐ Hrot an
 
 ## Soubory
 
-- `index.html` (úvodní animace je přímo v něm), `app.css`, `manifest.webmanifest`, `sw.js` (při každé změně souborů zvýšit `V`), `CNAME` (panev.hrot.org)
+- `index.html` (úvodní animace je přímo v něm), `app.css`, `manifest.webmanifest`, `sw.js` (při každé změně souborů zvýšit `V`), `CNAME` (panev.hrot.org), `robots.txt` a `sitemap.xml` (pro vyhledávače)
 - `js/app.js` start, směrování (`#/`, `#/r/<id>`, `#/cook`, `#/mine`, `#/shop`, `#/settings`, `#/edit/<id|new|pick|copy:id>`), minutky a aktualizace
 - `js/core.js` nastavení, preference a jejich vyhodnocení, ikony, logo, okna, hlášky, podpora
 - `js/guide.js` návod „Přidat na plochu“ s animovaným telefonem (stejný soubor jako v Soustu)

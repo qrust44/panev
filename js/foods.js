@@ -300,6 +300,20 @@ pork_sausages|Čerstvé vepřové klobásky|Fresh pork sausages|300 14 2 26 0 1 
 oyster_sauce|Ústřicová omáčka|Oyster sauce|51 1.4 11 0.3 0.3 7 9|world|other|C|ml||18
 vodka|Vodka|Vodka|231 0 0 0 0 0 0|drinks|alcohol|A|ml||15
 meringue|Sněhové pusinky|Meringues|390 5 94 0 0 94 0.1|bake|sugar|E|g
+pork_knuckle|Vepřové koleno (s kostí)|Pork knuckle (on the bone)|180 14 0 14 0 0 0.15|meat|pork||g|1200||||koleno,kolena,kolen,kolena;knuckle,knuckles
+veal_shank|Telecí kližka na plátky (osso buco)|Veal shank (osso buco)|130 20 0 5.5 0 0 0.2|meat|beef||g|300
+clams|Mušle vongole (ve skořápce)|Clams (in shell)|20 3.2 1 0.3 0 0 0.3|fish|sea|C|g
+smoked_fish|Uzená treska|Smoked haddock|100 23 0 0.9 0 0 1.5|fish|fish|F|g
+marsala|Marsala|Marsala wine|160 0 12 0 0 12 0|drinks|alcohol|A|ml||15
+green_papaya|Zelená papája|Green papaya|30 0.5 7 0.1 1.8 4 0|world|fruit||g
+hibiscus|Ibišek (sušené květy)|Dried hibiscus flowers|0 0 0 0 0 0 0|drinks|other||g||3
+green_tea|Zelený čaj (sypaný)|Green tea (loose)|0 0 0 0 0 0 0|drinks|other||g||2
+artichokes|Artyčoková srdce (konzerva, okapaná)|Artichoke hearts (tin, drained)|35 2 7 0.2 3.5 1 0.4|cans|veg||g
+fennel|Fenykl|Fennel|31 1.2 7.3 0.2 3.1 3.9 0.05|veg|veg||pc|250||||bulva,bulvy,bulev,bulvy;bulb,bulbs
+fava_beans|Bob (konzerva, okapaný)|Fava beans (tin, drained)|75 5.5 12 0.4 5 1 0.3|cans|legume||g
+chickpea_flour|Cizrnová mouka|Gram (chickpea) flour|360 22 58 6 11 10 0|world|legume||g||8
+cherries|Třešně|Cherries|63 1.1 16 0.2 2.1 12.8 0|veg|fruit||g
+egg_white|Bílek|Egg white|52 11 0.7 0.2 0 0.7 0.4|dairy|egg|E|pc|33||||bílek,bílky,bílků,bílku;egg white,egg whites
 `;
 
 // Diets, by what each kind of ingredient is. A recipe fits a diet when every ingredient's kind is allowed.

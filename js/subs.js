@@ -1,6 +1,19 @@
 // What to use when an ingredient is hard to get. Short and practical, Czech and English.
 // The recipe shows a quiet "náhrada / swap" next to these, nothing more.
 export const SUBS = {
+  marsala: ["Suché sherry, nebo bílé víno s lžičkou hnědého cukru.", "Dry sherry, or white wine with a teaspoon of brown sugar."],
+  clams: ["Slávky. Vaří se stejně, jen o minutu déle.", "Mussels. Cook them the same way, a minute longer."],
+  veal_shank: ["Hovězí kližka na plátky. Duš o půl hodiny déle.", "Sliced beef shin. Braise it half an hour longer."],
+  pork_knuckle: ["Vepřová plec s kůží. Vař jen hodinu.", "Pork shoulder with the skin on. Boil it for just an hour."],
+  smoked_fish: ["Uzená makrela nebo horce uzený losos, ty už se nevaří, jen se rozeberou.", "Smoked mackerel or hot-smoked salmon. They need no poaching, just flake them."],
+  green_papaya: ["Kedlubna, nebo okurka s mrkví, nastrouhané na nudličky.", "Kohlrabi, or cucumber with carrot, cut into fine strips."],
+  hibiscus: ["Ovocný čaj s ibiškem (bývá v něm hlavní složkou), 6 sáčků.", "Fruit tea with hibiscus (it is usually the main part), 6 bags."],
+  artichokes: ["Další hrst špenátu nebo nakrájené žampiony.", "Another handful of spinach or chopped mushrooms."],
+  fennel: ["Řapíkatý celer s pár semínky fenyklu nebo anýzu.", "Celery with a few fennel or anise seeds."],
+  fava_beans: ["Fazole borlotti nebo cizrna z konzervy.", "Tinned borlotti beans or chickpeas."],
+  chickpea_flour: ["Hladká mouka. Bude méně křupavé a bez oříškové chuti.", "Plain flour. Less crisp and without the nutty taste."],
+  cherries: ["Višně, švestky nebo borůvky, i mražené.", "Sour cherries, plums or blueberries, frozen is fine."],
+  green_tea: ["Sáčky zeleného čaje, 3 kusy.", "Green tea bags, 3 of them."],
   buttermilk: ["Mléko s lžící citronové šťávy nebo octa na 250 ml, nech 10 minut stát.", "Milk with a tablespoon of lemon juice or vinegar per 250 ml, left for 10 minutes."],
   oyster_sauce: ["Sójová omáčka s trochou cukru, nebo hoisin.", "Soy sauce with a little sugar, or hoisin sauce."],
   sticky_rice: ["Rýže na rizoto. Nebude tak lepkavá, ale chuť bude podobná.", "Risotto rice. Not as sticky, but it tastes close."],
