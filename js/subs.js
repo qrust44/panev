@@ -1,6 +1,16 @@
 // What to use when an ingredient is hard to get. Short and practical, Czech and English.
 // The recipe shows a quiet "náhrada / swap" next to these, nothing more.
 export const SUBS = {
+  buttermilk: ["Mléko s lžící citronové šťávy nebo octa na 250 ml, nech 10 minut stát.", "Milk with a tablespoon of lemon juice or vinegar per 250 ml, left for 10 minutes."],
+  oyster_sauce: ["Sójová omáčka s trochou cukru, nebo hoisin.", "Soy sauce with a little sugar, or hoisin sauce."],
+  sticky_rice: ["Rýže na rizoto. Nebude tak lepkavá, ale chuť bude podobná.", "Risotto rice. Not as sticky, but it tastes close."],
+  gyoza_wrappers: ["Těsto z 200 g hladké mouky a 110 ml horké vody, vyválené na tenká kolečka.", "A dough of 200 g plain flour and 110 ml hot water, rolled into thin rounds."],
+  matcha: ["Silný zelený čaj louhovaný v mléce. Chuť bude jemnější.", "Strong green tea steeped in the milk. The flavour is milder."],
+  condensed_milk: ["Domácí: 500 ml mléka a 150 g cukru svařit za míchání asi na třetinu.", "Homemade: boil 500 ml milk with 150 g sugar, stirring, down to about a third."],
+  hermelin: ["Camembert nebo brie.", "Camembert or brie."],
+  blue_cheese: ["Gorgonzola, roquefort, nebo feta.", "Gorgonzola, Roquefort, or feta."],
+  tortilla_chips: ["Pšeničné tortilly nakrájené na trojúhelníky a upečené na 200 °C dokřupava.", "Flour tortillas cut into triangles and baked at 200 °C (400 °F) until crisp."],
+  meringue: ["Rozdrcené cukrářské piškoty.", "Crushed ladyfingers."],
   tamarind: ["Limetková šťáva s trochou hnědého cukru (lžíce šťávy, lžička cukru).", "Lime juice with a little brown sugar (a tablespoon of juice, a teaspoon of sugar)."],
   doubanjiang: ["Lžíce miso pasty a lžička chilli vloček, nebo gochujang.", "A tablespoon of miso and a teaspoon of chilli flakes, or gochujang."],
   black_salt: ["Obyčejná sůl. Chuť po vajíčku zmizí, ale jídlo bude dobré.", "Ordinary salt. The eggy taste goes, but it will still be good."],

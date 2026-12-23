@@ -17,6 +17,10 @@ import M2 from "../data/12-more-czech-italian.js";
 import M3 from "../data/13-more-asian.js";
 import M4 from "../data/14-more-world-veg.js";
 import M5 from "../data/15-more-sweet-sides-drinks.js";
+import N1 from "../data/16-breakfast-soups-3.js";
+import N2 from "../data/17-mains-3.js";
+import N3 from "../data/18-sides-salads-snacks-3.js";
+import N4 from "../data/19-sweet-drinks-3.js";
 
 // Units an amount can be in. "tt" = to taste (no amount).
 export const FRY = 0.15;
@@ -91,6 +95,6 @@ export function prep(r, own = false) {
   };
 }
 
-const RAW = [...B, ...S, ...CZ, ...IT, ...AS, ...W, ...SA, ...FI, ...DE, ...SN, ...M1, ...M2, ...M3, ...M4, ...M5];
+const RAW = [...B, ...S, ...CZ, ...IT, ...AS, ...W, ...SA, ...FI, ...DE, ...SN, ...M1, ...M2, ...M3, ...M4, ...M5, ...N1, ...N2, ...N3, ...N4];
 export const LIB = RAW.map((r, i) => ({ ...prep(r), no: i + 1 }));
 export const LIB_BY_ID = Object.fromEntries(LIB.map(r => [r.id, r]));

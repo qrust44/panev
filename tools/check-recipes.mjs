@@ -21,6 +21,7 @@ for (const r of LIB) {
   r.ings.forEach(g => { const f = FOODS[g.f]; if (g.u === "g" && g.q != null && g.q < 10 && f.pc && f.pc >= 2) err(r, `"${g.f} ${g.q}" means ${g.q} g: did you mean ${g.q}pc?`); });
   r.ings.forEach((g, i) => { if (!used.has(i) && !["salt", "pepper"].includes(g.f)) err(r, "ingredient never used in a step: " + g.f); });
   if (r.x && (!r.x[0] || !r.x[1])) err(r, "tip");
+  if (r.x && r.x.some(tx => /\{/.test(tx))) err(r, "tip: {} tokens are not converted in tips, write the temperature out");
   const p = r.per;
   if (!(p.kcal > 20 && p.kcal < 1400)) err(r, "kcal " + p.kcal);
   if (r.m !== "drink" && r.m !== "soup" && r.m !== "snack" && r.m !== "side" && r.m !== "dessert" && r.m !== "baking" && p.kcal < 120) err(r, "kcal low " + p.kcal);

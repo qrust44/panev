@@ -286,6 +286,20 @@ black_tea|Černý čaj|Black tea|0 0 0 0 0 0 0|drinks|other||pc|2||||sáček,sá
 jam|Povidla nebo džem|Plum butter or jam|240 0.5 60 0 1.5 50 0|bake|sugar||g||20
 water|Voda|Water|0 0 0 0 0 0 0|none|water||ml||15||1
 ice|Led|Ice|0 0 0 0 0 0 0|none|water||g
+buttermilk|Podmáslí|Buttermilk|40 3.3 4.8 0.9 0 4.8 0.1|dairy|dairy|M|ml||15||1
+condensed_milk|Slazené kondenzované mléko|Sweetened condensed milk|321 7.9 54 8.7 0 54 0.3|dairy|dairy|M|g||20
+hermelin|Hermelín|Camembert-style cheese (hermelín)|300 20 0.5 24 0 0.5 1.8|dairy|dairy|M|pc|120
+blue_cheese|Niva (modrý sýr)|Blue cheese|350 21 2 29 0 0.5 2.5|dairy|dairy|M|g
+vanilla_ice_cream|Vanilková zmrzlina|Vanilla ice cream|207 3.5 24 11 0.7 21 0.2|frozen|dairy|M|g||15
+brussels_sprouts|Růžičková kapusta|Brussels sprouts|43 3.4 9 0.3 3.8 2.2 0|veg|veg||g
+sticky_rice|Lepkavá rýže|Sticky (glutinous) rice|370 6.8 81 0.6 2.8 0 0|world|grain||g|||2.2
+matcha|Matcha|Matcha green tea powder|324 30 39 5 38 0 0|world|other||g||6
+gyoza_wrappers|Těsto na gyozy (plátky)|Gyoza wrappers|290 9 58 1.5 2 1 0.8|world|grain|G|pc|8||||plátek,plátky,plátků,plátku;wrapper,wrappers
+tortilla_chips|Tortilla chipsy|Tortilla chips|490 7 63 23 5 1 1.2|world|grain||g
+pork_sausages|Čerstvé vepřové klobásky|Fresh pork sausages|300 14 2 26 0 1 1.8|meat|pork||pc|60||||klobáska,klobásky,klobásek,klobásky;sausage,sausages
+oyster_sauce|Ústřicová omáčka|Oyster sauce|51 1.4 11 0.3 0.3 7 9|world|other|C|ml||18
+vodka|Vodka|Vodka|231 0 0 0 0 0 0|drinks|alcohol|A|ml||15
+meringue|Sněhové pusinky|Meringues|390 5 94 0 0 94 0.1|bake|sugar|E|g
 `;
 
 // Diets, by what each kind of ingredient is. A recipe fits a diet when every ingredient's kind is allowed.

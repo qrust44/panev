@@ -8,7 +8,7 @@ const CORE = [
   "data/1-breakfast.js", "data/2-soups.js", "data/3-czech.js", "data/4-italian.js", "data/5-asian.js",
   "data/6-world.js", "data/7-salads-sides.js", "data/8-fish-special.js", "data/9-desserts.js", "data/10-snacks-drinks.js",
   "data/11-more-breakfast-soups.js", "data/12-more-czech-italian.js", "data/13-more-asian.js",
-  "data/14-more-world-veg.js", "data/15-more-sweet-sides-drinks.js",
+  "data/14-more-world-veg.js", "data/15-more-sweet-sides-drinks.js", "data/16-breakfast-soups-3.js", "data/17-mains-3.js", "data/18-sides-salads-snacks-3.js", "data/19-sweet-drinks-3.js",
   "vendor/qrcode.js",
   "fonts/fraunces-latin-full-normal.woff2", "fonts/fraunces-latin-ext-full-normal.woff2",
   "fonts/fraunces-latin-full-italic.woff2", "fonts/fraunces-latin-ext-full-italic.woff2",
