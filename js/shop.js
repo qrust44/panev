@@ -11,16 +11,20 @@ const obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
 export function shopData() {
   const d = obj(S.get("shop", {}));
   return { ...d,
-    rs: (Array.isArray(d.rs) ? d.rs : []).filter(r => r && typeof r.id === "string" && +r.serv > 0).map(r => ({ id: r.id, serv: Math.min(+r.serv, 400) })),
+    rs: (Array.isArray(d.rs) ? d.rs : []).filter(r => r && typeof r.id === "string" && +r.serv > 0).map(r => ({ id: r.id, serv: Math.min(+r.serv, 400), ...(Array.isArray(r.skip) && r.skip.length ? { skip: r.skip.filter(k => typeof k === "string").slice(0, 80) } : {}) })),
     items: (Array.isArray(d.items) ? d.items : []).filter(i => i && i.id != null && typeof i.name === "string").map(i => ({ id: String(i.id), name: i.name })),
     checked: obj(d.checked), hidden: obj(d.hidden) };
 }
 const save = d => S.set("shop", d);
 
-export function addToShop(id, serv) {
+// skip: ingredients of this recipe you won't buy (you have them, or you'll buy something else), by key;
+// extra: what you'll buy instead, as your own items. Both are what you chose last for this recipe.
+export function addToShop(id, serv, skip = null, extra = []) {
   const d = shopData(), prev = JSON.parse(JSON.stringify(d));
-  const x = d.rs.find(r => r.id === id);
-  if (x) x.serv += serv; else d.rs.push({ id, serv });
+  let x = d.rs.find(r => r.id === id);
+  if (x) x.serv += serv; else d.rs.push(x = { id, serv });
+  if (skip) { if (skip.length) x.skip = skip; else delete x.skip; }
+  for (const name of extra) if (name && !d.items.some(i => norm(i.name) === norm(name))) d.items.push({ id: uid(), name: String(name).slice(0, 120) });
   // Its ingredients come back even if the same ones were ticked off and cleared before.
   const r = byId(id);
   if (r) for (const g of r.ings) { const key = g.f || "n:" + norm(g.name); delete d.hidden[key]; delete d.checked[key]; }
@@ -35,17 +39,21 @@ function guessFood(txt) {
   return f && !f.sousto ? f : null;
 }
 
+// The key a recipe's ingredient has on the list (the same food from two recipes is one row).
+export const shopKey = g => FOODS[g.f] ? g.f : "n:" + norm(g.name);
+
 export function shopRows() {
   const d = shopData(), have = new Set(pantry()), lang = getLang(), sys = ST.units;
   const map = new Map();
-  for (const { id, serv } of d.rs) {
+  for (const { id, serv, skip } of d.rs) {
     const r = byId(id); if (!r) continue;
-    const k = serv / r.s;
+    const k = serv / r.s, no = new Set(skip || []);
     for (const g of r.ings) {
       if (g.opt) continue;
       const f = FOODS[g.f];
       if (f?.kind === "water") continue;
       const key = f ? f.id : "n:" + norm(g.name);
+      if (no.has(key)) continue;
       if (!map.has(key)) map.set(key, { key, f: f?.id || null, label: f ? L2([f.cs, f.en]) : g.name, parts: [], from: new Set(), aisle: f?.aisle || FOODS[g.auto]?.aisle || "other" });
       const row = map.get(key);
       row.parts.push({ q: g.q == null ? null : g.q * k, u: g.u, g: f && g.q != null ? grams(g) * k : 0 });

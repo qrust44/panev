@@ -2,6 +2,7 @@
 import { app, ST, setLang, getLang, S, setRender, route, go, closeSheet, sheetEl, stopGuide, reloadST, toast, t, applyLook, paintBar, feat } from "./core.js";
 import { detectLang } from "./i18n.js";
 import { applyCommunity, syncCommunity } from "./community.js";
+import { syncPeople } from "./people.js";
 import { renderHome, renderMine, navHTML, setMineTab } from "./home.js";
 import { renderDetail } from "./detail.js";
 import { renderCook, leaveCook, checkTimers } from "./cook.js";
@@ -11,9 +12,18 @@ import { renderSettings } from "./settings.js";
 import { renderOb, renderDesk, showDesk } from "./onboard.js";
 import { renderEditor } from "./editor.js";
 import { renderImport } from "./share.js";
+import { initFeel, beforeScreen, afterScreen } from "./feel.js";
 
 let lastView = "";
 function render() {
+  const h = location.hash || "#/", [v0, a0] = route(), view0 = v0 + "/" + (a0 || "");
+  const changed = ST.onboarded && !showDesk() && view0 !== lastView;
+  const back = beforeScreen(h, changed);
+  const out = draw();
+  afterScreen(h, changed, back);
+  return out;
+}
+function draw() {
   stopGuide();
   if (showDesk()) return renderDesk();
   document.body.classList.remove("deskmode");
@@ -22,7 +32,7 @@ function render() {
   if (!ST.onboarded) { if ((v === "r" || v === "import" || v === "list") && a) sessionStorage.setItem("panev:next", location.hash); if (lastView !== "ob") scrollTo(0, 0); lastView = "ob"; return renderOb(); }
   if (v !== "cook") leaveCook();
   const view = v + "/" + (a || "");
-  if (view !== lastView) { if (sheetEl) closeSheet(true); scrollTo(0, 0); }
+  if (view !== lastView && sheetEl) closeSheet(true);
   lastView = view;
   document.body.dataset.view = v || "home";
   if (v === "r" && a) return renderDetail(decodeURIComponent(a));
@@ -44,6 +54,10 @@ addEventListener("hashchange", () => { if (!/^#recipe=/.test(location.hash)) ren
   reloadST();
   applyCommunity();
   applyLook();
+  const feelMark = initFeel();
+  // Your recipe got its place on the server (or was rejected): its page says so straight away.
+  addEventListener("panev:own", e => { if (location.hash === "#/r/" + e.detail) render(); });
+  addEventListener("panev:feat", () => { feelMark(); if (feat("people")) syncPeople(null, true); });
   setLang(ST.lang || detectLang());
   // An old link or a typo: start at home.
   if (location.hash && !location.hash.startsWith("#/")) history.replaceState(null, "", location.pathname + location.search);
@@ -59,6 +73,9 @@ addEventListener("hashchange", () => { if (!/^#recipe=/.test(location.hash)) ren
   }
   // Community changes to library recipes: fetched quietly, shown from the next screen on.
   setTimeout(() => syncCommunity(), 4000);
+  // Recipes from people: fetched quietly. Only Home is redrawn when something new came (its "From people" row),
+  // and not while you type there; any other screen picks them up the next time it is drawn.
+  setTimeout(() => syncPeople(() => { if (!sheetEl && (location.hash || "#/") === "#/" && !document.querySelector("input:focus, textarea:focus")) render(); }), 5000);
   // Timers ring wherever you are in the app.
   setInterval(checkTimers, 1000);
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {

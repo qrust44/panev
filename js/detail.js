@@ -2,15 +2,17 @@
 // and the buttons: start cooking, shopping list, share, and (when switched on) Sousto.
 import {
   $, app, esc, IC, t, getLang, S, FOODS, ST, saveST, byId, name, tile, nf, fmtTime, toast, openSheet, closeSheet, go, isFav, toggleFav,
-  rates, setRate, notes, cooked, avoidedIngs, dietOK, heatable, L2, clamp, ownRaw, goBack, isIOS, isAndroid, standalone, feat
+  rates, setRate, notes, cooked, avoidedIngs, dietOK, heatable, L2, clamp, ownRaw, goBack, isIOS, isAndroid, standalone, feat, pantry
 } from "./core.js";
 import { PANS, panOf, panRatio, panStep, panNote, panLabel } from "./pan.js";
 import { qty, stepText } from "./units.js";
 import { SUBS } from "./subs.js";
 import { anyFood } from "./match.js";
 import { norm } from "./foods.js";
-import { addToShop } from "./shop.js";
+import { addToShop, shopKey } from "./shop.js";
 import { openShare } from "./share.js";
+import { LIB_BY_ID } from "./recipes.js";
+import { judge, myVote, withdraw, offer } from "./people.js";
 
 // The ingredients in two groups: what makes the dish, then seasoning and extras (spices, oil, water,
 // fresh herbs, anything optional). Order within each group stays as written. One group if nothing is extra.
@@ -65,6 +67,45 @@ function commNote(cur, cm, showingOrig) {
   return `<div class="comm${showingOrig ? " off" : ""}"><p><b>${t(showingOrig ? "cmOrig" : "cmT", { n: cm.n })}</b>${showingOrig ? "" : `<span>${items.map(s => `<i>${s}</i>`).join("")}</span>`}</p><button class="lnk" id="comm-tg">${t(showingOrig ? "cmShow" : "cmShowOrig")}</button></div>`;
 }
 
+// A recipe from a user: said plainly that it isn't Panev's own, with "fine by me" and "don't want it".
+function pplNote(r) {
+  const v = myVote(r.ppl.id), base = r.from && LIB_BY_ID[r.from];
+  return `<div class="pplbox" role="note"><p><b>${t("pplT")}</b>${t("pplS")}${base ? ` ${t("pplFrom")} <a href="#/r/${encodeURIComponent(base.id)}">${esc(name(base))}</a>.` : ""}</p>
+    ${r.ppl.up + r.ppl.dn ? `<p class="small">${t("pplVotes", { up: r.ppl.up, dn: r.ppl.dn })}</p>` : ""}
+    <div class="row2"><button class="btn ghost small${v === 1 ? " on" : ""}" id="pp-ok" aria-pressed="${v === 1}">${IC.check}${t(v === 1 ? "pplOkDone" : "pplOk")}</button><button class="btn ghost small danger" id="pp-no">${IC.x}${t("pplNo")}</button></div></div>`;
+}
+
+// "To shopping list": first a short list of what you'd buy. Already off: what's in your pantry at home and what
+// you ticked in the recipe. Untick what you have or don't want; for something you leave out that has a known
+// stand-in, one tap puts that on the list instead. Settings → Features → "Choose what to buy" skips this.
+function pickShop(r, n, serv, k, tk) {
+  const have = new Set(pantry()), seen = new Set(), rows = [];
+  r.ings.forEach((g, i) => {
+    if (g.opt || FOODS[g.f]?.kind === "water") return;
+    const key = shopKey(g); if (seen.has(key)) return; seen.add(key);
+    const l = ingLine(g, k), home = !!g.f && have.has(g.f), sub = SUBS[g.f];
+    rows.push({ key, i, l, home, on: !home && !tk.has(i), sub: sub ? L2(sub).split(/(?<=[^.]{12})\.\s/)[0].replace(/\.$/, "") : "" });
+  });
+  const alt = new Set();
+  const sh = openSheet(t("spT"), `<p class="sub" style="margin:-4px 0 6px">${t("spS")}</p><ul class="spick">${rows.map((x, j) => `<li><label><input type="checkbox" data-sp="${j}" ${x.on ? "checked" : ""}><span class="nm">${esc(x.l.label)}${x.home ? ` <small>${t("spHome")}</small>` : ""}</span><span class="am">${esc(x.l.amount)}</span></label>${x.sub ? `<button class="lnk spalt" data-spalt="${j}" aria-pressed="false" ${x.on ? "hidden" : ""}>${IC.plus}${t("spAlt")} <b>${esc(x.sub)}</b></button>` : ""}</li>`).join("")}</ul>`, `<button class="btn" id="sp-ok"></button>`);
+  const count = () => { const c = sh.querySelectorAll("[data-sp]:checked").length + alt.size; sh.querySelector("#sp-ok").textContent = c ? t("spAdd", { n: c }) : t("spNone"); };
+  sh.querySelectorAll("[data-sp]").forEach(b => b.onchange = () => {
+    const j = +b.dataset.sp, a = sh.querySelector(`[data-spalt="${j}"]`);
+    if (a) { a.hidden = b.checked; if (b.checked) { alt.delete(j); a.setAttribute("aria-pressed", "false"); } }
+    count();
+  });
+  sh.querySelectorAll("[data-spalt]").forEach(a => a.onclick = () => { const j = +a.dataset.spalt; if (alt.has(j)) alt.delete(j); else alt.add(j); a.setAttribute("aria-pressed", alt.has(j)); count(); });
+  count();
+  sh.querySelector("#sp-ok").onclick = () => {
+    const skip = rows.filter((x, j) => !sh.querySelector(`[data-sp="${j}"]`).checked).map(x => x.key);
+    const extra = [...alt].map(j => `${rows[j].sub} (${t("spFor")} ${rows[j].l.label.toLowerCase()})`);
+    if (skip.length === rows.length && !extra.length) { closeSheet(); return; }
+    const undo = addToShop(r.id, serv, skip, extra);
+    closeSheet();
+    toast(t("addedShop", { n }), () => { undo(); });
+  };
+}
+
 export function renderDetail(id) {
   let r = byId(id);
   const cm = r?.comm, showOrig = !!cm && origView.has(id);
@@ -85,6 +126,7 @@ export function renderDetail(id) {
       <button class="icon" id="more" aria-label="${t("more")}">${IC.dots}</button></header>
     <div class="hero">${tile(r, "hero")}<div><h1>${esc(name(r))}</h1>
       <p class="meta"><span>${IC.clock}${fmtTime(r.t)}</span><span>${IC.flame}${t("diff_" + r.d)}</span>${r.c ? `<span>${IC.globe}${t("c_" + r.c)}</span>` : ""}</p></div></div>
+    ${r.ppl ? pplNote(r) : r.own && r.sid && feat("people") ? `<p class="pplown${r.gone ? " gone" : ""}">${IC.users}<span>${t(r.gone ? "pplGone" : "pplShared")}</span></p>` : ""}
     ${badges.length ? `<div class="badges">${badges.map(b => `<span class="badge-d">${t("p_" + b)}</span>`).join("")}</div>` : ""}
     ${warn.length ? `<div class="msg warn">${warn.map(w => `<span>${esc(w)}</span>`).join("")}</div>` : ""}
     <div class="servrow"><span>${IC.users}<b>${t("servings")}</b></span><div class="step"><button id="s-minus" aria-label="${t("fewer")}">${IC.minus}</button><output id="sv" aria-live="polite">${n}</output><button id="s-plus" aria-label="${t("moreServ")}">${IC.plus}</button></div></div>
@@ -105,11 +147,16 @@ export function renderDetail(id) {
       ${cc ? `<p class="small">${t("cookedTimes", { n: cc })}</p>` : ""}
       <label class="fld"><span>${t("yourNote")}</span><textarea id="note" rows="2" maxlength="800" placeholder="${t("notePh")}">${esc(note)}</textarea></label>
       ${r.own ? `<button class="btn ghost small" id="adjust">${IC.edit}${t("editRecipe")}</button>` : `<button class="btn ghost small" id="adjust">${IC.edit}${t("adjustMine")}</button><p class="small">${t("adjustMineS")}</p>`}</section>
-    <p class="small center src">${r.own ? t("ownRecipe") : t("libRecipe")}</p>
+    <p class="small center src">${r.ppl ? t("pplRecipe") : r.own ? t("ownRecipe") : t("libRecipe")}</p>
   </div>`;
   const re = () => { const y = scrollY; renderDetail(id); scrollTo(0, y); };
+  if (r.ppl) {
+    const pid = r.ppl.id;
+    $("#pp-ok").onclick = () => { const on = myVote(pid) === 1; judge(pid, on ? 0 : 1); if (!on) toast(t("pplThanks")); re(); };
+    $("#pp-no").onclick = () => { judge(pid, -1); toast(t("pplHidden"), () => { judge(pid, 0); go("r/" + id); }); goBack(""); };
+  }
   $("#back").onclick = () => goBack("");
-  $("#fav").onclick = () => { const on = toggleFav(r.id); toast(t(on ? "favAdded" : "favRemoved")); re(); };
+  $("#fav").onclick = () => { const on = toggleFav(r.id); toast(t(on ? "favAdded" : "favRemoved")); re(); if (on) $("#fav")?.classList.add("pop"); };
   $("#s-minus").onclick = () => { serv[r.id] = clamp(n - 1, 1, 40); re(); };
   $("#s-plus").onclick = () => { serv[r.id] = clamp(n + 1, 1, 40); re(); };
   $("#comm-tg") && ($("#comm-tg").onclick = () => { if (origView.has(id)) origView.delete(id); else origView.add(id); renderDetail(id); });
@@ -119,7 +166,7 @@ export function renderDetail(id) {
   $("#adjust").onclick = $("#adjust2").onclick = () => go("edit/" + (r.own ? r.id : "copy:" + r.id));
   const nt = $("#note"); nt.onchange = nt.onblur = () => { const all = { ...notes() }; const v = nt.value.trim(); if (v) all[r.id] = v; else delete all[r.id]; S.set("notes", all); };
   $("#cook").onclick = () => startCooking(r, n, pf);
-  $("#toshop").onclick = () => { const undo = addToShop(r.id, Math.round(n * pf.k * 10) / 10); toast(t("addedShop", { n }), () => { undo(); }); };
+  $("#toshop").onclick = () => feat("shopPick") ? pickShop(r, n, Math.round(n * pf.k * 10) / 10, n / r.s * pf.k, tk) : (() => { const undo = addToShop(r.id, Math.round(n * pf.k * 10) / 10); toast(t("addedShop", { n }), () => { undo(); }); })();
   const pn = $("#pan"); if (pn) pn.onchange = () => { if (pn.value) panSel[r.id] = pn.value; else delete panSel[r.id]; re(); };
   const tp = $("#toplan"); if (tp) tp.onclick = async () => (await import("./plan.js")).pickDay(r.id, n);
   $("#share").onclick = () => openShare(r, n);
@@ -153,8 +200,9 @@ function moreMenu(r) {
   const c = sh.querySelector("#m-copy"); if (c) c.onclick = () => { closeSheet(true); go("edit/copy:" + r.id); };
   const d = sh.querySelector("#m-del"); if (d) d.onclick = () => {
     if (!d.dataset.armed) { d.dataset.armed = 1; d.textContent = t("deleteQ"); return; }
-    const prev = ownRaw(), ph = S.get("ph:" + r.id, null); S.set("own", prev.filter(x => x.id !== r.id)); S.del("ph:" + r.id); closeSheet(true); go("mine");
-    toast(t("deleted"), () => { S.set("own", prev); if (ph) S.set("ph:" + r.id, ph); go("r/" + r.id); });
+    const prev = ownRaw(), ph = S.get("ph:" + r.id, null), mine = prev.find(x => x.id === r.id); S.set("own", prev.filter(x => x.id !== r.id)); S.del("ph:" + r.id); closeSheet(true); go("mine");
+    if (mine?.sid && !mine.gone) withdraw(mine.sid);
+    toast(t("deleted"), () => { S.set("own", prev); if (ph) S.set("ph:" + r.id, ph); if (mine?.sid && !mine.gone && mine.pub) offer(mine); go("r/" + r.id); });
   };
 }
 

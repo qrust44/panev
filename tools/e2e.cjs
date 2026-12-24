@@ -76,9 +76,9 @@ const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if (!c) fails++; 
   ok(await p.$eval('[data-tk="0"]', e => e.getAttribute("aria-pressed")) === "true", "tick ingredient");
   await p.click('[data-rt="5"]'); await wait(150);
   await p.click("#fav"); await wait(150);
-  await p.click("#toshop"); await wait(300); await shot("22-toast");
+  await p.click("#toshop"); await wait(300); await shot("22a-pick"); await p.click("#sp-ok"); await wait(300); await shot("22-toast");
   ok(await p.$(".toast.on"), "added-to-shop toast");
-  await p.goto(BASE + "#/r/cesnecka"); await wait(400); await p.click("#toshop"); await wait(300);
+  await p.goto(BASE + "#/r/cesnecka"); await wait(400); await p.click("#toshop"); await wait(300); await p.click("#sp-ok"); await wait(300);
 
   // shopping
   await p.goto(BASE + "#/shop"); await wait(500); await shot("30-shop");

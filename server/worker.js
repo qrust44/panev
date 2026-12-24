@@ -12,8 +12,16 @@
 // An intent is accepted when at least MIN different people share it and at least half of the people who
 // edited that recipe agree. Then it is made concrete: the median ratio, removed only if most of them removed
 // it, and of a family the food most of them picked, with the median amount.
+//
+// Recipes from people (whole recipes someone wrote, or a library recipe they changed a lot):
+// POST /v1/recipes        { w, r: recipe, id? }  shares one (or, with the id it got back, replaces it). → { id }
+// POST /v1/recipes/del    { w, id }              the author takes it back.
+// POST /v1/judge          { w, id, v: 1 | -1 | 0 } "fine by me", "don't want it", or take the vote back.
+// GET  /v1/recipes        { at, r: [{ id, r, up, dn, ts }] }
+// Once at least REJECT people reject a recipe and they are at least two thirds of the votes, it is gone for
+// good: the server drops it from the list (the author keeps it on their phone, it is their own recipe).
 
-const MIN = 3, SHARE = 0.5, YEAR = 365 * 864e5;
+const MIN = 3, SHARE = 0.5, YEAR = 365 * 864e5, REJECT = 5, PER_DAY = 10, LIST = 400;
 const RATIOS = [0.25, 0.5, 0.75, 1.25, 1.5, 2, 3];
 // Foods that stand in for each other. Anything not listed is its own family.
 export const FAMILIES = [
@@ -109,6 +117,96 @@ async function postEdits(req, env) {
   return json(req, { ok: true });
 }
 
+// A shared recipe as stored: only what a recipe holds, cut to size. The app cleans it again when it reads it.
+const str = (x, m) => typeof x === "string" ? x.slice(0, m) : "";
+const num = (x, a, b, d) => { const v = +x; return Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : d; };
+const MEALS = ["breakfast", "soup", "main", "salad", "side", "snack", "dessert", "baking", "drink"], UNITS = ["g", "ml", "pc", "tbsp", "tsp", "pinch", "tt"];
+export function shrink(o) {
+  if (!o || typeof o !== "object" || !Array.isArray(o.i) || !Array.isArray(o.st)) return null;
+  const pair = (p, m) => Array.isArray(p) ? [str(p[0], m), str(p[1] ?? p[0], m)] : [str(p, m), str(p, m)];
+  const r = {
+    n: pair(o.n, 120), s: num(o.s, 1, 40, 2), t: num(o.t, 1, 2880, 30), d: num(o.d, 1, 3, 1), m: MEALS.includes(o.m) ? o.m : "main",
+    c: str(o.c, 4).replace(/[^a-z]/g, ""), diet: Array.isArray(o.diet) ? o.diet.slice(0, 10).map(x => str(x, 10)) : [],
+    i: o.i.slice(0, 80).map(g => g && typeof g === "object" ? {
+      ...(RE_FOOD.test(g.f || "") ? { f: g.f } : { name: str(g.name, 80) }), q: g.q == null || g.q === "" ? null : num(g.q, 0, 99999, null),
+      u: UNITS.includes(g.u) ? g.u : "g", ...(g.opt ? { opt: 1 } : {}), ...(g.fry ? { fry: 1 } : {}) } : null).filter(g => g && (g.f || g.name)),
+    st: o.st.slice(0, 60).map(x => Array.isArray(x) ? [str(x[0], 2000), str(x[1] ?? x[0], 2000), num(x[2], 0, 1440, 0)] : null).filter(x => x && x[0])
+  };
+  if (o.x) r.x = pair(o.x, 2000);
+  if (RE_ID.test(o.from || "")) r.from = o.from;
+  return r.n[0].trim() && r.i.length && r.st.length ? r : null;
+}
+const RE_FOOD = /^[a-z_]{1,30}$/, RE_SID = /^[a-z0-9]{10,16}$/;
+const newId = () => [...crypto.getRandomValues(new Uint8Array(10))].map(b => "abcdefghijkmnopqrstuvwxyz23456789"[b % 33]).join("");
+// Gone when enough people reject it and they are at least two thirds of everyone who voted.
+export const rejected = (up, dn) => dn >= REJECT && dn * 3 >= (up + dn) * 2;
+// Any change to the shared list: the cached copy goes, so the next phone sees it at once.
+const fresh = (req, ctx) => ctx.waitUntil(caches.default.delete(new Request(new URL("/v1/recipes", req.url).toString())));
+
+async function postRecipe(req, env, ctx) {
+  if ((+req.headers.get("Content-Length") || 0) > 40000) return json(req, { error: "too big" }, 413);
+  let b; try { b = await req.json(); } catch (_) { return json(req, { error: "bad json" }, 400); }
+  const w = b?.w, r = shrink(b?.r);
+  if (!RE_W.test(w || "") || !r) return json(req, { error: "bad input" }, 400);
+  const body = JSON.stringify(r);
+  if (body.length > 40000) return json(req, { error: "too big" }, 413);
+  const ip = await ipHash(req, env), now = Date.now();
+  if (RE_SID.test(b.id || "")) {
+    const row = await env.DB.prepare("SELECT who, gone FROM shared WHERE id = ?").bind(b.id).first();
+    if (row && row.who === w) {
+      if (row.gone === 1) return json(req, { error: "gone", gone: true }, 410);
+      await env.DB.prepare("UPDATE shared SET body = ?, ts = ?, gone = 0 WHERE id = ?").bind(body, now, b.id).run();
+      fresh(req, ctx);
+      return json(req, { id: b.id });
+    }
+  }
+  const recent = await env.DB.prepare("SELECT COUNT(*) n FROM shared WHERE ip = ? AND ts > ?").bind(ip, now - 864e5).first();
+  if (recent && recent.n >= PER_DAY) return json(req, { error: "slow down" }, 429);
+  const id = newId();
+  await env.DB.prepare("INSERT INTO shared (id, who, ip, body, ts, gone) VALUES (?, ?, ?, ?, ?, 0)").bind(id, w, ip, body, now).run();
+  fresh(req, ctx);
+  return json(req, { id });
+}
+
+async function delRecipe(req, env, ctx) {
+  let b; try { b = await req.json(); } catch (_) { return json(req, { error: "bad json" }, 400); }
+  if (!RE_W.test(b?.w || "") || !RE_SID.test(b?.id || "")) return json(req, { error: "bad input" }, 400);
+  await env.DB.prepare("UPDATE shared SET gone = 2 WHERE id = ? AND who = ? AND gone = 0").bind(b.id, b.w).run();
+  fresh(req, ctx);
+  return json(req, { ok: true });
+}
+
+async function judge(req, env, ctx) {
+  let b; try { b = await req.json(); } catch (_) { return json(req, { error: "bad json" }, 400); }
+  const w = b?.w, id = b?.id, v = b?.v;
+  if (!RE_W.test(w || "") || !RE_SID.test(id || "") || ![1, -1, 0].includes(v)) return json(req, { error: "bad input" }, 400);
+  const row = await env.DB.prepare("SELECT who, gone FROM shared WHERE id = ?").bind(id).first();
+  if (!row || row.gone) return json(req, { ok: true, gone: true });
+  if (row.who === w) return json(req, { ok: true });
+  const ip = await ipHash(req, env), now = Date.now();
+  const recent = await env.DB.prepare("SELECT COUNT(*) n FROM judg WHERE ip = ? AND ts > ?").bind(ip, now - 864e5).first();
+  if (recent && recent.n > 300) return json(req, { error: "slow down" }, 429);
+  await env.DB.prepare("DELETE FROM judg WHERE sid = ? AND (ip = ? OR who = ?)").bind(id, ip, w).run();
+  if (v) await env.DB.prepare("INSERT INTO judg (sid, ip, who, v, ts) VALUES (?, ?, ?, ?, ?)").bind(id, ip, w, v, now).run();
+  const c = await env.DB.prepare("SELECT SUM(v = 1) up, SUM(v = -1) dn FROM judg WHERE sid = ?").bind(id).first();
+  const up = c?.up || 0, dn = c?.dn || 0, gone = rejected(up, dn);
+  if (gone) await env.DB.prepare("UPDATE shared SET gone = 1 WHERE id = ?").bind(id).run();
+  fresh(req, ctx);
+  return json(req, { ok: true, up, dn, gone });
+}
+
+async function recipes(req, env, ctx) {
+  const cache = caches.default, key = new Request(new URL("/v1/recipes", req.url).toString());
+  const hit = await cache.match(key);
+  if (hit) { const h = new Response(hit.body, hit); for (const [k, v] of Object.entries(cors(req))) h.headers.set(k, v); return h; }
+  const { results } = await env.DB.prepare("SELECT s.id, s.body, s.ts, COALESCE(SUM(j.v = 1), 0) up, COALESCE(SUM(j.v = -1), 0) dn " +
+    "FROM shared s LEFT JOIN judg j ON j.sid = s.id WHERE s.gone = 0 GROUP BY s.id ORDER BY s.ts DESC LIMIT ?").bind(LIST).all();
+  const r = results.filter(x => !rejected(x.up, x.dn)).map(x => ({ id: x.id, r: JSON.parse(x.body), up: x.up, dn: x.dn, ts: x.ts }));
+  const res = json(req, { at: Date.now(), r }, 200, { "Cache-Control": "public, max-age=300" });
+  ctx.waitUntil(cache.put(key, res.clone()));
+  return res;
+}
+
 async function community(req, env, ctx) {
   const cache = caches.default, key = new Request(new URL("/v1/community", req.url).toString());
   const hit = await cache.match(key);
@@ -127,6 +225,10 @@ export default {
     try {
       if (u.pathname === "/v1/edits" && req.method === "POST") return await postEdits(req, env);
       if (u.pathname === "/v1/community" && req.method === "GET") return await community(req, env, ctx);
+      if (u.pathname === "/v1/recipes" && req.method === "GET") return await recipes(req, env, ctx);
+      if (u.pathname === "/v1/recipes" && req.method === "POST") return await postRecipe(req, env, ctx);
+      if (u.pathname === "/v1/recipes/del" && req.method === "POST") return await delRecipe(req, env, ctx);
+      if (u.pathname === "/v1/judge" && req.method === "POST") return await judge(req, env, ctx);
       if (u.pathname === "/") return json(req, { name: "panev-community", see: "https://github.com/qrust44/panev" });
       return json(req, { error: "not found" }, 404);
     } catch (e) { return json(req, { error: "server" }, 500); }

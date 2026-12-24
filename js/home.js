@@ -86,15 +86,15 @@ export function rowHTML(r, extra = "") {
 export function bindFavs(root, after) {
   root.querySelectorAll("[data-fav]").forEach(b => b.onclick = e => {
     e.preventDefault(); const on = toggleFav(b.dataset.fav);
-    b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.innerHTML = on ? IC.heartOn : IC.heart; b.setAttribute("aria-label", t(on ? "favOff" : "favOn"));
+    b.classList.toggle("on", on); b.classList.toggle("pop", on); b.setAttribute("aria-pressed", on); b.innerHTML = on ? IC.heartOn : IC.heart; b.setAttribute("aria-label", t(on ? "favOff" : "favOn"));
     toast(t(on ? "favAdded" : "favRemoved")); after?.();
   });
 }
 
 // Recipe of the day: the same all day, from what fits you, never the one from yesterday.
 export function recipeOfDay() {
-  const pool = allRecipes().filter(r => !r.own && fitsMe(r) && ["main", "soup", "salad", "breakfast"].includes(r.m));
-  const use = pool.length ? pool : allRecipes().filter(r => !r.own);
+  const pool = allRecipes().filter(r => !r.own && !r.ppl && fitsMe(r) && ["main", "soup", "salad", "breakfast"].includes(r.m));
+  const use = pool.length ? pool : allRecipes().filter(r => !r.own && !r.ppl);
   const pick = d => { const sc = use.map(r => [r, score(r, d) + (hash(r.id + "d" + d) % 1000) / 180]); sc.sort((a, b) => b[1] - a[1]); return sc.slice(0, 12); };
   const today = todayNum(), top = pick(today), y = pick(today - 1)[0]?.[0];
   const cands = top.filter(([r]) => r !== y);
@@ -122,13 +122,15 @@ export function renderHome(nav) {
   let body = "";
   if (browse) {
     const fit = list;
-    const quick = fit.filter(r => r.t <= 20 && r.m !== "drink").slice(0, 10), classic = fit.filter(r => r.tags.includes("classic")).slice(0, 10);
+    const quick = fit.filter(r => r.t <= 20 && r.m !== "drink" && !r.ppl).slice(0, 10), classic = fit.filter(r => r.tags.includes("classic") && !r.ppl).slice(0, 10);
+    const ppl = fit.filter(r => r.ppl).sort((a, b) => b.ppl.ts - a.ppl.ts).slice(0, 12);
     const card = r => `<a class="hcard" href="#/r/${esc(r.id)}">${tile(r, "big")}<b>${esc(name(r))}</b><small>${fmtTime(r.t)} · ${nf(r.per.kcal)} kcal</small>${macroHTML(r)}</a>`;
     body = `${rod ? `<a class="rod" href="#/r/${esc(rod.id)}"><span class="egg" aria-hidden="true"><i></i><i></i><i></i></span>
         <span class="k">${t("rodT")}</span><b>${esc(name(rod))}</b><span class="m">${fmtTime(rod.t)} · ${rod.s} ${t("servShort")} · ${t("diff_" + rod.d)}</span><span class="go">${t("rodOpen")} ${IC.right}</span></a>` : ""}
       ${feat("season") ? seasonHTML(fit, card) : ""}
       ${quick.length > 2 ? `<section class="rowsec"><h2>${t("secQuick")}</h2><div class="hscroll">${quick.map(card).join("")}</div></section>` : ""}
       ${classic.length > 2 ? `<section class="rowsec"><h2>${t("secClassic")}</h2><div class="hscroll">${classic.map(card).join("")}</div></section>` : ""}
+      ${ppl.length ? `<section class="rowsec"><h2>${t("secPpl")}</h2><p class="small rowsub">${t("secPplS")}</p><div class="hscroll">${ppl.map(card).join("")}</div></section>` : ""}
       <section><div class="lhead"><h2>${t("secForYou")}</h2>${sortBtn()}</div>
       ${listHTML(list)}</section>`;
   } else {

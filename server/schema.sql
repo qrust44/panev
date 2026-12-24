@@ -10,3 +10,21 @@ CREATE TABLE IF NOT EXISTS votes (
 CREATE INDEX IF NOT EXISTS votes_rid ON votes (rid);
 CREATE INDEX IF NOT EXISTS votes_ip_ts ON votes (ip, ts);
 CREATE INDEX IF NOT EXISTS votes_ts ON votes (ts);
+
+-- Recipes from people: whole recipes, or library recipes changed a lot. gone: 0 shown, 1 rejected by people, 2 taken back.
+CREATE TABLE IF NOT EXISTS shared (
+  id TEXT PRIMARY KEY,    -- random, made by the server
+  who TEXT NOT NULL,      -- the author's random install id (only they can replace or take it back)
+  ip TEXT NOT NULL,       -- salted hash, for the daily limit
+  body TEXT NOT NULL,     -- the recipe as JSON (names, ingredients, steps)
+  ts INTEGER NOT NULL,
+  gone INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS shared_gone_ts ON shared (gone, ts);
+CREATE INDEX IF NOT EXISTS shared_ip_ts ON shared (ip, ts);
+-- "Fine by me" (1) or "don't want it" (-1), one per person per recipe.
+CREATE TABLE IF NOT EXISTS judg (
+  sid TEXT NOT NULL, ip TEXT NOT NULL, who TEXT NOT NULL, v INTEGER NOT NULL, ts INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS judg_sid ON judg (sid);
+CREATE INDEX IF NOT EXISTS judg_ip_ts ON judg (ip, ts);

@@ -2,7 +2,7 @@
 
 **Panev** je webová aplikace (PWA) na recepty a vaření v telefonu. Slogan: *Dobré jídlo, krok po kroku.* / *Good food, step by step.* Čeština i angličtina jsou plnohodnotné. Jazyk se vybere podle telefonu a jde přepnout na první obrazovce nebo v Nastavení. Adresa: https://panev.hrot.org/ (GitHub Pages z tohohle repozitáře, záznam CNAME `panev` → `qrust44.github.io` u Porkbunu). Patří do rodiny [hrot.org](https://hrot.org) vedle Sousta a Hrazu.
 
-Bez účtu: všechno, co si člověk uloží (oblíbené, hodnocení, poznámky, vlastní recepty, nákupní seznam, preference), zůstává v prohlížeči v telefonu (IndexedDB, náhradně localStorage). Aplikace funguje i bez internetu. Ven jde jen jedna věc: když si někdo upraví recept z knihovny po svém, Panev anonymně pošle, **co** se změnilo (viz [Komunitní úpravy](#komunitní-úpravy-receptů)). Obojí jde v Nastavení vypnout. Odkaz do Sousta se otevírá jen na přání.
+Bez účtu: všechno, co si člověk uloží (oblíbené, hodnocení, poznámky, vlastní recepty, nákupní seznam, preference), zůstává v prohlížeči v telefonu (IndexedDB, náhradně localStorage). Aplikace funguje i bez internetu. Ven jde jen jedna věc: když si někdo upraví recept z knihovny po svém, Panev anonymně pošle, **co** se změnilo (viz [Komunitní úpravy](#komunitní-úpravy-receptů)). Obojí jde v Nastavení vypnout. Když zapneš nabízení vlastních receptů ostatním (Recepty od lidí), jde ven celý ten jeden recept, a jen ten, který nabídneš (viz [Recepty od lidí](#recepty-od-lidí)). Odkaz do Sousta se otevírá jen na přání.
 
 Název je vždy **Panev** / panev / PANEV, nikdy „Pánev“. Česky se neskloňuje („v aplikaci Panev“).
 
@@ -67,6 +67,9 @@ Název je vždy **Panev** / panev / PANEV, nikdy „Pánev“. Česky se nesklo�
 - **Komunita** (Nastavení): „Posílat moje úpravy“ a „Používat úpravy komunity“, obojí ve výchozím stavu zapnuté, viz níže.
 - **Vzhled** (Nastavení): světlý (bílý), tmavý (tmavá paprika) a podle telefonu. Uloží se i do `localStorage` (`panev:look`), aby se správná barva ukázala hned při startu bez probliknutí.
 - **Funkce, které jde vypnout** (Nastavení → Funkce, každá má vlastní přepínač a vypnutá z aplikace úplně zmizí; uloženo v `settings.feat`). Všechno běží v prohlížeči, zdarma, bez účtu, data zůstávají v telefonu:
+  - **Recepty od lidí** (`js/people.js`, viz [Recepty od lidí](#recepty-od-lidí)): recepty, které napsali nebo hodně upravili jiní uživatelé, s jasným označením, že nejsou oficiální z Panve; „V pořádku“ / „Nechci ho“; na hlavní obrazovce řada „Od lidí“. Vypnuté se nic nestahuje, neposílá ani neukazuje.
+  - **Vybrat, co koupit** (`pickShop` v `js/detail.js`): „Na nákupní seznam“ u receptu nejdřív otevře krátký seznam jeho surovin se zaškrtávátky. Rovnou odškrtnuté je, co máš ve spíži („máš doma“) a co sis odškrtl v seznamu surovin receptu. Odškrtni, co máš nebo nechceš kupovat. U suroviny, kterou vynecháš a ke které Panev zná náhradu, se objeví „Koupit radši: …“: jedním ťuknutím jde na seznam náhrada jako vlastní položka („Obyčejná sůl (místo: černá sůl kala namak)“). Tlačítko ukazuje, kolik toho přidá. Vynechané suroviny si recept na seznamu pamatuje (`skip` u receptu v `shop.rs`), takže se nevrátí ani po změně porcí. Vypnuté přidá „Na nákupní seznam“ všechno rovnou jako dřív.
+  - **Odezva** (`js/feel.js`): co ťukneš, se znatelně zamáčkne (tlačítka, štítky, řádky receptů, lišta, přepínače; i krátké ťuknutí je vidět aspoň 120 ms), srdíčko a odškrtnutá surovina krátce poskočí, Android jemně zavibruje (iPhone webovým aplikacím vibrovat nedovolí), nová obrazovka plynule najede zprava a Zpět zleva a **Zpět tě vrátí na stejné místo v seznamu**. Když má telefon zapnuté „omezit pohyb“, zůstane jen ztmavení při stisku, bez pohybu a vibrací.
   - **Plán na týden** (`#/plan`, `js/plan.js`, záložka Plán v liště): jídla do dnů (tento, příští i minulý týden), porce u každého jídla, „Celý týden na nákupní seznam“ jedním ťuknutím (i s Vrátit), „Navrhnout jídla na prázdné dny“ (od dneška, hlavní jídla, co ti sedí, ne dvakrát za týden, ne nic uvařeného v posledních 14 dnech, nejvýš dvě jídla z jedné kuchyně), tisk plánu. Na receptu ikona kalendáře a „Do plánu“ v nabídce: vybereš den z příštích sedmi. Uloženo pod `plan` (`{den: [{id, porce}]}`), dny starší než 8 týdnů se zahodí, poškozená data se při čtení pročistí.
   - **Co uvařit z… (hledání podle surovin a kontextu)** (`js/find.js`, v plánu tlačítko „Co uvařit z…“ a hledání u „Přidat“ u každého dne; přepínač „Hledat podle surovin“ pod Plánem na týden). Napíšeš, co máš nebo na co máš chuť, klidně celou větou („zbylo mi kuře a rýže“, „něco sladkého ke kávě“, „rychlá večeře bez masa“), česky nebo anglicky, s diakritikou i bez, v jakémkoli tvaru a i nedopsané („mouční“). Nad výsledky je řádek „Hledám: …“ s tím, čemu Panev rozuměl.
     - **Suroviny** v každém tvaru a i lidově: „jablka“, „jablek“, „jablečný“, „jabka“; „zemáky“, „erteple“; „kuřecí“, „kuřátko“; „čokoška“, „kafe“, „hříbky“, „karfiol“, „paradajky“, „vajíčka“, „mleté“… Přídavná jména se převedou na surovinu („jahodový“ → jahody, „mrkvový“ → mrkev). Dvě slova, která tvoří jednu surovinu („kokosové mléko“, „červená čočka“, „mleté maso“), se berou spolu.
@@ -99,7 +102,7 @@ Název je vždy **Panev** / panev / PANEV, nikdy „Pánev“. Česky se nesklo�
 - **Písmo** (Nastavení → Vzhled): Panev (Fraunces) nebo písmo telefonu. Uloží se i do `localStorage` (`panev:font`), aby platilo hned při startu.
 - **Na počítači** se ukáže úvodní stránka: co Panev je, 6 funkcí a velký QR kód s logem „otevři si to v telefonu“. Jde to přeskočit („Přesto použít na počítači“) a aplikace se pak ukáže v úzkém sloupci.
 - **Návod „Přidat na plochu“** s výběrem telefonu a prohlížeče (iPhone: Safari, Brave, Firefox, Chrome; Android: Brave, Firefox, Chrome, Samsung Internet), předvybere se ten, ve kterém je stránka otevřená. Animovaný telefon ukáže každé ťuknutí tak, jak to v prohlížeči skutečně vypadá (ověřeno v prosinci 2026): Safari v iOS 26 ve výchozím kompaktním vzhledu (⋯ vedle adresy dole → Sdílet → Přidat na plochu → „Otevřít jako webovou aplikaci“ → Přidat), Chrome a Firefox na iPhonu (Sdílet v adresním řádku), Brave na Androidu (⋮ vpravo v dolní liště → Nainstalovat aplikaci), Firefox na Androidu (⋮ → Více → Přidat na plochu), Chrome (⋮ nahoře → Nainstalovat aplikaci) a Samsung Internet (☰ vpravo dole → Přidat stránku do → Domovská obrazovka). Řádky nabídek, jejichž přesné pořadí se mezi verzemi mění, jsou jen šedé proužky: popsaný je vždycky jen ten, na který se ťuká. Na kroky se dá ťuknout a telefon ukáže ten krok (i při vypnutých animacích). Brave na iPhonu na plochu přidávat neumí, proto návod pošle do Safari. Kód je v `js/guide.js`, stejný soubor jako v Soustu. Na Androidu i tlačítko Instalovat, když ho prohlížeč nabídne.
-- **Úvodní animace** (jen v telefonu, asi 2,75 s, jednou za spuštění): na Litině se zleva dopíše krémové „panev“ (písmena postupně vyjedou a odkryje je šikmá maska jako tah pera), nad tečkou se objeví vajíčko, praskne, půlky skořápky odletí do stran a obsah spadne na místo tečky, kde se rozplácne, zhoupne a začne se potichu smažit (bílek dostane zlatý okraj, kolem občas prskne bublinka oleje, odletí pár kapek a rozejde se tenká vlna); nakonec slogan kurzívou (česky nebo anglicky podle uloženého jazyka, `panev:lang` v `localStorage`). Lišta prohlížeče je během animace Litina. Čas se počítá až od chvíle, kdy je opravdu vidět (`window.__spT0`). Při omezení animací se jen krátce ukáže hotové logo, na počítači se neukazuje.
+- **Úvodní animace** (jen v telefonu, asi 2,75 s, jednou za spuštění): na Litině se jedním tahem nakreslí pánev, tedy „p“ (nejdřív okraj, pak rukojeť; kreslí ji maska z čáry se `stroke-dashoffset`), vedle se dopíše krémové „anev“ (písmena postupně vyjedou a odkryje je šikmá maska jako tah pera). Nad pánví se objeví vajíčko, praskne, půlky skořápky odletí do stran a obsah spadne do pánve, rozplácne se, zhoupne a začne se potichu smažit (bílek dostane zlatý okraj, kolem občas prskne bublinka oleje, odletí pár kapek a rozejde se tenká vlna). Nakonec pánev cukne jako při podhazování a volské oko v ní poskočí. Pak se objeví slogan kurzívou (česky nebo anglicky podle uloženého jazyka, `panev:lang` v `localStorage`). Lišta prohlížeče je během animace Litina. Čas se počítá až od chvíle, kdy je animace opravdu vidět (`window.__spT0`). Při omezení animací se jen krátce ukáže hotové logo, na počítači se neukazuje.
 - **Offline a aktualizace:** service worker drží všechny soubory (cache-first a na pozadí stáhne novou verzi). Nová verze se zapne sama přes `controllerchange`, ale jen když to nikoho neruší (ne při vaření, ne v editoru, ne s otevřeným oknem), jinak při odchodu aplikace do pozadí.
 - **Data** (Nastavení):
   - stažení zálohy (JSON);
@@ -109,7 +112,7 @@ Název je vždy **Panev** / panev / PANEV, nikdy „Pánev“. Česky se nesklo�
 
 ## Knihovna receptů
 
-755 receptů v `data/*.js`, všechny česky i anglicky. Jsou to **vlastní texty** k oblíbeným a nejlépe hodnoceným klasikám (inspirace: žebříčky nejoblíbenějších a nejlépe hodnocených receptů Allrecipes, Food52, Food.com, Taste of Home, BBC Good Food, Serious Eats, české žebříčky nejhledanějších jídel, TasteAtlas). Recepty jsou kuchařsky zkontrolované: typické suroviny a postupy originálu (kala namak v tofu scramble, pecorino v cacio e pepe, tamarind v pad thai, doubanjiang a sečuánský pepř v mapo tofu, kroupy v kubě, citronová tráva v tom kha, šafrán v paelle, čaj a kardamom v chai, kombu dashi v miso polévce, marsala v kuřeti na marsale, mušle vongole ve špagetách, zelená papája v som tam, cizrnová mouka v bhaji, třešně s peckami v clafoutis). Žádný text ani hodnocení nejsou převzaté. Hvězdičky si dává jen uživatel sám.
+827 receptů v `data/*.js`, všechny česky i anglicky. Jsou to **vlastní texty** k oblíbeným a nejlépe hodnoceným klasikám (inspirace: žebříčky nejoblíbenějších a nejlépe hodnocených receptů Allrecipes, Food52, Food.com, Taste of Home, BBC Good Food, Serious Eats, české žebříčky nejhledanějších jídel, TasteAtlas). Recepty jsou kuchařsky zkontrolované: typické suroviny a postupy originálu (kala namak v tofu scramble, pecorino v cacio e pepe, tamarind v pad thai, doubanjiang a sečuánský pepř v mapo tofu, kroupy v kubě, citronová tráva v tom kha, šafrán v paelle, čaj a kardamom v chai, kombu dashi v miso polévce, marsala v kuřeti na marsale, mušle vongole ve špagetách, zelená papája v som tam, cizrnová mouka v bhaji, třešně s peckami v clafoutis). Žádný text ani hodnocení nejsou převzaté. Hvězdičky si dává jen uživatel sám.
 
 | soubor | co v něm je |
 |---|---|
@@ -147,12 +150,16 @@ Název je vždy **Panev** / panev / PANEV, nikdy „Pánev“. Česky se nesklo�
 | `32-sweet-7.js` | česká cukrárna a cukroví (rakvičky, laskonky, větrník, makový a tvarohový koláč, rumové kuličky, ořechové rohlíčky, švestkové knedlíky) a svět (semifreddo, Salcburské noky, mug cake, čokoládový salám, shrikhand, muhallebi, buñuelos) |
 | `33-mains-sides-8.js` | hlavní jídla a přílohy z méně používaných surovin (pórkový koláč, hlíva na česneku, celerový řízek, pečený kapr, pečené gnocchi, polenta s houbovým ragú, paneer tikka, tažín, gnudi, šiš tavuk, pečené kuře s citronem, gratin s pórkem, celerové pyré, nakládaná cibule…) |
 | `34-hungary-2.js` | Maďarsko (Jókai bableves, hortobágyi palacsinta, rakott káposzta, főzelék, kürtőskalács, somlói galuska, meggyleves) |
+| `35-fish-meat-9.js` | Ryby, jehněčí, krůta, kachna (treska v pivním těstíčku, losos s miso, krevety saganaki, paella de mariscos, jehněčí kari, kachna hoisin s palačinkami) |
+| `36-vegan-sides-9.js` | Vegan a přílohy (chilli s batáty, kung pao tofu, phở chay, espinacas con garbanzos, khao niao, horenso gomaae, kinpira, pipirrana) |
+| `37-world-sweet-9.js` | Sladké ze světa (loukoumades, portokalopita, japonský cheesecake, mitarashi dango, conchas, kunafa, maamoul, torrijas, tarta de Santiago, Dobos, flódni) |
+| `38-breakfast-snacks-9.js` | Snídaně a svačiny (poha, upma, jok, khai jeow, cōng yóu bǐng, baozi, bánh xèo, moo ping, kluay tod) |
+| `39-soups-korea-drinks-10.js` | Korea a polévky (miyeok-guk, kongnamul-guk, kalguksu, hobak-jeon, wonton, sopa de lima, rosół, okroška), saláty (kısır, çoban salatası, sunomono), nápoje (ledové matcha latte, zázvorový čaj) |
 
-Pokrytí stravy (počítá se samo ze surovin): všechno 755, pescetarián 497, vegetarián 452, vegan 136, low-carb 192, keto 54, paleo 72, carnivore 13, fruitarián 17.
+Pokrytí stravy (počítá se samo ze surovin): všechno 827, pescetarián 549, vegetarián 491, vegan 158, low-carb 208, keto 59, paleo 77, carnivore 13, fruitarián 17.
 
-Podle druhu: snídaně 61, polévky 67, hlavní jídla 288, přílohy 69, svačiny 59, saláty 48, dezerty 60, pečení 60, nápoje 43. Podle kuchyně: česká 135, mezinárodní 117, italská 72, americká 59, Blízký východ 42, francouzská 38, mexická 37, britská 32, indická 32, řecká 29, španělská 26, čínská 26, thajská 25, japonská 25, korejská 23, maďarská 19, vietnamská 18.
+Podle druhu: snídaně 67, polévky 75, hlavní jídla 310, přílohy 78, svačiny 65, saláty 53, dezerty 66, pečení 68, nápoje 45. Podle kuchyně: česká 138, mezinárodní 123, italská 74, americká 59, Blízký východ 46, mexická 42, francouzská 38, indická 36, britská 35, řecká 34, thajská 33, španělská 32, japonská 32, čínská 31, korejská 29, vietnamská 24, maďarská 21.
 
-Podle druhu jídla: snídaně 45, polévky 50, hlavní jídla 189, přílohy 41, svačiny 35, saláty 28, dezerty 34, pečení 40, nápoje 27.
 
 Pořadí v souborech určuje číslo receptu v kuchařce („No. 001“ na dlaždici). Nové recepty proto patří na konec posledního souboru nebo do nového, ať se čísla nemění.
 
@@ -269,7 +276,7 @@ Dole v Nastavení a v patičce stránky pro počítač je „Made by ⭐ Hrot an
 - `js/recipes.js` výpočty z receptů; `js/foods.js` suroviny; `js/units.js` jednotky; `js/store.js` úložiště; `js/i18n.js` všechny texty (CS + EN)
 - `data/` knihovna receptů
 - `fonts/` Fraunces (proměnné, i kurzíva), OFL, licence vedle; zmenšené `tools/fonts.py` na to, co Panev používá (váhy 300–700, optická velikost do 72, latinka a středoevropská písmena: 506 KB → 308 KB, celá offline kopie po kompresi 903 KB → 735 KB), `vendor/qrcode.js` (qrcode-generator, MIT)
-- `brand/` logo a ikona jako SVG a `brand/logo.json` (křivky písmen „panev“ a tečka), z něj se vše generuje: `node tools/make-icons.cjs` (Playwright) udělá `brand/*.svg` i všechny ikony v `icons/`
+- `brand/` logo a ikona jako SVG a `brand/logo.json` (pánev-„p“ a křivky písmen „anev“), z něj se vše generuje: `node tools/make-icons.cjs` (Playwright) udělá `brand/*.svg` i všechny ikony v `icons/`
 - `server/` komunitní server (Cloudflare Worker `worker.js` + D1 `schema.sql`) a server minutek (`timers.js`, Worker `panev-push` s Durable Objectem)
 - `tools/` kontroly (viz níže), `docs/zadani.md` původní zadání
 
@@ -296,7 +303,7 @@ Design jako **tištěná kuchařka**: ostré rohy, tenké linky místo stínů, 
 
 Žádná zelená. Tón: kamarád v kuchyni.
 
-**Logo** je slovo **„panev.“** psané kurzívou Fraunces (tučná, opsz 144, SOFT 50, WONK 1), převedené na křivky, takže nezávisí na písmu. Tečka za slovem je žloutek: žlutý kruh v kroužku barvy písma, jako hotová věta v kuchařce. V aplikaci má písmo barvu podle vzhledu (`--logo`), žloutek je vždycky `#FFC23A`. Ikona aplikace je krémové kurzivní „p.“ se žloutkem na Litině (zaoblený čtverec; maskovatelná verze je menší, aby se vešla do kruhu). Zdroj je `brand/logo.json`, `LOGO()` a `PANMARK()` v `js/core.js` a animace v `index.html` z něj vycházejí.
+**Logo** je slovo **„panev“**, ve kterém je **„p“ pánev při pohledu shora**: kruh je okraj litinové pánve, nožička „p“ je rukojeť (skloněná jako kurzíva, s dírkou na pověšení) a v pánvi je volské oko (bílek barvy písma, žloutek `#FFC23A`). Za ním „anev“ kurzívou Fraunces (tučná, opsz 144, SOFT 50, WONK 1), převedené na křivky, takže nezávisí na písmu. V aplikaci má logo barvu podle vzhledu (`--logo`), žloutek je vždycky `#FFC23A`. Ikona aplikace je krémová pánev-„p“ s volským okem na Litině (zaoblený čtverec; maskovatelná verze je menší, aby se vešla do kruhu). Zdroj je `brand/logo.json` (část `pan`: rukojeť, okraj, bílek, žloutek). Z něj vychází `node tools/make-icons.cjs` (všechny ikony a `brand/*.svg`), `LOGO()` a `PANMARK()` v `js/core.js` i úvodní animace v `index.html`.
 
 ## Vývoj a testy
 
@@ -341,6 +348,10 @@ node tools/features.cjs
 ```
 
 ```bash
+node tools/shoppick.cjs
+```
+
+```bash
 node tools/find-eval.mjs
 ```
 
@@ -374,6 +385,15 @@ Když víc lidí změní recept z knihovny podobně, změní se pro všechny.
 4. **Aplikace** stahuje schválené změny nejvýš dvakrát denně (4 s po startu) a použije je od další obrazovky: vynechaná surovina se stane nepovinnou (kroky se o ní dál zmiňují), množství se přepočítá, přidaná surovina jde na konec. V detailu je vidět, co komunita změnila, a „Zobrazit původní“.
 
 Nasazení serveru: vytvořit D1 databázi a spustit `server/schema.sql`, nahrát `server/worker.js` s vazbou `DB` na databázi a tajnou proměnnou `SALT` (náhodný řetězec; když se změní, staré hlasy se už nespárují s lidmi) a zapnout workers.dev. Povolené původy (CORS) jsou v `ORIGINS` ve workeru.
+
+## Recepty od lidí
+
+Kdo napíše vlastní recept, nebo recept z knihovny hodně předělá, může ho nabídnout ostatním. Ostatní ho uvidí s označením, že je od uživatele a ne oficiální z Panve, a můžou říct, jestli ho chtějí. Když ho odmítne hodně lidí, zmizí všem a zůstane jen autorovi.
+
+1. **Nabídnutí** (editor, přepínač „Nabídnout ostatním v Panvi“; jen když je zapnutá funkce Recepty od lidí): u nového receptu je zapnutý, u kopie receptu z knihovny jen při **velké změně** (jiný název, jiný počet kroků, nebo aspoň 3 suroviny vyměněné, přidané či vynechané; `bigChange` v `js/people.js`). Malá úprava jde jen jako komunitní změna (viz výš). Volba se pamatuje u receptu. Při uložení jde na server celý recept (název, suroviny, postup, tip, `from`) a náhodné číslo instalace, bez jména. Server vrátí id (`sid`), které si recept nechá; další uložení recept na serveru nahradí. Vypnutí přepínače nebo smazání receptu ho ze serveru stáhne (smazání jde vrátit, pak se nabídne znovu). Autor u receptu vidí „Nabídnuto ostatním“, nebo „Ostatní ho odmítli, takže teď ho máš jen ty“.
+2. **Co vidí ostatní:** aplikace stáhne seznam nejvýš jednou za 3 hodiny (5 s po startu, hned po zapnutí funkce) a každý recept pročistí stejně jako recept z odkazu (`clean` v `js/share.js`). Recepty od lidí mají id `p-<id>`, objeví se v hledání, ve filtrech, v plánu, v řadě „Od lidí“ na hlavní obrazovce (nejnovější), ne v „Receptu dne“, Rychlovkách ani Klasikách. Dlaždice má místo čísla „Od lidí“ a čárkovaný rámeček, detail nahoře rámeček „Od uživatele, není oficiální z Panve. Napsal ho někdo, kdo Panev používá; nikdo z Panve ho nekontroloval.“, u předělaného receptu odkaz na originál, počty hlasů a tlačítka **V pořádku** a **Nechci ho**. „Nechci ho“ recept na tom telefonu hned skryje (s Vrátit). Ve „Pro tebe“ jsou recepty od lidí trochu níž, víc schválené výš.
+3. **Server** (stejný Worker `panev-community`, tabulky `shared` a `judg` v D1): `POST /v1/recipes` (max. 40 kB, 10 nových receptů za den z jedné adresy, recept se ořeže na to, co recept může mít: `shrink`), `POST /v1/recipes/del` (jen autor podle čísla instalace), `POST /v1/judge` (`1` / `-1` / `0`, jeden hlas na člověka podle osoleného hashe IP, autor o svém nehlasuje, max. 300 hlasů za den), `GET /v1/recipes` (nejnovějších 400, mezipaměť 5 minut, každá změna ji smaže). **Pravidlo:** recept zmizí, když ho odmítne aspoň **5 lidí** a zároveň tvoří aspoň **dvě třetiny** všech hlasů (`rejected`). Pak ho server natrvalo vyřadí (`gone = 1`) a nikomu ho už nepošle; autorovi zůstane v telefonu jako jeho vlastní recept. Server ho pak ani nepřijme zpátky.
+4. **Testy:** `node tools/community.mjs` zkouší `shrink` a `rejected` bez serveru, `node tools/people.cjs` celý postup naostro (tři telefony, nabídnout, uvidět, schválit, odmítnout, vypnout, smazat; zapíše a zase stáhne jeden testovací recept).
 
 ## Minutky na zamčeném telefonu
 

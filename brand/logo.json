@@ -1,5 +1,5 @@
 {
- "_": "Logo Panev: „panev.“ ve Fraunces Italic (SIL OFL 1.1; wght 700, opsz 144, SOFT 50, WONK 1) převedené na křivky; tečka je žloutek. Souřadnice: účaří y=0, osa y dolů. Zdroj pro tools/make-icons.cjs.",
+ "_": "Logo Panev: „p“ je pánev s volským okem (viz pan), za ním „anev“ ve Fraunces Italic (SIL OFL 1.1; wght 700, opsz 144, SOFT 50, WONK 1) převedené na křivky. Souřadnice: účaří y=0, osa y dolů. Zdroj pro tools/make-icons.cjs, LOGO a PANMARK v js/core.js a úvodní animaci v index.html. Starší „p“ a tečka (glyphs[0], dot) zůstávají jen pro historii.",
  "glyphs": [
   {
    "g": "p",
@@ -34,5 +34,34 @@
   5846,
   1560
  ],
- "pInkRight": 981
+ "pInkRight": 981,
+ "pan": {
+  "_": "„p“ je pánev shora: kruh (okraj litinové pánve), nožička je rukojeť s dírkou na pověšení, v pánvi volské oko. Kreslí se barvou písma (rukojeť a kruh evenodd), žloutek Žloutkem.",
+  "handle": "M216 -897L-137 423A66 66 0 0 0 -10 457L344 -863A66 66 0 0 0 216 -897ZM-76 360A24 24 0 1 0 -28 360A24 24 0 1 0 -76 360Z",
+  "ring": "M105 -450A455 455 0 1 0 1015 -450A455 455 0 1 0 105 -450ZM225 -450A335 335 0 1 0 895 -450A335 335 0 1 0 225 -450Z",
+  "white": "M818 -498Q830 -438 811 -382Q792 -326 762 -270Q732 -215 669 -209Q607 -202 545 -197Q484 -191 436 -230Q388 -269 368 -325Q348 -381 336 -441Q323 -501 363 -547Q402 -594 444 -637Q486 -679 547 -676Q607 -673 660 -654Q713 -634 760 -596Q806 -558 818 -498Z",
+  "yolk": {
+   "cx": 598,
+   "cy": -468,
+   "r": 122
+  },
+  "center": [
+   560,
+   -450
+  ],
+  "R": 455,
+  "T": 120,
+  "box": [
+   -140,
+   -946,
+   1015,
+   506
+  ]
+ },
+ "wordViewBox": [
+  -220,
+  -1010,
+  5400,
+  1560
+ ]
 }

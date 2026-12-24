@@ -74,7 +74,7 @@ function editPref(k, after) {
 
 /* ---------- features: each can be switched off ---------- */
 // Grouped as they show up in the app. Voice: reading aloud, then (under it) reading every step by itself and spoken commands.
-const FEAT_ROWS = [["macros", "chart"], ["plan", "cal", ["planFind"]], ["dinner", "clock"], ["voice", "speak", ["voiceAuto", "voiceCmd"]], ["paste", "paste"], ["pan", "pan"], ["listShare", "qr"], ["photos", "cam"], ["season", "leaf"], ["print", "print"]];
+const FEAT_ROWS = [["feel", "sparkle"], ["people", "users"], ["shopPick", "cart"], ["macros", "chart"], ["plan", "cal", ["planFind"]], ["dinner", "clock"], ["voice", "speak", ["voiceAuto", "voiceCmd"]], ["paste", "paste"], ["pan", "pan"], ["listShare", "qr"], ["photos", "cam"], ["season", "leaf"], ["print", "print"]];
 function featRows() {
   const tg = (f, sub) => {
     const na = (f === "voice" || f === "voiceAuto") && !canSpeak() ? "voiceNo" : f === "voiceCmd" && !canListen() ? "voiceCmdNo" : "";
@@ -122,7 +122,7 @@ export function renderSettings(nav, sub) {
   app.querySelectorAll("[data-un]").forEach(b => b.onclick = () => { ST.units = b.dataset.un; saveST(); re(); });
   app.querySelectorAll("[data-fn]").forEach(b => b.onclick = () => { ST.font = b.dataset.fn; saveST(); applyLook(); re(); });
   app.querySelectorAll("[data-ft]").forEach(b => b.onclick = () => {
-    const f = b.dataset.ft; ST.feat[f] = !ST.feat[f]; saveST(); re();
+    const f = b.dataset.ft; ST.feat[f] = !ST.feat[f]; saveST(); dispatchEvent(new Event("panev:feat")); re();
     if (f === "voice" && ST.feat.voice && canSpeak()) speak(t("voiceHello"));
   });
   const vt = $("#voice-test"); if (vt) vt.onclick = () => { if (!speak(t("voiceHello"))) toast(t("voiceNone")); };

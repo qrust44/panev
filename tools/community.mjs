@@ -1,6 +1,6 @@
 // Checks the community server's counting (server/worker.js, aggregate) without a server:
 //   node tools/community.mjs
-import { aggregate, FAMILIES } from "../server/worker.js";
+import { aggregate, FAMILIES, shrink, rejected } from "../server/worker.js";
 import { FOODS } from "../js/foods.js";
 let fails = 0;
 const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if (!c) fails++; };
@@ -20,5 +20,12 @@ ok(JSON.stringify(run([["a", ["-onion", "+red_onion:1:pc"]], ["b", ["-onion", "+
 ok(JSON.stringify(run([["a", ["~salt:1.5"]], ["b", ["~salt:1.5"]], ["c", ["~salt:1.5"]], ["d", ["~salt:0.5"]], ["e", ["~salt:0.5"]], ["f", []]])) === '["~salt:1.5"]', "more beats less when more people want it");
 ok(JSON.stringify(run([["a", ["~salt:1.5"]], ["b", ["~salt:1.5"]], ["c", ["~salt:1.5"]], ["d", []], ["e", []], ["f", []], ["g", []]])) === "[]", "fewer than half of the editors: nothing changes");
 ok(JSON.stringify(run([["a", ["+parmesan:20:g"]], ["b", ["+basil:5:g"]], ["c", ["+cumin:1:tsp"]]])) === "[]", "unrelated additions don't add up");
+
+// Recipes from people: what the server keeps, and when a recipe is gone for everyone.
+ok(rejected(0, 5) && rejected(2, 5) && !rejected(3, 5) && !rejected(0, 4), "gone at 5 rejections that are two thirds of the votes");
+const kept = shrink({ n: "<b>x</b>", s: 999, m: "evil", i: [{ f: "egg", q: 2, u: "pc" }, { f: "DROP TABLE", q: 1 }, { name: "a".repeat(500), q: -4, u: "kg" }], st: [["s".repeat(5000), null, 99999]], from: "../x", extra: 1 });
+ok(kept.s === 40 && kept.m === "main" && kept.n[0] === "<b>x</b>" && kept.i.length === 2 && kept.i[0].f === "egg", "shrink keeps shape (unknown food ids dropped, text kept as text for the app to escape)");
+ok(kept.i[1].name.length === 80 && kept.i[1].q === 0 && kept.i[1].u === "g" && kept.st[0][0].length === 2000 && kept.st[0][2] === 1440 && !kept.from && !("extra" in kept), "shrink cuts sizes and drops the unknown");
+ok(shrink({ n: "", i: [{ f: "egg" }], st: [["a"]] }) === null && shrink({ n: "x", i: [], st: [["a"]] }) === null && shrink(null) === null, "shrink refuses an empty recipe");
 console.log(fails ? fails + " FAILED" : "ALL OK");
 process.exit(fails ? 1 : 0);

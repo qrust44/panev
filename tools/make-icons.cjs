@@ -1,36 +1,34 @@
-// Ikony a SVG značky z brand/logo.json („panev.“, tečka je žloutek).
+// Ikony a SVG značky z brand/logo.json („p“ je pánev s volským okem, za ní „anev“).
 // Spuštění z kořene repa: node tools/make-icons.cjs   (potřebuje Playwright s Chromiem)
 const fs = require("fs"), path = require("path");
 const { chromium } = require("playwright");
 const ROOT = path.join(__dirname, "..");
 const L = JSON.parse(fs.readFileSync(path.join(ROOT, "brand/logo.json"), "utf8"));
 const LITINA = "#1F1A17", MOUKA = "#F7F1E8", BILEK = "#FFF8EC", PAPRIKA = "#E4572E", ZLOUTEK = "#FFC23A";
-const { cx, cy, r, ring } = L.dot;
 
-// Slovo „panev.“: písmena, kolem žloutku kroužek v barvě písma.
+// „p“ jako pánev s volským okem (L.pan), barvou písma; žloutek Žloutkem.
+const pan = (ink) => `<path fill="${ink}" fill-rule="evenodd" d="${L.pan.handle}"/><path fill="${ink}" fill-rule="evenodd" d="${L.pan.ring}"/><path fill="${ink}" d="${L.pan.white}"/>` +
+  `<circle cx="${L.pan.yolk.cx}" cy="${L.pan.yolk.cy}" r="${L.pan.yolk.r}" fill="${ZLOUTEK}"/>`;
+// Slovo „panev“: pánev a za ní „anev“.
 const word = (ink) => {
-  const [x, y, w, h] = L.viewBox;
+  const [x, y, w, h] = L.wordViewBox;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" role="img" aria-label="panev">` +
-    `<path fill="${ink}" d="${L.glyphs.map(g => g.d).join(" ")}"/>` +
-    `<circle cx="${cx}" cy="${cy}" r="${r + ring}" fill="${ink}"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="${ZLOUTEK}"/></svg>`;
+    pan(ink) + `<path fill="${ink}" d="${L.glyphs.slice(1).map(g => g.d).join(" ")}"/></svg>`;
 };
-// Ikona: na litině krémové kurzivní „p.“, žloutek v krémovém kroužku.
+// Ikona: na litině krémová pánev-„p“ s volským okem.
 // fill = kolik šířky čtverce zabere značka (u maskovatelné menší, aby se vešla do bezpečného kruhu).
-function icon(fill = 0.66, rounded = true) {
-  const p = L.glyphs[0];
-  const dx = L.pInkRight + 84 + r + ring;          // střed tečky za „p“ (stejná mezera jako za „v“)
-  const x0 = -194, x1 = dx + r + ring, y0 = -1075, y1 = 474;
-  const s = (512 * fill) / (x1 - x0);
-  const tx = 256 - s * (x0 + x1) / 2, ty = 256 - s * (y0 + y1) / 2;
+function icon(fill = 0.7, rounded = true) {
+  const [x0, y0, x1, y1] = L.pan.box;
+  const s = (512 * fill) / Math.max(x1 - x0, y1 - y0);
+  // Centred on what the eye weighs: a little towards the pan, away from the thin handle.
+  const tx = 256 - s * ((x0 + x1) / 2 + 70), ty = 256 - s * ((y0 + y1) / 2 - 30);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">` +
     `<rect width="512" height="512"${rounded ? ' rx="112"' : ""} fill="${LITINA}"/>` +
-    `<g transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)}) scale(${s.toFixed(5)})">` +
-    `<path fill="${MOUKA}" d="${p.d}"/><circle cx="${dx}" cy="${cy}" r="${r + ring}" fill="${MOUKA}"/>` +
-    `<circle cx="${dx}" cy="${cy}" r="${r}" fill="${ZLOUTEK}"/></g></svg>`;
+    `<g transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)}) scale(${s.toFixed(5)})">${pan(MOUKA)}</g></svg>`;
 }
 const w = (f, s) => fs.writeFileSync(path.join(ROOT, f), s + "\n");
 w("brand/ikona.svg", icon());
-w("icons/favicon.svg", icon(0.74));
+w("icons/favicon.svg", icon(0.8));
 w("brand/logo-na-svetlem.svg", word(LITINA));
 w("brand/logo-na-tmavem.svg", word(MOUKA));
 w("brand/logo-na-paprice.svg", word(BILEK));
@@ -43,13 +41,13 @@ w("brand/logo-na-paprice.svg", word(BILEK));
     await pg.setContent(`<style>html,body{margin:0;background:transparent}svg{display:block;width:${size}px;height:${size}px}</style>${s}`);
     await pg.screenshot({ path: path.join(ROOT, file), omitBackground: true });
   };
-  await shot(icon(0.74), 32, "icons/favicon-32.png");
-  await shot(icon(0.72), 64, "icons/favicon-64.png");
+  await shot(icon(0.8), 32, "icons/favicon-32.png");
+  await shot(icon(0.78), 64, "icons/favicon-64.png");
   await shot(icon(), 180, "icons/favicon-180.png");
   await shot(icon(), 180, "icons/apple-touch-icon.png", false);
   await shot(icon(), 192, "icons/icon-192.png");
   await shot(icon(), 512, "icons/icon-512.png");
-  await shot(icon(0.5, false), 512, "icons/maskable-512.png", false);
+  await shot(icon(0.56, false), 512, "icons/maskable-512.png", false);
   await b.close();
   console.log("hotovo: brand/*.svg, icons/*");
 })();

@@ -57,7 +57,7 @@ svg{flex:none}
 /* the typewriter voice: labels, amounts, buttons */
 .k,.ck-k,.meta,.badge-d,.chip,.pill,.btn,.seg button,.nav a,.sortb,.link,.tbadge,.rt small,.hcard small,.sgrp h2,.sgrp h3,.fld>span,.hhead,.tl,.wake,.url,.count{font-family:var(--serif);font-variant-numeric:lining-nums tabular-nums}
 
-#app{max-width:560px;margin:0 auto;min-height:100svh}
+#app{max-width:560px;overflow-x:clip;margin:0 auto;min-height:100svh}
 .page{padding:calc(var(--safe-t) + 12px) 20px calc(var(--safe-b) + 104px);display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-content:start}
 .page.detail,.page.editor,.page.ob{padding-bottom:calc(var(--safe-b) + 40px)}
 
@@ -71,7 +71,6 @@ svg{flex:none}
 [data-look=dark] .btn.armed{background:var(--litina);border-color:var(--litina)}
 .btn.small{min-height:42px;font-size:12.5px;width:auto;padding:0 14px}
 .btn.bmc{background:var(--yolk);border-color:var(--yolk);color:var(--litina)}
-.btn:active{transform:translate(1px,1px)}
 .btn[disabled]{opacity:.4;pointer-events:none}
 .link{background:none;border:0;color:var(--markt);font-weight:600;font-size:13px;letter-spacing:.03em;padding:10px 2px;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px;display:inline-flex;align-items:center;gap:6px}
 .link svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
@@ -684,3 +683,47 @@ body.deskmode #app{max-width:none}
 .mac{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:3px;font-size:13px;line-height:1.35;color:var(--mut);font-style:normal}
 .mac i{font-style:normal;white-space:nowrap;display:inline}.hcard .mac b,.rt .mac b,.mac b{display:inline;color:var(--ink);font-weight:600;font-style:normal;line-height:inherit;font-size:inherit}
 .hcard .mac{gap:0 8px;font-size:12.5px}
+
+/* Feel (Settings → Features): what you tap gives way, screens slide in. js/feel.js adds .prs while a finger is
+   down (at least 120 ms, so a quick tap shows) and .enter / .enter-back on a new screen. */
+body.feel :is(button,a[href],label,summary,[role=button],[role=switch],select){transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .16s,background-color .2s,color .2s,border-color .2s,opacity .2s}
+body.feel .prs{transform:scale(.965);box-shadow:inset 0 0 0 999px color-mix(in srgb,currentColor 9%,transparent);transition-duration:.06s}
+body.feel :is(.btn,.chip).prs{transform:scale(.97) translateY(1px)}
+body.feel :is(.rrow>a,.ings li button,.tglrow,.nav a,.card a,.link).prs{transform:none;box-shadow:inset 0 0 0 999px color-mix(in srgb,var(--ink) 7%,transparent)}
+body.feel .nav a.prs svg{transform:scale(.86)}
+body.feel .nav a svg{transition:transform .16s cubic-bezier(.2,.8,.2,1)}
+body.feel :is(.fav,.icon).prs{transform:scale(.84)}
+body.feel .pop svg{animation:fav-pop .38s cubic-bezier(.2,1.6,.4,1)}
+@keyframes fav-pop{0%{transform:scale(.6)}60%{transform:scale(1.22)}100%{transform:scale(1)}}
+body.feel .ings .ck,body.feel .ings .nm,body.feel .ings .am{transition:background-color .18s,opacity .25s,text-decoration-color .25s}
+body.feel .ings li.tk .ck svg{animation:tick .26s cubic-bezier(.2,1.4,.4,1)}
+@keyframes tick{0%{transform:scale(.3)}100%{transform:scale(1)}}
+body.feel .chip[aria-pressed=true]{animation:chip-on .22s cubic-bezier(.2,1.4,.4,1)}
+@keyframes chip-on{0%{transform:scale(.94)}100%{transform:scale(1)}}
+body.feel .tgl i{transition:transform .22s cubic-bezier(.2,1.5,.4,1),background-color .2s}
+.page.enter{animation:pg-in .26s cubic-bezier(.2,.8,.2,1)}
+.page.enter-back{animation:pg-back .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes pg-in{0%{opacity:0;transform:translateX(18px)}100%{opacity:1;transform:none}}
+@keyframes pg-back{0%{opacity:0;transform:translateX(-14px)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){body.feel .prs,body.feel :is(.btn,.chip,.fav,.icon).prs{transform:none}body.feel .pop svg,body.feel .ings li.tk .ck svg,body.feel .chip[aria-pressed=true],.page.enter,.page.enter-back{animation:none}}
+
+/* Recipes from people: plainly not Panev's own. */
+.tile.ppl{background:transparent;border:1.5px dashed var(--rule);color:var(--ink)}
+.pplbox{border:1.5px dashed var(--rule);padding:12px 14px;margin:4px 0 14px;display:grid;gap:8px}
+.pplbox p{margin:0;font-size:15px}.pplbox p b{font-weight:700}
+.pplbox .row2{gap:8px}.pplbox .btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pplown{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut);margin:0 0 12px}
+.pplown svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;flex:none}.pplown.gone{color:var(--markt)}
+.pubrow{margin-top:18px}
+.rowsub{margin:-6px 0 8px}
+
+/* Choose what to buy (detail → To shopping list) */
+.spick{list-style:none;margin:0;padding:0}
+.spick li{border-bottom:1px dotted var(--line)}
+.spick label{display:flex;align-items:center;gap:12px;padding:11px 0;cursor:pointer}
+.spick input{width:22px;height:22px;flex:none;accent-color:var(--ink);margin:0}
+.spick .nm{flex:1}.spick .nm small{color:var(--mut);font-style:italic}.spick .am{color:var(--mut);font-size:15px;white-space:nowrap}
+.spick label:has(input:not(:checked)) .nm,.spick label:has(input:not(:checked)) .am{opacity:.45;text-decoration:line-through}
+.spalt{display:flex;align-items:center;gap:6px;margin:-4px 0 10px 34px;font-size:14px;color:var(--mut);background:none;border:1px dashed var(--rule);padding:6px 10px;text-align:left}
+.spalt svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;flex:none}
+.spalt[aria-pressed=true]{background:var(--ink);color:var(--bg);border-style:solid}.spalt[aria-pressed=true] svg{transform:rotate(45deg)}

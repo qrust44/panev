@@ -3,7 +3,8 @@ import { $, app, esc, uid, IC, t, getLang, S, FOODS, norm, ST, byId, name, toast
 import { makePhoto, pickImage, savePhoto, dropPhoto } from "./photo.js";
 import { AISLES } from "./foods.js";
 import { stepText } from "./units.js";
-import { shareEdit } from "./community.js";
+import { shareEdit, ORIG } from "./community.js";
+import { offer, withdraw, bigChange, pplOn } from "./people.js";
 import { rank, matchFood } from "./match.js";
 
 const UNIT_OPTS = ["g", "ml", "pc", "tbsp", "tsp", "pinch", "tt"];
@@ -19,7 +20,9 @@ function fromRecipe(r, copy) {
     steps: r.steps.map(s => ({ text: stepText(L2(s.t), lang, ST.units), min: s.min || "" })),
     diet: r.diet || [],
     // A copy remembers which library recipe it came from, so the change can be shared (see community.js).
-    from: copy ? (r.own ? r.from : (r.orig || r).id) : r.from
+    from: copy ? (r.own ? r.from : (r.orig || r).id) : r.from,
+    // Offered to others (js/people.js): what you chose last time; null = decide by the kind of change.
+    pub: copy ? null : (r.pub ?? null), sid: copy ? null : r.sid || null
   };
 }
 const blank = () => ({ id: "u-" + uid(), name: "", s: ST.serv || 2, t: 30, d: 1, m: "main", c: "", ings: [{ f: "", name: "", q: "", u: "g" }], steps: [{ text: "", min: "" }], diet: [] });
@@ -60,11 +63,20 @@ export function renderEditor(arg) {
       <label class="tmin">${IC.timer}<span>${t("edTimer")}</span><input class="st-m" type="number" inputmode="numeric" min="0" max="600" value="${s.min}" placeholder="–"> min</label></div>
       <button class="icon sm" data-rms="${i}" aria-label="${t("remove")}">${IC.x}</button></li>`).join("")}</ol>
     <button class="btn ghost small" id="ed-adds">${IC.plus}${t("edAddStep")}</button>
-    <p class="small">${t("edPrivate")}</p>
+    ${pplOn() ? `<div class="tglrow pubrow"><span><span><b>${t("pubT")}</b><small>${t("pubS")}</small></span></span><button class="tgl" id="ed-pub" role="switch" aria-checked="${pubOf(d)}" aria-label="${t("pubT")}"><i></i></button></div>` : ""}
+    <p class="small">${t(pplOn() ? "edPrivatePpl" : "edPrivate")}</p>
   </div>`;
   bind(arg);
 }
 
+// Offer it to others? Your last choice; otherwise yes for a new recipe or a big change of a library one, and no
+// for a small tweak (that goes only as a community change).
+function pubOf(d) {
+  if (typeof d.pub === "boolean") return d.pub;
+  if (!d.from) return true;
+  const base = ORIG[d.from];
+  return bigChange(base, { n: [d.name], st: d.steps.filter(s => s.text), i: d.ings.filter(g => g.name) });
+}
 // The photo as it will be saved: a new one, none (removed) or the one the recipe has.
 const curPhoto = d => d.photo === null ? null : d.photo || photoOf(d.id);
 function photoBlock(d) {
@@ -112,6 +124,7 @@ function bind(arg) {
   const phx = $("#ed-phx"); if (phx) phx.onclick = () => { readForm(); draft.photo = null; redraw(); };
   $("#ed-pick").onclick = () => { readForm(); openPicker(arg); };
   $("#ed-addi").onclick = () => { readForm(); draft.ings.push({ f: "", name: "", q: "", u: "g" }); renderEditor(arg); app.querySelector(".edings li:last-child .ing-n")?.focus(); };
+  $("#ed-pub") && ($("#ed-pub").onclick = e => { draft.pub = !pubOf(draft); e.currentTarget.setAttribute("aria-checked", draft.pub); });
   $("#ed-adds").onclick = () => { readForm(); draft.steps.push({ text: "", min: "" }); renderEditor(arg); app.querySelector(".edsteps li:last-child textarea")?.focus(); };
   app.querySelectorAll("[data-rmi]").forEach(b => b.onclick = () => { readForm(); draft.ings.splice(+b.dataset.rmi, 1); if (!draft.ings.length) draft.ings.push({ f: "", name: "", q: "", u: "g" }); redraw(); });
   app.querySelectorAll("[data-rms]").forEach(b => b.onclick = () => { readForm(); draft.steps.splice(+b.dataset.rms, 1); if (!draft.steps.length) draft.steps.push({ text: "", min: "" }); redraw(); });
@@ -156,8 +169,12 @@ function bind(arg) {
     const raw = { id: d.id, own: 1, n: [d.name, d.name], s: d.s, t: d.t, d: d.d, m: d.m, c: d.c || "", k: "", diet: d.diet,
       i: ings.map(g => g.f ? { f: g.f, q: g.q, u: g.u, opt: !!g.opt } : { name: g.name, q: g.q, u: g.u }), st: steps.map(s => [s.text, s.text, +s.min || 0]), ...(d.from ? { from: d.from } : {}) };
     if (d.from) shareEdit(d.from, { s: raw.s, ings: raw.i.map(g => ({ ...g, q: g.q === "" || g.q == null ? null : +g.q })) });
+    const before = ownRaw().find(x => x.id === raw.id), pub = pplOn() ? pubOf(d) : !!before?.pub;
+    if (before?.sid) { raw.sid = before.sid; if (before.gone) raw.gone = 1; }
+    raw.pub = pub;
     const all = ownRaw().filter(x => x.id !== raw.id);
     S.set("own", [raw, ...all]);
+    if (pplOn()) { if (pub && !raw.gone) offer(raw); else if (!pub && raw.sid && !raw.gone) withdraw(raw.sid); }
     if (d.photo === null) dropPhoto(raw.id); else if (d.photo) savePhoto(raw.id, d.photo);
     draft = null; draftKey = null;
     toast(t("edSaved"));

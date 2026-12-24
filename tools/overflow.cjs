@@ -11,7 +11,7 @@ const BASE = process.env.BASE || "http://localhost:8765/";
   const LIB = await p.evaluate(async () => (await import("/js/recipes.js")).LIB.map(r => r.id));
   for (const r of LIB) { await p.goto(BASE + "#/r/" + r); await p.waitForTimeout(60); const w = await p.evaluate(() => [document.documentElement.scrollWidth, 320]); if (w[0] > w[1]) { bad++; console.log("✗ recipe", r); } }
   console.log("✓ checked", LIB.length, "recipes");
-  await p.click("#toshop"); await p.goto(BASE + "#/r/svickova"); await p.waitForTimeout(200); await p.click("#toshop");
+  await p.click("#toshop"); await p.waitForTimeout(300); await check("shop pick sheet"); await p.click("#sp-ok"); await p.goto(BASE + "#/r/svickova"); await p.waitForTimeout(200); await p.click("#toshop"); await p.waitForTimeout(300); await p.click("#sp-ok");
   for (const h of ["#/", "#/mine", "#/shop", "#/settings", "#/edit/new"]) { await p.goto(BASE + h); await p.waitForTimeout(300); await check(h); }
   await p.goto(BASE + "#/r/svickova"); await p.waitForTimeout(200); await p.click("#cook"); await p.waitForTimeout(300); await check("cook");
   for (let i = 0; i < 8; i++) { const n = await p.$("#ck-next"); if (!n) break; await n.click(); await p.waitForTimeout(120); await check("cook step " + (i + 2)); }
