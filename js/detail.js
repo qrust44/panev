@@ -125,7 +125,7 @@ export function renderDetail(id) {
       <button class="icon" id="share" aria-label="${t("share")}">${IC.share}</button>
       <button class="icon" id="more" aria-label="${t("more")}">${IC.dots}</button></header>
     <div class="hero">${tile(r, "hero")}<div><h1>${esc(name(r))}</h1>
-      <p class="meta"><span>${IC.clock}${fmtTime(r.t)}</span><span>${IC.flame}${t("diff_" + r.d)}</span>${r.c ? `<span>${IC.globe}${t("c_" + r.c)}</span>` : ""}</p></div></div>
+      <p class="meta"><span>${IC.clock}${fmtTime(r.t)}</span><span>${IC.flame}${t("diff_" + r.d)}</span>${r.c ? `<span>${IC.globe}${t("c_" + r.c)}</span>` : ""}${feat("macros") ? "" : `<span class="kc">${nf(N.kcal)} kcal</span>`}</p></div></div>
     ${r.ppl ? pplNote(r) : r.own && r.sid && feat("people") ? `<p class="pplown${r.gone ? " gone" : ""}">${IC.users}<span>${t(r.gone ? "pplGone" : "pplShared")}</span></p>` : ""}
     ${badges.length ? `<div class="badges">${badges.map(b => `<span class="badge-d">${t("p_" + b)}</span>`).join("")}</div>` : ""}
     ${warn.length ? `<div class="msg warn">${warn.map(w => `<span>${esc(w)}</span>`).join("")}</div>` : ""}
@@ -135,10 +135,10 @@ export function renderDetail(id) {
       <button class="btn pap" id="cook">${IC.pan}${t("startCooking")}</button>
       <div class="row2"><button class="btn ghost" id="toshop">${IC.cart}${t("toShop")}</button>${ST.sousto ? `<button class="btn ghost" id="sousto">${IC.ext}${t("toSousto")}</button>` : ""}</div>
     </div>
-    <section class="card nut"><div class="nk"><b>${nf(N.kcal)}</b><span>kcal<br>${t("perServing")}</span></div>
+    ${feat("macros") ? `<section class="card nut"><div class="nk"><b>${nf(N.kcal)}</b><span>kcal<br>${t("perServing")}</span></div>
       <div class="nm3"><span><b>${nf(N.p)} g</b>${t("protein")}</span><span><b>${nf(N.c)} g</b>${t("carbs")}</span><span><b>${nf(N.f)} g</b>${t("fat")}</span></div>
       <div class="nsm">${t("fiber")} ${nf(N.fib, 1)} g · ${t("sugar")} ${nf(N.sug, 1)} g · ${t("salt")} ${nf(N.salt, 1)} g${r.portion ? ` · ${t("portion")} ~${nf(r.portion)} g` : ""}</div>
-      <p class="small">${t("nutNote")}</p>${nutGuess(r)}</section>
+      <p class="small">${t("nutNote")}</p></section>` : ""}${nutGuess(r)}
     <section class="ingsec"><div class="sech"><h2>${t("ingredients")}</h2><button class="sech-b" id="adjust2">${IC.edit}${t(r.own ? "editIngs" : "adjustIngs")}</button></div>${cm ? commNote(r, cm, showOrig) : ""}${ingGroups(r).map((grp, gi) => `${gi ? `<h3 class="ingsub">${t("ingsExtra")}</h3>` : ""}<ul class="ings">${grp.map(i => { const g = r.ings[i], l = ingLine(g, k), sub = !g.opt && SUBS[g.f]; return `<li class="${avoid.has(i) ? "avoid" : ""} ${tk.has(i) ? "tk" : ""}"><button data-tk="${i}" aria-pressed="${tk.has(i)}"><span class="ck">${IC.check}</span><span class="nm">${esc(l.label)}${g.opt ? ` <small>(${t("optional")})</small>` : ""}${g.fry ? ` <small>(${t("forFrying")})</small>` : ""}${avoid.has(i) ? ` <small class="av">${t("youAvoid")}</small>` : ""}</span><span class="am">${esc(l.amount)}</span></button>${sub ? `<button class="altb" data-alt="${i}" aria-expanded="false">${t("swap")}</button><p class="alt" id="alt-${i}" hidden><b>${t("noHave")}</b> ${esc(L2(sub))}</p>` : ""}</li>`; }).join("")}</ul>`).join("")}${r.own ? "" : `<p class="inghint">${t("ingsHint")}</p>`}</section>
     <section class="stepsec"><h2>${t("steps")}</h2><ol class="steps">${r.steps.map((s, i) => `<li><span class="n">${i + 1}</span><p>${esc(stepText(stepOf(r, s, pf.to?.k), getLang(), ST.units))}${s.min ? ` <span class="tbadge">${IC.timer}${fmtTime(s.min)}</span>` : ""}</p></li>`).join("")}</ol></section>
     ${r.x ? `<section class="tip"><b>${t("tip")}</b><p>${esc(L2(r.x))}</p></section>` : ""}

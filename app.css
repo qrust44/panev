@@ -772,3 +772,51 @@ body.feel .tgl i{transition:transform .22s cubic-bezier(.2,1.5,.4,1),background-
 :root:not([data-look=dark]) .hcard .tile.big i{color:#D8CEC4}
 :root:not([data-look=dark]) .hcard .tile.big::after{--pan:#E4572E}
 }
+
+/* Clearer screens, round two (1.16.1): more light surfaces in the dark look, and the colour roles swapped in places
+   (search, servings, the recipe number, the season card, list pages, settings headings) so neighbours never match. */
+:root[data-look=dark] .search:not(.sm){--ink:#1F1A17;--mut:#4F4741;--faint:#6E625A;--line:#E2D5C3;--rule:#1F1A17;--soft:#EFE4D3;--btn:#1F1A17;--btnt:#F7F1E8;--mark:#E4572E;--markt:#B5401C;--bg:#F7F1E8;background:#F7F1E8;color:#1F1A17}
+:root[data-look=dark] .search:not(.sm)>svg{stroke:#B5401C}
+:root[data-look=dark] .detail .servrow{--ink:#1F1A17;--mut:#4F4741;--faint:#6E625A;--line:#E2D5C3;--rule:#1F1A17;--soft:#EFE4D3;--btn:#1F1A17;--btnt:#F7F1E8;--mark:#E4572E;--markt:#B5401C;--bg:#F7F1E8;background:#F7F1E8;color:#1F1A17;border:0;padding:8px 8px 8px 14px}
+:root[data-look=dark] .tile.hero{background:#F7F1E8;border-color:#F7F1E8}
+:root[data-look=dark] .tile.hero b{color:#1F1A17}
+:root[data-look=dark] .tile.hero i{color:#4F4741}
+:root[data-look=dark] .rowsec.season{--ink:#1F1A17;--mut:#4F4741;--faint:#6E625A;--line:#E2D5C3;--rule:#1F1A17;--soft:#EFE4D3;--btn:#1F1A17;--btnt:#F7F1E8;--mark:#E4572E;--markt:#B5401C;--bg:#F7F1E8;background:#F7F1E8;color:#1F1A17;border:0;padding:14px 16px}
+:root[data-look=dark] .rlist{--ink:#1F1A17;--mut:#4F4741;--faint:#6E625A;--line:#E2D5C3;--rule:#1F1A17;--soft:#EFE4D3;--btn:#1F1A17;--btnt:#F7F1E8;--mark:#E4572E;--markt:#B5401C;--bg:#F7F1E8;background:#F7F1E8;color:#1F1A17}
+:root[data-look=dark] .rowsec>h2,:root[data-look=dark] .lhead>h2{display:inline-block;justify-self:start;padding-bottom:3px;border-bottom:3px solid #F7F1E8}
+:root[data-look=dark] .setgrp>h2{display:block;margin:-16px -16px 6px;padding:11px 16px;background:#F7F1E8;color:#1F1A17;border-bottom:0}
+@media(prefers-color-scheme:dark){
+:root:not([data-look=light]) .search:not(.sm){--ink:#1F1A17;--mut:#4F4741;--faint:#6E625A;--line:#E2D5C3;--rule:#1F1A17;--soft:#EFE4D3;--btn:#1F1A17;--btnt:#F7F1E8;--mark:#E4572E;--markt:#B5401C;--bg:#F7F1E8;background:#F7F1E8;color:#1F1A17}
+:root:not([data-look=light]) .search:not(.sm)>svg{stroke:#B5401C}
+:root:not([data-look=light]) .detail .servrow{--ink:#1F1A17;--mut:#4F4741;--faint:#6E625A;--line:#E2D5C3;--rule:#1F1A17;--soft:#EFE4D3;--btn:#1F1A17;--btnt:#F7F1E8;--mark:#E4572E;--markt:#B5401C;--bg:#F7F1E8;background:#F7F1E8;color:#1F1A17;border:0;padding:8px 8px 8px 14px}
+:root:not([data-look=light]) .tile.hero{background:#F7F1E8;border-color:#F7F1E8}
+:root:not([data-look=light]) .tile.hero b{color:#1F1A17}
+:root:not([data-look=light]) .tile.hero i{color:#4F4741}
+:root:not([data-look=light]) .rowsec.season{--ink:#1F1A17;--mut:#4F4741;--faint:#6E625A;--line:#E2D5C3;--rule:#1F1A17;--soft:#EFE4D3;--btn:#1F1A17;--btnt:#F7F1E8;--mark:#E4572E;--markt:#B5401C;--bg:#F7F1E8;background:#F7F1E8;color:#1F1A17;border:0;padding:14px 16px}
+:root:not([data-look=light]) .rlist{--ink:#1F1A17;--mut:#4F4741;--faint:#6E625A;--line:#E2D5C3;--rule:#1F1A17;--soft:#EFE4D3;--btn:#1F1A17;--btnt:#F7F1E8;--mark:#E4572E;--markt:#B5401C;--bg:#F7F1E8;background:#F7F1E8;color:#1F1A17}
+:root:not([data-look=light]) .rowsec>h2,:root:not([data-look=light]) .lhead>h2{display:inline-block;justify-self:start;padding-bottom:3px;border-bottom:3px solid #F7F1E8}
+:root:not([data-look=light]) .setgrp>h2{display:block;margin:-16px -16px 6px;padding:11px 16px;background:#F7F1E8;color:#1F1A17;border-bottom:0}
+}
+:root[data-look=light] .search:not(.sm){background:#F7F1E8;border-bottom:0;padding:0 14px}
+:root[data-look=light] .search:not(.sm)>svg{stroke:#B5401C}
+:root[data-look=light] .detail .servrow{background:#1F1A17;color:#F7F1E8;--ink:#F7F1E8;--rule:#F7F1E8;border:0;padding:8px 8px 8px 14px}
+:root[data-look=light] .detail .servrow>span svg{stroke:#E4572E}
+:root[data-look=light] .tile.hero{background:#1F1A17;border-color:#1F1A17}
+:root[data-look=light] .tile.hero b{color:#F7F1E8}
+:root[data-look=light] .tile.hero i{color:#D8CEC4}
+:root[data-look=light] .rowsec.season{background:#F7F1E8;border:0;padding:14px 16px}
+:root[data-look=light] .rowsec>h2,:root[data-look=light] .lhead>h2{display:inline-block;justify-self:start;padding-bottom:3px;border-bottom:3px solid #E4572E}
+:root[data-look=light] .setgrp>h2{display:block;margin:-16px -16px 6px;padding:11px 16px;background:#1F1A17;color:#F7F1E8;border-bottom:0}
+@media(prefers-color-scheme:light){
+:root:not([data-look=dark]) .search:not(.sm){background:#F7F1E8;border-bottom:0;padding:0 14px}
+:root:not([data-look=dark]) .search:not(.sm)>svg{stroke:#B5401C}
+:root:not([data-look=dark]) .detail .servrow{background:#1F1A17;color:#F7F1E8;--ink:#F7F1E8;--rule:#F7F1E8;border:0;padding:8px 8px 8px 14px}
+:root:not([data-look=dark]) .detail .servrow>span svg{stroke:#E4572E}
+:root:not([data-look=dark]) .tile.hero{background:#1F1A17;border-color:#1F1A17}
+:root:not([data-look=dark]) .tile.hero b{color:#F7F1E8}
+:root:not([data-look=dark]) .tile.hero i{color:#D8CEC4}
+:root:not([data-look=dark]) .rowsec.season{background:#F7F1E8;border:0;padding:14px 16px}
+:root:not([data-look=dark]) .rowsec>h2,:root:not([data-look=dark]) .lhead>h2{display:inline-block;justify-self:start;padding-bottom:3px;border-bottom:3px solid #E4572E}
+:root:not([data-look=dark]) .setgrp>h2{display:block;margin:-16px -16px 6px;padding:11px 16px;background:#1F1A17;color:#F7F1E8;border-bottom:0}
+}
+.rowsec.season .tile.big{background:#1F1A17}.rowsec.season .tile.big b{color:#F7F1E8}.rowsec.season .tile.big i{color:#D8CEC4}.rowsec.season .tile.big::after{--pan:#E4572E}

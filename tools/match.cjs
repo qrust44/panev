@@ -41,7 +41,7 @@ const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if (!c) bad++; };
   await p.fill(".edsteps textarea", "Uvař hrách s cibulí.");
   await p.click("#ed-save"); await wait(600);
   const d = await txt();
-  const kcal = +((await p.textContent(".nut .nk b")) || "0").replace(/\D/g, "");
+  const kcal = +((await p.textContent(".nut .nk b, .meta .kc")) || "0").replace(/\D/g, "");
   ok(kcal > 300, "kalorie se spočítaly: " + kcal + " kcal na porci");
   ok(/Poznáno podle názvu:.*hrách = Žlutý loupaný hrách/.test(d), "detail: Poznáno podle názvu");
   ok(/Nepočítá se \(neznámé\): zrna/.test(d), "detail: Nepočítá se: zrna");

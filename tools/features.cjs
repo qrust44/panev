@@ -255,7 +255,7 @@ const txt = (p, s) => p.$eval(s, e => e.innerText).catch(() => "");
   const ed = await p.evaluate(() => ({ h: location.hash, name: document.querySelector("#ed-name")?.value, ings: document.querySelectorAll(".edings li").length, steps: document.querySelectorAll(".edsteps li").length, msg: !!document.querySelector(".editor .msg") }));
   ok(ed.h === "#/edit/paste" && ed.name === "Palačinky od babičky" && ed.ings === 4 && ed.steps === 2 && ed.msg, "pasted text opens in the editor, ready to check");
   await p.click("#ed-save"); await p.waitForTimeout(500);
-  const kc = parseFloat((await txt(p, ".nk b")).replace(/\s/g, ""));
+  const kc = parseFloat((await txt(p, ".nk b, .meta .kc")).replace(/\s/g, ""));
   ok(/#\/r\/u-/.test(await p.evaluate(() => location.hash)) && kc > 200, `saved as your recipe, with nutrition worked out (${kc} kcal a serving)`);
   await go(p, "mine"); await p.click('[data-mt="own"]'); await p.waitForTimeout(200);
   await p.click("#paste-t"); await p.waitForTimeout(250); await p.fill("#pa-t", "hello"); await p.click("#pa-ok"); await p.waitForTimeout(300);
