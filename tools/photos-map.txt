@@ -1,0 +1,710 @@
+ovesna-kase|Porridge
+overnight-oats|Overnight oats
+livance|cs:Lívance
+americke-palacinky|Pancake
+michana-vejce|Scrambled eggs
+shakshuka|Shakshouka
+avokadovy-toast|Avocado toast
+jogurt-granola|Granola
+chia-puding|Chia pudding
+smoothie-bowl|Smoothie bowl
+francouzsky-toast|French toast
+omeleta-zelenina|Omelette
+tofu-scramble|Tofu scramble
+slanina-vejce|Bacon and eggs
+krupicova-kase|Semolina pudding
+breakfast-burrito|Breakfast burrito
+cesnecka|cs:Česnečka
+kulajda|Kulajda
+kureci-vyvar|Chicken soup
+gulasova-polevka|Goulash
+dynova-polevka|Pumpkin soup
+cockova-polevka|Lentil soup
+bramboracka|cs:Bramboračka
+rajska-polevka|Tomato soup
+minestrone|Minestrone
+cibulacka|French onion soup
+tom-kha-gai|Tom kha kai
+miso-polevka|Miso soup
+gazpacho|Gazpacho
+brokolicova-polevka|Broccoli soup
+hrachova-polevka|Pea soup
+zelnacka|cs:Zelňačka
+kostni-vyvar|Bone broth
+ramen-kure|Ramen
+svickova|Svíčková
+hovezi-gulas|Goulash
+vepro-knedlo-zelo|Vepřo knedlo zelo
+kure-na-paprice|Chicken paprikash
+rizek|Wiener schnitzel
+bramborovy-salat|Potato salad
+spanelsky-ptacek|Rouladen
+segedinsky-gulas|Székely goulash
+smazeny-syr|Smažený sýr
+bramboraky|cs:Bramborák
+ovocne-knedliky|Fruit dumplings
+cocka-na-kyselo|cs:Čočka na kyselo
+houbovy-kuba|cs:Kuba (pokrm)
+sekana|Meatloaf
+plnene-papriky|Stuffed peppers
+karbanatky|Frikadeller
+francouzske-brambory|cs:Francouzské brambory
+langose|Lángos
+carbonara|Carbonara
+bolognese|Bolognese sauce
+aglio-olio|Spaghetti aglio e olio
+pesto-pasta|Pesto
+lasagne|Lasagna
+houbove-rizoto|Risotto
+pizza-margherita|Pizza Margherita
+cacio-e-pepe|Cacio e pepe
+arrabbiata|Arrabbiata sauce
+caprese|Caprese salad
+gnocchi-maslo-salvej|Gnocchi
+puttanesca|Puttanesca
+kure-piccata|Piccata
+tiramisu|Tiramisu
+parmigiana|Parmigiana
+butter-chicken|Butter chicken
+chana-masala|Chana masala
+dal|Dal
+pad-thai|Pad thai
+zelene-kari|Green curry
+kung-pao|Kung Pao chicken
+smazena-ryze|Fried rice
+teriyaki-losos|Teriyaki
+bibimbap|Bibimbap
+bulgogi|Bulgogi
+mapo-tofu|Mapo tofu
+poke-losos|Poke (dish)
+jarni-zavitky|Gỏi cuốn
+nasi-goreng|Nasi goreng
+palak-paneer|Palak paneer
+tikka-masala|Chicken tikka masala
+massaman|Massaman curry
+soba-salat|Sesame noodles
+chili-con-carne|Chili con carne
+chili-sin-carne|Vegetarian chili
+guacamole|Guacamole
+tacos-hovezi|Taco
+burrito-bowl|Burrito bowl
+quesadilla|Quesadilla
+huevos-rancheros|Huevos rancheros
+fajitas|Fajita
+hummus|Hummus
+falafel|Falafel
+recky-salat|Greek salad
+tzatziki|Tzatziki
+souvlaki|Souvlaki
+tabbouleh|Tabbouleh
+baba-ganoush|Baba ghanoush
+ratatouille|Ratatouille
+paella|Paella
+tortilla-espanola|Spanish omelette
+mujaddara|Mujaddara
+shawarma-bowl|Shawarma
+smash-burger|Hamburger
+mac-and-cheese|Macaroni and cheese
+pulled-pork|Pulled pork
+caesar-salat|Caesar salad
+fish-and-chips|Fish and chips
+shepherds-pie|Shepherd's pie
+quiche-lorraine|Quiche
+croque-monsieur|Croque monsieur
+bourguignon|Beef bourguignon
+palacinky|Crêpe
+coleslaw|Coleslaw
+okurkovy-salat|Cucumber salad
+salat-nicoise|Salade niçoise
+salat-kinoa|Quinoa
+pecene-brambory|Roast potatoes
+pecena-zelenina|Roast vegetables
+rizi-bisi|Risi e bisi
+cervene-zeli|Rotkohl
+ovocny-salat|Fruit salad
+asijsky-okurkovy|Pai huang gua
+pecene-batatove-hranolky|Sweet potato fries
+fazolkovy-salat|Green bean
+kuskus-salat|Couscous
+steak-maslo|Steak
+kureci-stehna-krupava|Roast chicken
+pecene-kridla|Buffalo wing
+pork-belly|Pork belly
+jehneci-kotlety|Lamb chop
+losos-maslo|Salmon as food
+krevety-cesnek|Shrimp scampi
+pstruh-mandle|Trout amandine
+fish-tacos|Fish taco
+keto-burger-salat|Lettuce wrap
+keto-karfiolova-kase|Cauliflower mash
+babovka|Gugelhupf
+pernik|Gingerbread
+brownies|Chocolate brownie
+banana-bread|Banana bread
+cheesecake|Cheesecake
+muffiny-boruvky|Muffin
+jablecny-crumble|Apple crisp
+panna-cotta|Panna cotta
+vanilkove-rohlicky|Vanillekipferl
+cokoladova-pena|Chocolate mousse
+ryzovy-nakyp|Rice pudding
+datlove-kulicky|Energy ball
+nice-cream|Nice cream
+pecena-jablka|Baked apple
+plnene-datle|Date (fruit)
+jahody-cokolada|Chocolate-covered fruit
+kolace-tvaroh|Kolache
+ledova-kava|Iced coffee
+prazena-cizrna|Roasted chickpeas
+energy-balls|Energy ball
+tvarohova-pomazanka|Quark (dairy product)
+jogurt-dip-zelenina|Crudités
+smoothie-zelene|Green smoothie
+smoothie-mango|Smoothie
+jahodovy-shake|Milkshake
+limonada|Lemonade
+horka-cokolada|Hot chocolate
+zazvorovy-caj|Ginger tea
+chai-latte|Masala chai
+pomeranc-mrkev-stava|Carrot juice
+zelena-shakshuka|Shakshouka
+pohankova-kase|Kasha
+cilbir|Çılbır
+veganske-palacinky|Pancake
+bircher-musli|Muesli
+rosti|Rösti
+fazole-toast|Beans on toast
+tamagoyaki|Tamagoyaki
+congee|Congee
+frankfurtska|cs:Frankfurtská polévka
+drstkova-hliva|cs:Dršťková polévka
+fazolova-polevka|Bean soup
+porkovy-krem|Leek soup
+bors|Borscht
+harira|Harira
+pho-bo|Pho
+mrkvovy-krem|Carrot soup
+sopa-tortilla|Tortilla soup
+hrachovy-krem-mata|Pea soup
+kimchi-jjigae|Kimchi-jjigae
+rajska-omacka|cs:Rajská omáčka
+pecene-kure|Roast chicken
+plnene-bramborove-knedliky|cs:Bramborové knedlíky
+bryndzove-halusky|Bryndzové halušky
+smazeny-kapr|Carp as food
+znojemska|cs:Znojemská pečeně
+sunkofleky|Šunkofleky
+sisky-s-makem|cs:Šišky s mákem
+smazeny-kvetak|cs:Smažený květák
+jatra-na-cibulce|Liver and onions
+pecena-kachna|Roast duck
+houbovy-gulas|Mushroom goulash
+bramborovy-gulas|cs:Bramborový guláš
+tatarak|Steak tartare
+lecso|Lecsó
+paprikas-krumpli|Paprikás krumpli
+pasta-alla-norma|Pasta alla Norma
+pasta-al-limone|Pasta al limone
+pollo-cacciatore|Cacciatore
+ribollita|Ribollita
+saltimbocca|Saltimbocca
+rizoto-milanese|Risotto alla milanese
+dynove-rizoto|Risotto
+bruschetta|Bruschetta
+dan-dan|Dandan noodles
+katsu-curry|Katsu curry
+oyakodon|Oyakodon
+japchae|Japchae
+kimchi-ryze|Kimchi fried rice
+larb|Larb
+pad-kra-pao|Phat kaphrao
+banh-mi|Bánh mì
+aloo-gobi|Aloo gobi
+kureci-biryani|Biryani
+rajma|Rajma
+okonomiyaki|Okonomiyaki
+onigiri|Onigiri
+kureci-satay|Satay
+gado-gado|Gado-gado
+musaka|Moussaka
+spanakopita|Spanakopita
+gemista|Gemista
+fasolada|Fasolada
+kofta|Kofta
+fattoush|Fattoush
+muhammara|Muhammara
+tagine-kure|Tajine
+pecny-kvetak-tahini|Cauliflower
+patatas-bravas|Patatas bravas
+albondigas|Albóndigas
+gratin-dauphinois|Gratin dauphinois
+slavky-na-vine|Moules-frites
+enchiladas|Enchilada
+esquites|Esquites
+jambalaya|Jambalaya
+fazolovy-burger|Veggie burger
+bangers-mash|Bangers and mash
+cauliflower-cheese|Cauliflower cheese
+buddha-bowl|Buddha bowl
+cuketove-placky|Fritter
+plnena-vejce|Deviled egg
+parmazanove-chipsy|Frico
+zebra-sul-pepr|Salt and pepper ribs
+pecena-hokkaido|Red kuri squash
+zemlovka|cs:Žemlovka
+buchty|Buchty
+bublanina|cs:Bublanina
+jablecny-zavin|Apple strudel
+mrkvovy-dort|Carrot cake
+creme-brulee|Crème brûlée
+focaccia|Focaccia
+domaci-chleb|No-knead bread
+cookies|Chocolate chip cookie
+pavlova|Pavlova (cake)
+makovec|Poppy seed roll
+ovesne-susenky|Oatmeal cookie
+scones|Scone
+kukuricny-chleb|Cornbread
+avokadovy-pudink|Chocolate mousse
+mangovy-sorbet|Sorbet
+mango-lassi|Lassi
+svarak|Mulled wine
+ledovy-caj|Iced tea
+zlate-mleko|Golden milk
+bramborova-kase|Mashed potato
+domaci-hranolky|French fries
+mrkvovy-salat|Carrot salad
+panzanella|Panzanella
+popcorn|Popcorn
+eggs-benedict|Eggs Benedict
+vafle|Waffle
+menemen|Menemen (food)
+chilaquiles|Chilaquiles
+dutch-baby|Dutch baby pancake
+full-english|Full breakfast
+hemenex|Ham and eggs
+cisarsky-trhanec|Kaiserschmarrn
+frittata|Frittata
+tom-yum|Tom yum
+avgolemono|Avgolemono
+caldo-verde|Caldo verde
+ceska-cockova-polevka|Lentil soup
+suan-la-tang|Hot and sour soup
+pasta-e-fagioli|Pasta e fagioli
+kminova-polevka|cs:Kmínová polévka
+halaszle|Fisherman's soup
+mulligatawny|Mulligatawny
+corn-chowder|Corn chowder
+polevka-pecena-rajcata|Tomato soup
+houbova-krem|Cream of mushroom soup
+kureci-parmigiana|Chicken parmigiana
+hovezi-stroganov|Beef Stroganoff
+rogan-josh|Rogan josh
+chicken-korma|Korma
+pad-see-ew|Pad see ew
+sladkokysele-veprove|Sweet and sour pork
+hovezi-s-brokolici|Beef and broccoli
+gyudon|Gyūdon
+kureci-teriyaki|Teriyaki
+yakisoba|Yakisoba
+adobo|Philippine adobo
+rendang|Rendang
+coq-au-vin|Coq au vin
+chicken-pot-pie|Pot pie
+fish-pie|Fish pie
+pastitsio|Pastitsio
+cevapcici|Ćevapi
+holubky|Cabbage roll
+moravsky-vrabec|cs:Moravský vrabec
+pasta-alla-vodka|Penne alla vodka
+gnocchi-sorrentina|Gnocchi alla sorrentina
+chicken-tinga|Tinga (food)
+lomo-saltado|Lomo saltado
+bun-cha|Bún chả
+pollo-al-ajillo|Pollo al ajillo
+toad-in-the-hole|Toad in the hole
+smazene-kure-podmasli|Fried chicken
+panang-kari|Phanaeng
+chow-mein|Chow mein
+gyros-pita|Gyros
+uzene-kase-spenat|cs:Uzené maso
+hasselback-brambory|Hasselback potatoes
+domaci-houskovy-knedlik|Czech dumplings
+bramborove-knedliky|cs:Bramborový knedlík
+mexicka-ryze|Mexican rice
+cesnekova-bageta|Garlic bread
+naan|Naan
+glazovana-mrkev|Glazed carrots
+kremova-polenta|Polenta
+pecena-ruzickova-kapusta|Brussels sprout
+kokosova-ryze|Coconut rice
+waldorf-salat|Waldorf salad
+cobb-salat|Cobb salad
+ceviche|Ceviche
+shirazi-salat|Shirazi salad
+vlassky-salat|cs:Vlašský salát
+sopsky-salat|Shopska salad
+testovinovy-salat|Pasta salad
+fazolovy-salat|Bean salad
+yum-nua|Nam tok (food)
+kaderavkovy-salat|Kale
+nachos|Nachos
+chlebicky|Chlebíček
+utopenci|Utopenec
+nakladany-hermelin|Nakládaný hermelín
+topinky|Topinky
+croquetas|Croquette
+arancini|Arancini
+samosy|Samosa
+gyozy|Jiaozi
+mozzarella-tycinky|Mozzarella sticks
+churros|Churro
+flan|Crème caramel
+cokoladovy-fondant|Molten chocolate cake
+eton-mess|Eton mess
+banoffee|Banoffee pie
+sticky-toffee-pudding|Sticky toffee pudding
+brigadeiros|Brigadeiro
+mango-sticky-rice|Mango sticky rice
+affogato|Affogato
+zabaglione|Zabaione
+hrusky-v-cervenem-vine|Poached pear
+pastel-de-nata|Pastel de nata
+baklava|Baklava
+apple-pie|Apple pie
+tres-leches|Tres leches cake
+skoricove-sneky|Cinnamon roll
+linecke|Linzer torte
+pernicky|Lebkuchen
+koblihy|Berliner (doughnut)
+vanocka|Vánočka
+victoria-sponge|Victoria sponge
+shortbread|Shortbread
+citronova-buchta|Lemon drizzle cake
+valassky-frgal|Frgál
+misa-rezy|cs:Míša řezy
+horchata|Horchata
+frappe|Frappé coffee
+ca-phe-sua-da|Vietnamese iced coffee
+nealko-mojito|Mojito
+grog|Grog
+ayran|Ayran
+smoothie-banan-arasidy|Smoothie
+pina-colada-nealko|Piña colada
+melounova-limonada|Agua fresca
+matcha-latte|Matcha
+migas|Migas
+kedgeree|Kedgeree
+ful-medames|Ful medames
+domaci-granola|Granola
+laksa|Laksa
+italska-svatebni-polevka|Italian wedding soup
+egg-drop|Egg drop soup
+zuppa-toscana|Zuppa toscana
+salmorejo|Salmorejo
+polevka-cerne-fazole|Black bean soup
+kapustnica|Kapustnica
+pecene-vepro-koleno|Schweinshaxe
+pecena-zebra-bbq|Pork ribs
+kure-marsala|Chicken Marsala
+general-tso|General Tso's chicken
+jerk-kure|Jerk (cooking)
+arroz-con-pollo|Arroz con pollo
+feijoada|Feijoada
+carnitas|Carnitas
+spaghetti-vongole|Spaghetti alle vongole
+pasta-e-ceci|Pasta e ceci
+ossobuco|Ossobuco
+kureci-kyjev|Chicken Kiev
+beef-wellington|Beef Wellington
+hainanske-kure|Hainanese chicken rice
+kure-piri-piri|Piri piri chicken
+svedske-masove-kulicky|Swedish meatballs
+cannelloni|Cannelloni
+pirohy|Pierogi
+yorkshire-pudding|Yorkshire pudding
+frijoles-refritos|Refried beans
+ryzovy-pilaf|Pilaf
+duseny-spenat|Creamed spinach
+bramborove-krokety|Croquette
+kachumber|Kachumbari
+onion-bhaji|Onion bhaji
+pajeon|Pajeon
+empanadas|Empanada
+sausage-rolls|Sausage roll
+dip-spenat-artycoky|Spinach and artichoke dip
+som-tam|Green papaya salad
+salade-lyonnaise|Salade lyonnaise
+taco-salat|Taco salad
+lemon-posset|Posset
+clafoutis|Clafoutis
+profiteroly|Profiterole
+tvarohove-knedliky|cs:Tvarohové knedlíky
+crepes-suzette|Crêpe Suzette
+cokoladove-lanyze|Chocolate truffle
+sachrovy-dort|Sachertorte
+medovnik|Medovik
+kokosky|Coconut macaroon
+bagely|Bagel
+mekke-preclicky|Pretzel
+madlenky|Madeleine (cake)
+citronove-rezy|Lemon bar
+agua-de-jamaica|Agua de jamaica
+thajsky-ledovy-caj|Thai tea
+marocky-matovy-caj|Maghrebi mint tea
+eggnog|Eggnog
+rakott-krumpli|Rakott krumpli
+turos-csusza|Túrós csusza
+gyeran-jjim|Gyeran-jjim
+yangnyeom-chicken|Korean fried chicken
+ga-kho-gung|Gà kho
+rajcata-s-vejci|Tomato and egg soup
+cibulove-placky|Scallion pancake
+suche-fazolky|Dry-fried green beans
+karaage|Karaage
+nikujaga|Nikujaga
+nasu-dengaku|Dengaku
+huevos-rotos|Huevos rotos
+lentejas-chorizo|Lentejas
+gigantes-plaki|Gigantes plaki
+amatriciana|Amatriciana sauce
+tarte-tatin|Tarte Tatin
+raita|Raita
+jeera-rice|Jeera rice
+matar-paneer|Mattar paneer
+imam-bayildi|İmam bayıldı
+mercimek-koftesi|Mercimek köftesi
+pico-de-gallo|Pico de gallo
+welsh-rarebit|Welsh rarebit
+bread-butter-pudding|Bread and butter pudding
+buchticky-sodo|cs:Buchtičky se šodó
+kynute-knedliky|cs:Ovocné knedlíky
+svestkovy-kolac|Zwetschgenkuchen
+hrachova-kase|Pease pudding
+pecena-ovesna-kase|Oatmeal
+canh-chua|Canh chua
+bun-bo-hue|Bún bò Huế
+sundubu-jjigae|Sundubu-jjigae
+doenjang-jjigae|Doenjang-jjigae
+tomatova-polevka-uk|Tomato soup
+cock-a-leekie|Cock-a-leekie soup
+rasam|Rasam
+pozole-verde|Pozole
+jota|Jota (soup)
+slepici-polevka-nudle|Chicken soup
+japonska-snidane|Japanese breakfast
+youtiao|Youtiao
+dan-bing|Dan bing
+uova-in-purgatorio|Eggs in purgatory
+pohankova-kase-jablko|Kasha
+breakfast-tacos|Breakfast taco
+masala-omeleta|Masala omelette
+recky-jogurt-med|Strained yogurt
+bougatsa|Bougatsa
+pan-con-tomate|Pa amb tomàquet
+huevos-flamenca|Huevos a la flamenca
+khao-tom|Khao tom
+csirkepaprikas|Chicken paprikash
+porkolt|Pörkölt
+toltott-kaposzta|Töltött káposzta
+rantott-gomba|Breaded mushrooms
+dakgalbi|Dak-galbi
+jeyuk-bokkeum|Jeyuk-bokkeum
+kimchi-bokkeumbap|Kimchi fried rice
+thit-kho|Thịt kho
+bo-luc-lac|Bò lúc lắc
+goi-cuon|Gỏi cuốn
+gai-yang|Kai yang
+khao-pad|Khao phat
+fabada|Fabada asturiana
+pisto-manchego|Pisto
+merluza-salsa-verde|Salsa verde
+stifado|Stifado
+kleftiko|Kleftiko
+fasolakia|Fasolakia
+hong-shao-rou|Red braised pork belly
+yu-xiang-qiezi|Yuxiang eggplant
+kachni-prsa-pomeranc|Duck à l'orange
+moules-frites|Moules-frites
+irish-stew|Irish stew
+dakos|Dakos
+yam-woon-sen|Yam wun sen
+ensalada-mixta|Ensalada mixta
+okurkovy-salat-kopr-jogurt|Mizeria
+vinegret|Vinegret
+oi-muchim|Oi-muchim
+izraelsky-salat|Israeli salad
+kroupove-rizoto|Orzotto
+dusena-kapusta|Savoy cabbage
+fazolky-mandle|Green beans amandine
+bulgur-pilaf|Bulgur pilaf
+kimchi-domaci|Kimchi
+bratkartoffeln|Bratkartoffeln
+ryze-s-nudlemi|Rice with vermicelli
+tiropitakia|Tiropita
+pimientos-asados|Roasted pepper
+kesu-pomazanka|Cashew cheese
+pita-chipsy|Pita chips
+cha-gio|Chả giò
+gimbap|Gimbap
+htipiti|Htipiti
+pogacsa|Pogácsa
+merunkove-knedliky|Marillenknödel
+tresnovy-crumble|Crumble
+granita-limone|Granita
+arroz-con-leche|Arroz con leche
+crema-catalana|Crema catalana
+galaktoboureko|Galaktoboureko
+dorayaki|Dorayaki
+kheer|Kheer
+paletas-mango|Paleta (food)
+pecan-pie|Pecan pie
+domaci-rohliky|Rohlík
+kremrole|Cream horn
+zucchini-bread|Zucchini bread
+pao-de-queijo|Pão de queijo
+crostata|Crostata
+basbousa|Basbousa
+polvorones|Polvorón
+hotteok|Hotteok
+champurrado|Champurrado
+sujeonggwa|Sujeonggwa
+sinh-to-bo|Sinh tố
+nam-manao|Limeade
+cioccolata-calda|Hot chocolate
+recky-horsky-caj|Sideritis
+nimbu-pani|Nimbu pani
+fettuccine-alfredo|Fettuccine Alfredo
+pasta-al-forno|Pasta al forno
+pasta-primavera|Pasta primavera
+pizzaiola|Pizzaiola
+carne-asada|Carne asada
+chiles-rellenos|Chile relleno
+kure-mole|Mole poblano
+vindaloo|Vindaloo
+baingan-bharta|Baingan bharta
+saag-aloo|Saag aloo
+dal-makhani|Dal makhani
+sloppy-joes|Sloppy joe
+philly-cheesesteak|Cheesesteak
+gumbo|Gumbo
+buffalo-kvetak|Buffalo cauliflower
+hachis-parmentier|Hachis Parmentier
+kureci-blanquette|Blanquette de veau
+tartiflette|Tartiflette
+lahmacun|Lahmacun
+maqluba|Maqluba
+adana-kebab|Adana kebab
+katsudon|Katsudon
+tonjiru|Tonjiru
+hiyashi-chuka|Hiyashi chūka
+agedashi-tofu|Agedashi tofu
+kare-raisu|Japanese curry
+jiaozi|Jiaozi
+sezamove-kure|Sesame chicken
+char-siu|Char siu
+shizitou|Lion's head (food)
+kaeng-phet-ped|Red curry
+pad-woon-sen|Phat wun sen
+tod-man-pla|Thot man pla
+kluay-buat-chi|Kluai buat chi
+com-tam|Cơm tấm
+bun-thit-nuong|Bún thịt nướng
+ca-kho-to|Cá kho
+che-chuoi|Chè
+galbi-jjim|Galbi-jjim
+tteokbokki|Tteok-bokki
+sigeumchi-namul|Namul
+samgyetang|Samgye-tang
+salat-hroznove-vino-kure|Chicken salad
+bramborovy-salat-nemecky|Potato salad
+syrove-tycinky|Cheese straw
+kale-chips|Kale chips
+labneh|Labneh
+kukurice-grilovana|Elote
+bananove-mleko|Banana milk
+sahlab|Salep
+rakvicky-se-slehackou|cs:Rakvička (dezert)
+laskonky|cs:Laskonka
+vetrnik|cs:Větrník (zákusek)
+rumove-kulicky|Rum ball
+orechove-rohlicky|Vanillekipferl
+svestkove-knedliky|Zwetschgenknödel
+semifreddo|Semifreddo
+salcburske-noky|Salzburger Nockerl
+mug-cake|Mug cake
+cokoladovy-salam|Chocolate salami
+shrikhand|Shrikhand
+muhallebi|Muhallebi
+bunuelos|Buñuelo
+porkovy-kolac|Flamiche
+hliva-na-cesneku|Pleurotus ostreatus
+celerovy-rizek|Celeriac
+pomazanka-uzena-ryba|Smoked fish
+pecene-gnocchi|Gnocchi
+paneer-tikka|Paneer tikka
+kure-kesu|Cashew chicken
+spenatove-noky|Gnudi
+losos-v-alobalu|En papillote
+shish-tavuk|Shish taouk
+pecene-kure-citron|Roast chicken
+nakladana-cervena-cibule|Pickled onion
+jokai-bableves|Jókai bean soup
+hortobagyi-palacsinta|Hortobágyi palacsinta
+rakott-kaposzta|Rakott káposzta
+fozelek-hrach|Főzelék
+kurtoskalacs|Kürtőskalács
+somloi-galuska|Somlói galuska
+meggyleves|Cold cherry soup
+treska-v-pivnim-testicku|Fish and chips
+krevety-saganaki|Saganaki
+tunakove-karbanatky|Fishcake
+paella-mariscos|Paella
+spaghetti-krevety-cesnek|Shrimp scampi
+jehneci-pecene-rozmaryn|Roast lamb
+kachna-hoisin-palacinky|Peking duck
+tofu-kung-pao|Kung Pao chicken
+pho-chay|Pho
+espinacas-garbanzos|Espinacas con garbanzos
+champinones-ajillo|Ajillo
+khao-niao|Glutinous rice
+horenso-gomaae|Goma-ae
+kinpira-mrkev|Kinpira
+pipirrana|Pipirrana
+loukoumades|Loukoumades
+portokalopita|Portokalopita
+japonsky-cheesecake|Japanese cheesecake
+mitarashi-dango|Dango
+conchas|Concha (bread)
+capirotada|Capirotada
+banh-flan|Crème caramel
+kunafa|Knafeh
+maamoul|Maamoul
+torrijas|Torrija
+tarta-de-santiago|Tarta de Santiago
+gyeran-ppang|Gyeran-ppang
+dobos-torta|Dobos torte
+flodni|Flódni
+poha|Poha (rice)
+upma|Upma
+jok-moo|Chok
+khai-jeow|Khai chiao
+cong-you-bing|Scallion pancake
+baozi|Baozi
+banh-xeo|Bánh xèo
+moo-ping|Mu ping
+kluay-tod|Fried banana
+miyeok-guk|Miyeok-guk
+kongnamul-guk|Kongnamul-guk
+kalguksu|Kalguksu
+hobak-jeon|Jeon (food)
+kongnamul-muchim|Kongnamul
+wonton-polevka|Wonton
+sopa-de-lima|Sopa de lima
+rosol|Rosół
+okroshka|Okroshka
+kisir|Kısır
+coban-salatasi|Shepherd's salad
+sunomono|Sunomono
+matcha-latte-led|Matcha
+zazvorovy-caj-citron-med|Ginger tea

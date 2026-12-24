@@ -75,7 +75,7 @@ function editPref(k, after) {
 /* ---------- features: each can be switched off ---------- */
 // Grouped by where they show up, so the list reads at a glance. Voice: reading aloud, then (under it) reading every step by itself and spoken commands.
 const FEAT_GROUPS = [
-  ["fg_find", [["searchCats", "search"], ["season", "leaf"], ["macros", "chart"], ["people", "users"]]],
+  ["fg_find", [["libPhotos", "cam"], ["searchCats", "search"], ["season", "leaf"], ["macros", "chart"], ["people", "users"]]],
   ["fg_cook", [["voice", "speak", ["voiceAuto", "voiceCmd"]], ["dinner", "clock"], ["pan", "pan"], ["print", "print"]]],
   ["fg_shop", [["shopPick", "cart"], ["listShare", "qr"], ["plan", "cal", ["planFind"]]]],
   ["fg_own", [["paste", "paste"], ["photos", "cam"]]]];

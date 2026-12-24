@@ -2,7 +2,8 @@
 // and the buttons: start cooking, shopping list, share, and (when switched on) Sousto.
 import {
   $, app, esc, IC, t, getLang, S, FOODS, ST, saveST, byId, name, tile, nf, fmtTime, toast, openSheet, closeSheet, go, isFav, toggleFav,
-  rates, setRate, notes, cooked, avoidedIngs, dietOK, heatable, L2, clamp, ownRaw, goBack, isIOS, isAndroid, standalone, feat, pantry
+  rates, setRate, notes, cooked, avoidedIngs, dietOK, heatable, L2, clamp, ownRaw, goBack, isIOS, isAndroid, standalone, feat, pantry,
+  libPhoto,
 } from "./core.js";
 import { PANS, panOf, panRatio, panStep, panNote, panLabel } from "./pan.js";
 import { qty, stepText } from "./units.js";
@@ -124,6 +125,7 @@ export function renderDetail(id) {
       ${feat("plan") ? `<button class="icon" id="toplan" aria-label="${t("toPlan")}">${IC.cal}</button>` : ""}
       <button class="icon" id="share" aria-label="${t("share")}">${IC.share}</button>
       <button class="icon" id="more" aria-label="${t("more")}">${IC.dots}</button></header>
+    ${(lp => lp ? `<figure class="rphoto"><img src="${lp.big}" alt="${esc(name(r))}" width="600" height="400" decoding="async" onerror="this.closest('figure').remove()"><figcaption>${t("phBy")} <a href="${esc(lp.page)}" target="_blank" rel="noopener">${esc(lp.by)}</a>, ${esc(lp.lic)}, Wikimedia Commons</figcaption></figure>` : "")(libPhoto(r))}
     <div class="hero">${tile(r, "hero")}<div><h1>${esc(name(r))}</h1>
       <p class="meta"><span>${IC.clock}${fmtTime(r.t)}</span><span>${IC.flame}${t("diff_" + r.d)}</span>${r.c ? `<span>${IC.globe}${t("c_" + r.c)}</span>` : ""}${feat("macros") ? "" : `<span class="kc">${nf(N.kcal)} kcal</span>`}</p></div></div>
     ${r.ppl ? pplNote(r) : r.own && r.sid && feat("people") ? `<p class="pplown${r.gone ? " gone" : ""}">${IC.users}<span>${t(r.gone ? "pplGone" : "pplShared")}</span></p>` : ""}

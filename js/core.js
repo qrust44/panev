@@ -5,8 +5,9 @@ import { makeGuide } from "./guide.js";
 import { FOODS, norm, DIET_KINDS, dietAllowsFood } from "./foods.js";
 import { LIB, LIB_BY_ID, prep } from "./recipes.js";
 import * as S from "./store.js";
+import { PHOTOS } from "../data/photos.js";
 
-export const VERSION = "1.17.0";
+export const VERSION = "1.17.1";
 export const $ = s => document.querySelector(s);
 export const app = $("#app");
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -113,7 +114,7 @@ const UNIT_SYS = ["metric", "uk", "us"];
 const guessUnits = () => { const l = (navigator.languages || [navigator.language || ""]).join(","); return /en-US/i.test(l) ? "us" : /en-GB/i.test(l) ? "uk" : "metric"; };
 // Features that can be switched off one by one in Settings → Features. Voice commands start off:
 // in some browsers (Chrome) the speech is recognised on Google's servers.
-export const FEATS = ["searchCats", "people", "shopPick", "macros", "plan", "planFind", "dinner", "voice", "voiceAuto", "voiceCmd", "paste", "pan", "listShare", "photos", "season", "print"];
+export const FEATS = ["searchCats", "people", "shopPick", "macros", "plan", "planFind", "dinner", "voice", "voiceAuto", "voiceCmd", "paste", "pan", "listShare", "photos", "libPhotos", "season", "print"];
 const FEAT_OFF = ["voiceAuto", "voiceCmd", "macros"];
 export const DEF = { lang: null, units: null, diet: "omni", avoid: [], avoidFoods: [], cuisines: [], maxTime: 0, skill: 2, serv: 2, goals: [], hot: false, share: true, community: true, sousto: false, push: false, pushAsked: false, look: "system", font: "panev", feat: Object.fromEntries(FEATS.map(f => [f, !FEAT_OFF.includes(f)])), onboarded: false };
 export let ST = loadST();
@@ -237,7 +238,15 @@ export const CUISINES = ["cz", "it", "fr", "es", "gr", "me", "in", "th", "cn", "
 // A recipe's mark: its number in the book ("No. 042"), or the first letter of your own recipe.
 // Protein, carbs, fat, sugar, fibre and salt a serving, under every dish in lists (Settings → Features, off by default).
 export const macroHTML = r => !ST.feat?.macros || !r?.per ? "" : `<span class="mac" aria-label="${esc(t("macA"))}">${[["p", "macP"], ["c", "macC"], ["f", "macF"], ["sug", "macS"], ["fib", "macFib"], ["salt", "macSalt"]].map(([k, l]) => `<i>${t(l)} <b>${nf(r.per[k] || 0, r.per[k] < 10 ? 1 : 0)} g</b></i>`).join("")}</span>`;
+// A library dish's photo (data/photos.js): {big, thumb, by, lic, page}, or null when there is none or it's turned off.
+export function libPhoto(r) {
+  const p = r && !r.own && !r.ppl && ST.feat?.libPhotos ? PHOTOS[r.id] : null;
+  if (!p || !/^[a-z0-9-]+$/.test(r.id)) return null;
+  return { big: `img/r/${r.id}.webp`, thumb: `img/r/t/${r.id}.webp`, by: p[0], lic: p[1], page: "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(p[2].replace(/^File:/, "").replace(/ /g, "_")) };
+}
 export function tile(r, cls = "") {
+  const lp = cls !== "hero" ? libPhoto(r) : null;
+  if (lp) return `<span class="tile ph ${cls}" aria-hidden="true"><img src="${lp.thumb}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('noimg')"></span>`;
   const ph = r.own && ST.feat?.photos ? photoOf(r.id) : null;
   if (ph) return `<span class="tile ph ${cls}" aria-hidden="true"><img src="${cls === "hero" ? ph.big : ph.thumb}" alt="" loading="lazy" decoding="async"></span>`;
   const own = !r.no, ch = own ? esc((name(r).match(/[\p{L}\d]/u) || ["?"])[0].toUpperCase()) : String(r.no).padStart(3, "0");

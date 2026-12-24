@@ -1,10 +1,11 @@
 /* Panev offline copy. All of the app, recipes included, is kept in the browser, so it opens and cooks
    without internet. Only community edits (js/community.js) and, when turned on, running timers (js/push.js) go out. Bump V when any file changes. */
-const V = "panev-1.17.0";
+const V = "panev-1.17.1";
+const IMG = "panev-img";
 const CORE = [
   "./", "index.html", "app.css", "manifest.webmanifest",
   "js/app.js", "js/core.js", "js/guide.js", "js/i18n.js", "js/foods.js", "js/recipes.js", "js/units.js", "js/store.js",
-  "js/subs.js", "js/feel.js", "js/people.js", "js/community.js", "js/share.js", "js/push.js", "js/home.js", "js/detail.js", "js/cook.js", "js/shop.js", "js/settings.js", "js/onboard.js", "js/editor.js", "js/match.js", "js/plan.js", "js/find.js", "js/dinner.js", "js/voice.js", "js/paste.js", "js/pan.js", "js/photo.js", "js/season.js", "data/sousto-foods.js",
+  "js/subs.js", "js/feel.js", "js/people.js", "js/community.js", "js/share.js", "js/push.js", "js/home.js", "js/detail.js", "js/cook.js", "js/shop.js", "js/settings.js", "js/onboard.js", "js/editor.js", "js/match.js", "js/plan.js", "js/find.js", "js/dinner.js", "js/voice.js", "js/paste.js", "js/pan.js", "js/photo.js", "js/season.js", "data/sousto-foods.js", "data/photos.js",
   "data/1-breakfast.js", "data/2-soups.js", "data/3-czech.js", "data/4-italian.js", "data/5-asian.js",
   "data/6-world.js", "data/7-salads-sides.js", "data/8-fish-special.js", "data/9-desserts.js", "data/10-snacks-drinks.js",
   "data/11-more-breakfast-soups.js", "data/12-more-czech-italian.js", "data/13-more-asian.js",
@@ -23,12 +24,18 @@ self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(CORE.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("panev-") && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("panev-") && k !== V && k !== IMG).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 // Own files: answer from the copy at once, refresh it in the background.
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin || !u.pathname.startsWith(new URL("./", location).pathname)) return;
+  // Dish photos (img/r/) aren't in CORE: each is kept the first time it's shown, in its own cache that survives new versions.
+  if (u.pathname.includes("/img/r/")) {
+    e.respondWith(caches.open(IMG).then(async c => (await c.match(e.request, { ignoreSearch: true })) ||
+      fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => new Response("", { status: 503 }))));
+    return;
+  }
   e.respondWith(caches.open(V).then(async c => {
     const hit = await c.match(e.request, { ignoreSearch: true }) || (e.request.mode === "navigate" ? await c.match("./") : null);
     const net = fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => null);
