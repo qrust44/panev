@@ -56,7 +56,7 @@ export default [
     st: [["Mrkev a ředkvičky nakrájej na tenké nudličky a zalij octem s cukrem a solí. Nech aspoň 20 minut naložené.", "Cut the carrots and radishes into thin matchsticks and cover with the vinegar, sugar and salt. Leave at least 20 minutes.", 20, "5 6 7 8 9"],
       ["Maso nakrájej na tenké plátky a nalož do rybí omáčky, třtinového cukru a česneku.", "Slice the pork thinly and marinate in the fish sauce, brown sugar and garlic.", 0, "0 1 2 3"],
       ["Na rozpáleném oleji maso prudce opeč, až zkaramelizuje.", "Fry the pork hard in hot oil until caramelised.", 6, "4"],
-      ["Bagetu rozkrojíš, krátce prohřej, namaž majonézou a naplň masem, naloženou zeleninou, okurkou, koriandrem a chilli.", "Split the baguette, warm it briefly, spread with mayonnaise and fill with the pork, pickled veg, cucumber, coriander and chilli.", 0, "10 11 12 13 14"]] },
+      ["Bagetu rozkroj, krátce prohřej, namaž majonézou a naplň masem, naloženou zeleninou, okurkou, koriandrem a chilli.", "Split the baguette, warm it briefly, spread with mayonnaise and fill with the pork, pickled veg, cucumber, coriander and chilli.", 0, "10 11 12 13 14"]] },
 
   { id: "aloo-gobi", n: ["Aloo gobi (brambory s květákem)", "Aloo gobi (spiced potatoes and cauliflower)"], s: 4, t: 40, d: 1, m: "main", c: "in", k: "budget onepot",
     i: ["potato 500", "cauliflower 1pc", "oil 3tbsp", "cumin 1tsp", "onion 1", "garlic 3", "ginger 15", "turmeric 1tsp", "garam_masala 1tsp", "chilli 1", "tomato 2", "water 100ml", "coriander 10", "salt tt", "lemon 0.5"],

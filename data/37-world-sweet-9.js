@@ -19,9 +19,9 @@ export default [
       ["Bílky šlehej a postupně přidávej cukr do měkkého sněhu, který se ohýbá ve špičkách. Ve třech dávkách ho opatrně vmíchej do sýrové hmoty.", "Whisk the whites, adding the sugar gradually, to soft peaks that bend over at the tip. Fold into the cheese mixture in three goes.", 15, "3 4"],
       ["Nalij do formy 20 cm vyložené papírem, postav do pekáče s horkou vodou a peč na {150} 70 minut. Nech v pootevřené troubě vychladnout, aby nepopraskal.", "Pour into a 20 cm tin lined with paper, stand it in a tray of hot water and bake at {150} for 70 minutes. Leave to cool in the oven with the door ajar so it doesn't crack.", 80, "0"]] },
 
-  { id: "mitarashi-dango", n: ["Mitarashi dango (japonské rýžové knedlíčky v sladké sójové glazuře)", "Mitarashi dango: rice dumplings with sweet soy glaze"], s: 4, t: 30, d: 2, m: "dessert", c: "jp",
+  { id: "mitarashi-dango", n: ["Mitarashi dango (japonské rýžové knedlíčky ve sladké sójové glazuře)", "Mitarashi dango: rice dumplings with sweet soy glaze"], s: 4, t: 30, d: 2, m: "dessert", c: "jp",
     i: ["sticky_rice 200", "water 160", "soy_sauce 2tbsp", "sugar 3tbsp", "mirin 1tbsp", "cornstarch 1tbsp"],
-    st: [["Lepkavou rýži rozemel na mouku (nebo použij hotovou mouku shiratamako), zpracuj s vodou na hladké těsto jako ušní lalůček a tvoř kuličky 2,5 cm.", "Grind the sticky rice to flour (or use ready-made shiratamako), knead with the water into a dough as soft as an earlobe and roll into 2.5 cm balls.", 12, "0 1"],
+    st: [["Lepkavou rýži rozemel na mouku (nebo použij hotovou mouku shiratamako), zpracuj s vodou na hladké těsto měkké jako ušní lalůček a tvoř kuličky 2,5 cm.", "Grind the sticky rice to flour (or use ready-made shiratamako), knead with the water into a dough as soft as an earlobe and roll into 2.5 cm balls.", 12, "0 1"],
       ["Vař je ve vroucí vodě 2 minuty po vyplavání, zchlaď a napíchej po třech na špejle. Krátce opeč na suché pánvi.", "Boil them for 2 minutes after they float, cool and thread three to a skewer. Toast briefly in a dry pan.", 10, "0"],
       ["Sójovou omáčku, cukr, mirin, škrob a 80 ml vody svař do husté lesklé glazury a polij knedlíčky.", "Cook the soy sauce, sugar, mirin, cornstarch and 80 ml of water into a thick glossy glaze and pour over the dumplings.", 4, "2 3 4 5"]] },
 
@@ -51,7 +51,7 @@ export default [
 
   { id: "maamoul", n: ["Maamoul (blízkovýchodní sušenky plněné datlemi)", "Maamoul: date-filled semolina cookies"], s: 12, t: 75, d: 2, m: "baking", c: "me", k: "festive oven",
     i: ["semolina 250", "flour 100", "butter 150", "sugar 2tbsp", "milk 60", "dates 20", "cinnamon 0.5tsp", "powdered_sugar 2tbsp", "baking_powder 0.5tsp"],
-    st: [["Krupici, mouku, cukr a prášek do pečiva promnul s rozpuštěným máslem a nech hodinu odpočinout. Pak zapracuj mléko na vláčné těsto.", "Rub the semolina, flour, sugar and baking powder with the melted butter and leave for an hour. Then work in the milk to a soft dough.", 65, "0 1 3 8 2 4"],
+    st: [["Krupici, mouku, cukr a prášek do pečiva promni s rozpuštěným máslem a nech hodinu odpočinout. Pak zapracuj mléko na vláčné těsto.", "Rub the semolina, flour, sugar and baking powder with the melted butter and leave for an hour. Then work in the milk to a soft dough.", 65, "0 1 3 8 2 4"],
       ["Vypeckované datle rozmixuj se skořicí na pastu a vytvaruj kuličky.", "Blend the stoned dates with the cinnamon into a paste and roll into balls.", 8, "5 6"],
       ["Každou kuličku zabal do kousku těsta, vytvaruj placičku a ozdob vidličkou. Peč na {180} 15–18 minut a posyp moučkovým cukrem.", "Wrap each ball in a piece of dough, flatten into a disc and decorate with a fork. Bake at {180} for 15–18 minutes and dust with icing sugar.", 25, "0 7"]] },
 

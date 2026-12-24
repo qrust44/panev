@@ -20,14 +20,14 @@ export default [
     i: ["oil 2tbsp", "cardamom 4", "cloves 4", "cinnamon 0.5tsp", "bay_leaf 2", "onion 2", "garlic 4", "ginger 20", "lamb 700", "paprika 1tbsp", "hot_paprika 1tsp", "cumin 1tsp", "tomato_paste 1tbsp", "yogurt 200", "water 300ml", "garam_masala 1tsp", "salt tt", "rice 300"],
     st: [["Na oleji minutu orestuj kardamom, hřebíček, skořici a bobkový list.", "Fry the cardamom, cloves, cinnamon and bay leaves in the oil for a minute.", 1, "0 1 2 3 4"],
       ["Přidej nadrobno nakrájenou cibuli a opékej dozlatova, asi 10 minut. Pak přidej česnek a zázvor.", "Add the finely chopped onions and fry until golden, about 10 minutes. Then add the garlic and ginger.", 10, "5 6 7"],
-      ["Přidej jehněčí na kostky a opékej ze všech stran. Vmíchej papriky, kmín a protlak.", "Add the diced lamb and brown it on all sides. Stir in the paprikas, cumin and tomato paste.", 8, "8 9 10 11 12"],
+      ["Přidej jehněčí na kostky a opékej ze všech stran. Vmíchej obě mleté papriky, kmín a protlak.", "Add the diced lamb and brown it on all sides. Stir in the paprikas, cumin and tomato paste.", 8, "8 9 10 11 12"],
       ["Po lžících vmíchávej jogurt, ať se nesrazí, přilij vodu, osol a duš pod pokličkou doměkka.", "Stir in the yogurt a spoonful at a time so it doesn't split, add the water, salt and simmer covered until tender.", 75, "13 14 16"],
       ["Mezitím uvař rýži. Kari na konci dochuť garam masalou.", "Meanwhile cook the rice. Finish the curry with garam masala.", 12, "15 17"]],
     x: ["Barvu dává kašmírská chilli paprika, tady ji zastupuje směs sladké a pálivé papriky.", "The colour comes from Kashmiri chilli; a mix of sweet and hot paprika stands in for it."] },
 
   { id: "chicken-korma", n: ["Kuřecí korma", "Chicken korma"], s: 4, t: 50, d: 2, m: "main", c: "in", k: "kids",
     i: ["oil 2tbsp", "onion 2", "garlic 3", "ginger 15", "cardamom 4", "cinnamon 0.5tsp", "turmeric 0.5tsp", "garam_masala 2tsp", "chicken_thigh 700", "yogurt 150", "ground_almonds 50", "water 200ml", "cream 100", "salt tt", "sugar 1tsp", "rice 300"],
-    st: [["Na oleji pomalu duste nakrájenou cibuli doměkka a dozlatova, asi 12 minut. Přidej česnek a zázvor.", "Cook the sliced onions slowly in the oil until soft and golden, about 12 minutes. Add the garlic and ginger.", 12, "0 1 2 3"],
+    st: [["Na oleji pomalu duš nakrájenou cibuli doměkka a dozlatova, asi 12 minut. Přidej česnek a zázvor.", "Cook the sliced onions slowly in the oil until soft and golden, about 12 minutes. Add the garlic and ginger.", 12, "0 1 2 3"],
       ["Vmíchej kardamom, skořici, kurkumu a garam masalu a krátce orestuj.", "Stir in the cardamom, cinnamon, turmeric and garam masala and fry briefly.", 1, "4 5 6 7"],
       ["Přidej kuře na kousky, opeč, pak vmíchej jogurt, mleté mandle a vodu. Duš 20 minut.", "Add the chicken in pieces and brown it, then stir in the yogurt, ground almonds and water. Simmer for 20 minutes.", 20, "8 9 10 11"],
       ["Uvař rýži. Do kari vmíchej smetanu a dochuť solí a cukrem. Má být jemná, krémová a nepálivá.", "Cook the rice. Stir the cream into the curry and season with salt and sugar. It should be mild, creamy and not hot.", 12, "12 13 14 15"]] },
@@ -43,7 +43,7 @@ export default [
 
   { id: "sladkokysele-veprove", n: ["Sladkokyselé vepřové s ananasem", "Sweet and sour pork with pineapple"], s: 4, t: 40, d: 2, m: "main", c: "cn", k: "classic kids",
     i: ["pork_loin 500", "soy_sauce 2tbsp", "egg 1", "cornstarch 80", "oil 500ml~", "ketchup 4tbsp", "rice_vinegar 4tbsp", "sugar 3tbsp", "water 100ml", "garlic 2", "onion 1", "bell_pepper 2", "pineapple 250", "rice 300"],
-    st: [["Maso nakrájej na kostky a promíchej s lžící sójové omáčky a vejcem. Obal ho ve škrobu.", "Cut the pork into cubes and mix with a spoonful of soy sauce and the egg. Toss in the cornflour.", 0, "0 1 2 3"],
+    st: [["Maso nakrájej na kostky a promíchej se lžící sójové omáčky a vejcem. Obal ho ve škrobu.", "Cut the pork into cubes and mix with a spoonful of soy sauce and the egg. Toss in the cornflour.", 0, "0 1 2 3"],
       ["Ve vysokém hrnci rozpal olej a maso smaž po dávkách dokřupava, asi 4 minuty. Nech okapat.", "Heat the oil in a deep pan and fry the pork in batches until crisp, about 4 minutes. Drain.", 4, "4"],
       ["Uvař rýži. Kečup, ocet, cukr, zbytek sójové omáčky, vodu a lžičku škrobu smíchej na omáčku.", "Cook the rice. Mix the ketchup, vinegar, sugar, the rest of the soy sauce, the water and a teaspoon of cornflour for the sauce.", 12, "5 6 7 8 13"],
       ["Na lžíci oleje orestuj česnek, cibuli a papriku na kousky 2 minuty, přidej ananas a omáčku a povař, až zhoustne a zesklovatí.", "Stir-fry the garlic, onion and pepper in pieces in a spoonful of oil for 2 minutes, add the pineapple and the sauce and bubble until thick and glossy.", 3, "9 10 11 12"],
@@ -51,9 +51,9 @@ export default [
 
   { id: "hovezi-s-brokolici", n: ["Hovězí s brokolicí ve woku", "Beef and broccoli stir-fry"], s: 4, t: 30, d: 1, m: "main", c: "cn", k: "classic",
     i: ["beef_steak 500", "soy_sauce 4tbsp", "cornstarch 1tbsp", "oyster_sauce 3tbsp", "brown_sugar 1tbsp", "water 100ml", "oil 2tbsp", "broccoli 500", "garlic 3", "ginger 15", "sesame_oil 1tsp", "rice 300"],
-    st: [["Maso nakrájej proti vláknům na tenké plátky a promíchej s lžící sójové omáčky a škrobem.", "Slice the beef thinly against the grain and mix with a spoonful of soy sauce and the cornflour.", 0, "0 1 2"],
+    st: [["Maso nakrájej proti vláknům na tenké plátky a promíchej se lžící sójové omáčky a škrobem.", "Slice the beef thinly against the grain and mix with a spoonful of soy sauce and the cornflour.", 0, "0 1 2"],
       ["Zbytek sójové omáčky, ústřicovou omáčku, cukr a vodu smíchej. Uvař rýži.", "Mix the rest of the soy sauce, the oyster sauce, sugar and water. Cook the rice.", 12, "3 4 5 11"],
-      ["Na rozpáleném oleji maso prudce opeč, jen zhnědne, a vyndej ho.", "Sear the beef in the hot oil until just browned and lift it out.", 2, "6"],
+      ["Na rozpáleném oleji maso prudce opeč, jen ať zhnědne, a vyndej ho.", "Sear the beef in the hot oil until just browned and lift it out.", 2, "6"],
       ["Brokolici na růžičky orestuj s trochou vody pod pokličkou 3 minuty, přidej česnek a zázvor.", "Stir-fry the broccoli florets with a splash of water, covered, for 3 minutes, then add the garlic and ginger.", 3, "7 8 9"],
       ["Vrať maso, přilij omáčku a povař, až zhoustne. Pokapej sezamovým olejem a podávej s rýží.", "Return the beef, add the sauce and bubble until it thickens. Drizzle with sesame oil and serve with rice.", 1, "10"]] },
 
@@ -71,7 +71,7 @@ export default [
     st: [["Uvař rýži.", "Cook the rice.", 12, "0"],
       ["Kuřecí stehna lehce osol a na oleji opékej kůží (nebo hladší stranou) dolů do zlatova, asi 6 minut. Otoč a opeč ještě 4 minuty.", "Salt the chicken thighs lightly and fry them skin (or smooth) side down in the oil until golden, about 6 minutes. Turn and cook 4 minutes more.", 10, "1 2 3"],
       ["Smíchej sójovou omáčku, mirin, cukr a nastrouhaný zázvor. Vylij tuk z pánve, přidej omáčku a vař, až zhoustne do lesklé glazury, maso v ní obracej.", "Mix the soy sauce, mirin, sugar and grated ginger. Pour the fat out of the pan, add the sauce and bubble until it turns into a glossy glaze, turning the chicken in it.", 4, "4 5 6 7"],
-      ["Brokolici uvař v páře, kdo chce.", "Steam the broccoli if you're having it.", 4, "10"],
+      ["Kdo chce, uvař si k tomu brokolici v páře.", "Steam the broccoli if you're having it.", 4, "10"],
       ["Kuře nakrájej na proužky, dej na rýži, polij glazurou a posyp sezamem a jarní cibulkou.", "Slice the chicken, lay it on the rice, spoon over the glaze and scatter with sesame and spring onion.", 0, "8 9"]] },
 
   { id: "yakisoba", n: ["Yakisoba (smažené nudle se zeleninou a vepřovým)", "Yakisoba: Japanese fried noodles"], s: 2, t: 25, d: 1, m: "main", c: "jp", k: "budget onepot",
@@ -85,7 +85,7 @@ export default [
 
   { id: "adobo", n: ["Kuřecí adobo (filipínské kuře v octu a sójové omáčce)", "Filipino chicken adobo"], s: 4, t: 55, d: 1, m: "main", c: "int", k: "classic budget onepot",
     i: ["chicken_thigh_skin 1000", "soy_sauce 100ml", "vinegar 100ml", "garlic 8", "bay_leaf 3", "pepper 1tsp", "water 150ml", "sugar 1tsp", "oil 1tbsp", "rice 300"],
-    st: [["Kuře dej do hrnce se sójovou omáčkou, octem, rozmáčknutým česnekem, bobkovým listem, pepřem a vodou. Ocet nech nejdřív 5 minut provařit bez míchání, ať změkne jeho ostrost.", "Put the chicken in a pan with the soy sauce, vinegar, crushed garlic, bay leaves, pepper and water. Let the vinegar boil for 5 minutes without stirring to soften its sharpness.", 5, "0 1 2 3 4 5 6"],
+    st: [["Kuře dej do hrnce se sójovou omáčkou, octem, rozmáčknutým česnekem, bobkovým listem, pepřem a vodou. Prvních 5 minut vař bez míchání, ať se ostrost octa zjemní.", "Put the chicken in a pan with the soy sauce, vinegar, crushed garlic, bay leaves, pepper and water. Let the vinegar boil for 5 minutes without stirring to soften its sharpness.", 5, "0 1 2 3 4 5 6"],
       ["Duš pod pokličkou 30 minut, pak kuře vyndej.", "Simmer covered for 30 minutes, then lift out the chicken.", 30, ""],
       ["Uvař rýži. Šťávu svař s cukrem asi na polovinu.", "Cook the rice. Boil the sauce down by about half with the sugar.", 12, "7 9"],
       ["Kuře opeč na oleji kůží dolů dozlatova, vrať ho do omáčky a obal v ní. Podávej s rýží.", "Fry the chicken skin side down in the oil until golden, return it to the sauce and coat it. Serve with rice.", 6, "8"]] },
@@ -109,7 +109,7 @@ export default [
 
   { id: "chicken-pot-pie", n: ["Kuřecí koláč pod listovým těstem (chicken pot pie)", "Chicken pot pie"], s: 4, t: 60, d: 2, m: "main", c: "us", k: "oven classic kids",
     i: ["butter 50", "onion 1", "carrot 2", "celery 2", "chicken_breast 500", "flour 40", "chicken_stock 400", "milk 200", "thyme 1tsp", "peas 150", "salt tt", "pepper tt", "puff_pastry 275", "egg 1"],
-    st: [["Na másle duste nakrájenou cibuli, mrkev a celer 8 minut. Přidej kuře na kostky a opeč, až zbělá.", "Cook the chopped onion, carrots and celery in the butter for 8 minutes. Add the diced chicken and cook until it turns white.", 12, "0 1 2 3 4"],
+    st: [["Na másle duš nakrájenou cibuli, mrkev a celer 8 minut. Přidej kuře na kostky a opeč, až zbělá.", "Cook the chopped onion, carrots and celery in the butter for 8 minutes. Add the diced chicken and cook until it turns white.", 12, "0 1 2 3 4"],
       ["Zasyp moukou, za míchání přilévej vývar a mléko, přidej tymián a povař, až zhoustne. Vmíchej hrášek, osol, opepři a nech trochu zchladnout.", "Stir in the flour, gradually add the stock and milk, add the thyme and simmer until thick. Stir in the peas, season and let it cool a little.", 5, "5 6 7 8 9 10 11"],
       ["Troubu rozehřej na {200}. Náplň dej do zapékací mísy, přikryj listovým těstem, okraje přimáčkni a uprostřed udělej otvor.", "Heat the oven to {200}. Spoon the filling into a pie dish, cover with the pastry, press the edges and cut a hole in the middle.", 0, "12"],
       ["Potři rozšlehaným vejcem a peč dozlatova.", "Brush with beaten egg and bake until golden.", 30, "13"]] },
@@ -118,7 +118,7 @@ export default [
     i: ["potato 900", "butter 80", "milk 600", "cod 400", "salmon 250", "bay_leaf 1", "flour 40", "parsley 10", "lemon 0.5", "peas 150", "shrimp 150", "cheddar 50", "salt tt", "pepper tt"],
     st: [["Brambory uvař v osolené vodě a rozmačkej se třetinou másla a trochou mléka na hladkou kaši.", "Boil the potatoes in salted water and mash them with a third of the butter and a little milk.", 20, "0 1 2"],
       ["Rybu zalij zbytkem mléka, přidej bobkový list a pošíruj 5 minut. Rybu vyndej a rozeber, mléko si nech.", "Cover the fish with the rest of the milk, add the bay leaf and poach for 5 minutes. Lift out the fish and flake it, keeping the milk.", 5, "3 4 5"],
-      ["Ze zbylého másla a mouky udělej jíšku a za míchání přilij mléko z ryby. Povař, až zhoustne, a přidej petrželku, citron, osol a opepři.", "Make a roux with the rest of the butter and the flour and whisk in the fish milk. Simmer until thick and add the parsley and lemon, salt and pepper.", 5, "1 6 7 8 12 13"],
+      ["Ze zbylého másla a mouky udělej jíšku a za míchání přilij mléko z ryby. Povař, až zhoustne, a přidej petrželku a citron, osol a opepři.", "Make a roux with the rest of the butter and the flour and whisk in the fish milk. Simmer until thick and add the parsley and lemon, salt and pepper.", 5, "1 6 7 8 12 13"],
       ["Troubu rozehřej na {200}. Do mísy dej rybu, hrášek a krevety, přelij omáčkou, navrch rozetři kaši a posyp sýrem.", "Heat the oven to {200}. Put the fish, peas and prawns in a dish, pour over the sauce, spread the mash on top and sprinkle with cheese.", 0, "9 10 11"],
       ["Peč, až je povrch zlatý a omáčka bublá.", "Bake until the top is golden and the sauce bubbles.", 30, ""]] },
 
@@ -129,7 +129,7 @@ export default [
       ["Z másla a mouky udělej jíšku, přilij mléko a za míchání vař hustý bešamel. Stáhni z ohně, přidej muškát, polovinu sýra a nakonec rozšlehaná vejce.", "Make a roux with the butter and flour, whisk in the milk and cook to a thick béchamel. Off the heat add the nutmeg, half the cheese and finally the beaten eggs.", 8, "9 10 11 12 13 14"],
       ["Troubu rozehřej na {180}. Do pekáče dej polovinu těstovin, maso, zbytek těstovin a navrch bešamel. Posyp zbytkem sýra.", "Heat the oven to {180}. Layer half the pasta, the meat sauce and the rest of the pasta in a dish and top with the béchamel. Sprinkle with the rest of the cheese.", 0, ""],
       ["Peč dozlatova a před krájením nech 15 minut odpočinout.", "Bake until golden and let it rest for 15 minutes before cutting.", 45, ""]],
-    x: ["V Řecku se sýruje kefalotyri, parmazán ho dobře zastoupí.", "In Greece it's made with kefalotyri; parmesan is a good stand-in."] },
+    x: ["V Řecku se dává sýr kefalotyri, parmazán ho dobře zastoupí.", "In Greece it's made with kefalotyri; parmesan is a good stand-in."] },
 
   { id: "cevapcici", n: ["Čevapčiči s cibulí a pitou", "Ćevapi with onion and flatbread"], s: 4, t: 40, d: 1, m: "main", c: "int", k: "classic kids",
     i: ["beef_mince 400", "lamb_mince 200", "garlic 3", "baking_soda 0.5tsp", "paprika 1tsp", "salt 1tsp", "pepper 1tsp", "water 50ml", "oil 1tbsp", "pita 4", "onion 1", "bell_pepper 2", "sour_cream 150"],
@@ -141,7 +141,7 @@ export default [
 
   { id: "holubky", n: ["Holubky (zelné závitky s masem a rýží)", "Stuffed cabbage rolls"], s: 4, t: 120, d: 3, m: "main", c: "cz", k: "classic mealprep",
     i: ["cabbage 1200", "rice 100", "mixed_mince 500", "onion 1", "egg 1", "paprika 1tsp", "marjoram 1tsp", "salt tt", "pepper tt", "smoked_meat 100?", "passata 500", "water 200ml", "sugar 1tsp", "sour_cream 150"],
-    st: [["Hlávku zelí vař vcelku 10 minut a postupně z ní sundávej změklé listy. Z tlustých žilek seřízni nožem.", "Boil the whole cabbage for 10 minutes and peel off the softened leaves one by one. Shave down the thick ribs with a knife.", 10, "0"],
+    st: [["Hlávku zelí vař vcelku 10 minut a postupně z ní sundávej změklé listy. Tlusté žilky na listech nožem seřízni naplocho.", "Boil the whole cabbage for 10 minutes and peel off the softened leaves one by one. Shave down the thick ribs with a knife.", 10, "0"],
       ["Rýži uvař napůl, 8 minut. Smíchej ji s masem, nadrobno nakrájenou cibulí, vejcem, paprikou, majoránkou, solí a pepřem.", "Part-cook the rice for 8 minutes. Mix it with the mince, finely chopped onion, egg, paprika, marjoram, salt and pepper.", 8, "1 2 3 4 5 6 7 8"],
       ["Na každý list dej lžíci náplně, zahni boky a zaroluj. Zbytek zelí nakrájej na dno hrnce, kdo chce, s kousky uzeného.", "Put a spoonful of filling on each leaf, fold in the sides and roll up. Shred the rest of the cabbage into the bottom of the pan, with pieces of smoked meat if you like.", 0, "9"],
       ["Závitky naskládej na zelí švem dolů, zalij passatou s vodou a cukrem a duš pod pokličkou na mírném ohni.", "Pack the rolls seam side down on the cabbage, pour over the passata mixed with the water and sugar and simmer gently, covered.", 80, "10 11 12"],
@@ -152,13 +152,13 @@ export default [
     st: [["Maso nakrájej na kostky velké asi 4 cm a promíchej s prolisovaným česnekem, kmínem, solí a pepřem.", "Cut the pork into chunks about 4 cm across and mix with the crushed garlic, caraway, salt and pepper.", 0, "0 1 2 3 4"],
       ["Troubu rozehřej na {180}. Maso dej do pekáče se sádlem a nakrájenou cibulí a podlij vodou.", "Heat the oven to {180}. Put the pork in a roasting tin with the lard and sliced onions and add the water.", 0, "5 6 7"],
       ["Peč asi hodinu a půl, občas promíchej a podlij. Na konci nech maso zezlátnout a zkřupnout.", "Roast for about an hour and a half, stirring and adding water now and then. Let it turn golden and crisp at the end.", 90, ""],
-      ["Zelí duste s trochou vody, cukrem a zaprášené moukou ho povař, až zhoustne. Knedlík nakrájej a prohřej v páře.", "Braise the sauerkraut with a splash of water and the sugar, dust with the flour and simmer until thick. Slice and steam the dumplings.", 20, "8 9 10 11"],
+      ["Zelí duš s trochou vody a cukrem, zapraš ho moukou a povař, až zhoustne. Knedlík nakrájej a prohřej v páře.", "Braise the sauerkraut with a splash of water and the sugar, dust with the flour and simmer until thick. Slice and steam the dumplings.", 20, "8 9 10 11"],
       ["Podávej maso se šťávou, zelím a knedlíkem.", "Serve the pork with its juices, the sauerkraut and dumplings.", 0, ""]] },
 
   { id: "pasta-alla-vodka", n: ["Penne alla vodka", "Penne alla vodka"], s: 4, t: 30, d: 1, m: "main", c: "it", k: "classic",
     i: ["pasta 400", "salt tt", "butter 30", "onion 1", "garlic 2", "chilli_flakes 0.5tsp", "tomato_paste 4tbsp", "vodka 60", "cream 150", "parmesan 60", "basil 5?"],
     st: [["Penne uvař v osolené vodě al dente a hrnek vody z vaření si nech.", "Cook the penne in salted water until al dente, keeping a cup of the cooking water.", 10, "0 1"],
-      ["Na másle duste nadrobno nakrájenou cibuli doměkka, přidej česnek a chilli.", "Soften the finely chopped onion in the butter, then add the garlic and chilli flakes.", 6, "2 3 4 5"],
+      ["Na másle duš nadrobno nakrájenou cibuli doměkka, přidej česnek a chilli.", "Soften the finely chopped onion in the butter, then add the garlic and chilli flakes.", 6, "2 3 4 5"],
       ["Přidej protlak a za míchání ho opékej, až ztmavne do cihlové barvy.", "Add the tomato paste and fry it, stirring, until it darkens to a brick colour.", 3, "6"],
       ["Přilij vodku a nech ji minutu odpařit, pak vmíchej smetanu.", "Pour in the vodka and let it bubble off for a minute, then stir in the cream.", 1, "7 8"],
       ["Přidej těstoviny, parmazán a trochu vody z vaření a míchej, až je omáčka hladká a lesklá. Podávej s bazalkou.", "Add the pasta, parmesan and a splash of cooking water and toss until the sauce is smooth and glossy. Serve with basil.", 0, "9 10"]] },
@@ -189,7 +189,7 @@ export default [
 
   { id: "bun-cha", n: ["Bún chả (vietnamské grilované vepřové s nudlemi)", "Bún chả: Vietnamese grilled pork with noodles"], s: 4, t: 50, d: 2, m: "main", c: "vn", k: "classic",
     i: ["pork_mince 400", "pork_belly 200", "fish_sauce 6tbsp", "sugar 4tbsp", "garlic 4", "onion 1", "pepper 1tsp", "oil 1tbsp", "water 300ml", "rice_vinegar 3tbsp", "lime 1", "chilli 1", "carrot 1", "rice_noodles 300", "lettuce 1", "mint 15", "coriander 15?"],
-    st: [["Mleté maso a bůček na tenké plátky promíchej zvlášť, každé s lžící rybí omáčky, lžící cukru, polovinou česneku a cibule nadrobno a pepřem. Nech 30 minut marinovat.", "Mix the mince and the thinly sliced belly separately, each with a spoonful of fish sauce, a spoonful of sugar, half the garlic and finely chopped onion and pepper. Marinate for 30 minutes.", 30, "0 1 2 3 4 5 6"],
+    st: [["Mleté maso a bůček na tenké plátky promíchej zvlášť, každé se lžící rybí omáčky, lžící cukru, polovinou česneku a cibule nadrobno a pepřem. Nech 30 minut marinovat.", "Mix the mince and the thinly sliced belly separately, each with a spoonful of fish sauce, a spoonful of sugar, half the garlic and finely chopped onion and pepper. Marinate for 30 minutes.", 30, "0 1 2 3 4 5 6"],
       ["Z mletého masa udělej malé placičky. Placičky i bůček opeč na rozpálené pánvi s olejem nebo na grilu dozlatova a do karamelova.", "Shape the mince into small patties. Grill or fry the patties and belly slices in a hot oiled pan until golden and caramelised.", 10, "7"],
       ["Zálivku smíchej z vody, zbylé rybí omáčky a cukru, octa a limetkové šťávy. Přidej chilli a tenké plátky mrkve.", "Make the dipping broth from the water, the rest of the fish sauce and sugar, the vinegar and lime juice. Add the chilli and thin slices of carrot.", 0, "8 9 10 11 12"],
       ["Nudle uvař podle obalu a propláchni studenou vodou.", "Cook the noodles as the packet says and rinse in cold water.", 5, "13"],
@@ -211,7 +211,7 @@ export default [
 
   { id: "smazene-kure-podmasli", n: ["Smažené kuře v podmáslí", "Buttermilk fried chicken"], s: 4, t: 60, d: 2, m: "main", c: "us", k: "classic kids",
     i: ["chicken_thigh_skin 1000", "buttermilk 400", "garlic 2", "salt 2tsp", "flour 200", "paprika 2tsp", "hot_paprika 0.5tsp", "pepper 1tsp", "baking_powder 1tsp", "oil 1000ml~"],
-    st: [["Kuře naložené do podmáslí s prolisovaným česnekem a lžičkou soli nech aspoň 2 hodiny, nejlépe přes noc v lednici.", "Leave the chicken in the buttermilk with the crushed garlic and a teaspoon of salt for at least 2 hours, ideally overnight, in the fridge.", 0, "0 1 2 3"],
+    st: [["Kuře nalož do podmáslí s prolisovaným česnekem a lžičkou soli a nech v lednici aspoň 2 hodiny, nejlépe přes noc.", "Leave the chicken in the buttermilk with the crushed garlic and a teaspoon of salt for at least 2 hours, ideally overnight, in the fridge.", 0, "0 1 2 3"],
       ["Mouku smíchej s paprikami, pepřem, práškem do pečiva a zbytkem soli. Pár lžic podmáslí do ní zapracuj prsty, vzniknou hrudky a obal bude křupavější.", "Mix the flour with the paprikas, pepper, baking powder and the rest of the salt. Rub in a few spoonfuls of the buttermilk with your fingers to make little clumps for a crunchier crust.", 0, "4 5 6 7 8"],
       ["Kuře obal v mouce, pořádně přimáčkni a nech 10 minut zaschnout.", "Coat the chicken in the flour, press it on well and let it dry for 10 minutes.", 10, ""],
       ["Olej rozehřej na {170} a kuře smaž po dávkách 12 až 14 minut, až je zlaté a uvnitř propečené. Nech okapat na mřížce.", "Heat the oil to {170} and fry the chicken in batches for 12 to 14 minutes until golden and cooked through. Drain on a rack.", 14, "9"]] },
@@ -228,7 +228,7 @@ export default [
   { id: "chow-mein", n: ["Chow mein s kuřetem", "Chicken chow mein"], s: 4, t: 30, d: 1, m: "main", c: "cn", k: "classic kids",
     i: ["noodles 300", "chicken_breast 400", "soy_sauce 4tbsp", "cornstarch 1tsp", "oyster_sauce 2tbsp", "sugar 1tsp", "sesame_oil 1tsp", "oil 3tbsp", "garlic 3", "ginger 10", "carrot 1", "cabbage 250", "bean_sprouts 150", "spring_onion 3"],
     st: [["Nudle uvař o minutu kratší dobu, sceď a promíchej s kapkou oleje.", "Cook the noodles a minute less than the packet says, drain and toss with a drop of oil.", 5, "0"],
-      ["Kuře na nudličky promíchej s lžící sójové omáčky a škrobem. Zbytek sójové, ústřicovou omáčku, cukr a sezamový olej smíchej na omáčku.", "Mix the chicken strips with a spoonful of soy sauce and the cornflour. Mix the rest of the soy sauce, the oyster sauce, sugar and sesame oil for the sauce.", 0, "1 2 3 4 5 6"],
+      ["Kuře na nudličky promíchej se lžící sójové omáčky a škrobem. Zbytek sójové, ústřicovou omáčku, cukr a sezamový olej smíchej na omáčku.", "Mix the chicken strips with a spoonful of soy sauce and the cornflour. Mix the rest of the soy sauce, the oyster sauce, sugar and sesame oil for the sauce.", 0, "1 2 3 4 5 6"],
       ["Na rozpáleném oleji orestuj kuře dozlatova a vyndej ho.", "Stir-fry the chicken in the hot oil until golden and lift it out.", 4, "7"],
       ["Orestuj česnek, zázvor, mrkev na nudličky a zelí 2 minuty. Přidej nudle a nech je u dna lehce opéct.", "Stir-fry the garlic, ginger, carrot matchsticks and cabbage for 2 minutes. Add the noodles and let them crisp a little on the bottom.", 4, "8 9 10 11"],
       ["Vrať kuře, přidej klíčky, jarní cibulku a omáčku a vše prohoď na silném ohni.", "Return the chicken, add the bean sprouts, spring onions and sauce and toss over a high heat.", 2, "12 13"]] },
@@ -245,6 +245,6 @@ export default [
     i: ["smoked_meat 600", "potato 1000", "milk 200", "butter 60", "salt tt", "spinach 500", "garlic 3", "flour 1tbsp", "cream 100", "nutmeg 1pinch?"],
     st: [["Uzené maso vař ve vodě asi 30 minut, až je měkké a prohřáté.", "Simmer the smoked pork in water for about 30 minutes until tender and hot through.", 30, "0"],
       ["Brambory uvař v osolené vodě, sceď a rozšťouchej s teplým mlékem a polovinou másla na hladkou kaši.", "Boil the potatoes in salted water, drain and mash with the warm milk and half the butter.", 20, "1 2 3 4"],
-      ["Na zbytku másla krátce osmahni česnek, přidej špenát a nech ho spadnout. Zaprašuj moukou, přilij smetanu a povař 3 minuty. Osol a přidej muškát.", "Fry the garlic briefly in the rest of the butter, add the spinach and let it wilt. Dust with the flour, add the cream and simmer for 3 minutes. Salt and add nutmeg.", 5, "5 6 7 8 9"],
+      ["Na zbytku másla krátce osmahni česnek, přidej špenát a nech ho spadnout. Zapraš moukou, přilij smetanu a povař 3 minuty. Osol a přidej muškát.", "Fry the garlic briefly in the rest of the butter, add the spinach and let it wilt. Dust with the flour, add the cream and simmer for 3 minutes. Salt and add nutmeg.", 5, "5 6 7 8 9"],
       ["Maso nakrájej na plátky a podávej s kaší a špenátem.", "Slice the pork and serve with the mash and spinach.", 0, ""]] }
 ];

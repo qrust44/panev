@@ -6,7 +6,7 @@ export default [
       ["Litinovou pánev rozpal do kouře, přidej sádlo a steaky opékej 2–3 minuty z každé strany. Neposouvej je.", "Heat a cast iron pan until smoking, add the lard and sear the steaks 2–3 minutes a side without moving them.", 5, "4"],
       ["Přidej máslo a poslední minutu steaky lžící přelévej pěnícím máslem.", "Add the butter and baste the steaks with the foaming butter for the last minute.", 1, "3"],
       ["Nech je 5 minut odpočinout na prkénku, pak nakrájej napříč vláknem. Opepři.", "Rest 5 minutes on a board, then slice across the grain. Add pepper.", 5, "2"]],
-    x: ["Středně propečený steak má uvnitř kolem 55 °C. Teploměr zabrání tipování.", "Medium-rare is about 55 °C inside; a thermometer saves guessing."] },
+    x: ["Středně propečený steak má uvnitř kolem 55 °C. S teploměrem nemusíš hádat.", "Medium-rare is about 55 °C inside; a thermometer saves guessing."] },
 
   { id: "kureci-stehna-krupava", n: ["Křupavá kuřecí stehna z trouby", "Crispy oven chicken thighs"], s: 4, t: 50, d: 1, m: "main", c: "int", k: "oven budget",
     i: ["chicken_thigh_skin 6pc", "salt tt", "butter 20"],
@@ -15,7 +15,7 @@ export default [
 
   { id: "pecene-kridla", n: ["Pečená kuřecí křídla", "Baked chicken wings"], s: 4, t: 55, d: 1, m: "snack", c: "us", k: "oven kids",
     i: ["chicken_wings 1200", "baking_powder 1tbsp", "salt 2tsp", "butter 40", "hot_paprika 1tsp", "garlic 1"],
-    st: [["Křídla osuš a promíchej s práškem do pečiva a solí. Prášek vytáhne z kůže vlhkost a ta pak zkřupne.", "Pat the wings dry and toss with the baking powder and salt. It draws moisture out of the skin so it crisps.", 0, "0 1 2"],
+    st: [["Křídla osuš a promíchej s práškem do pečiva a solí. Prášek vytáhne z kůže vlhkost a kůže pak zkřupne.", "Pat the wings dry and toss with the baking powder and salt. It draws moisture out of the skin so it crisps.", 0, "0 1 2"],
       ["Rozlož je na mřížku nad plechem a peč 20 minut na {120}, pak 30 minut na {220}.", "Spread on a rack over a tray and bake 20 minutes at {120}, then 30 minutes at {220}.", 50, ""],
       ["Rozpusť máslo s pálivou paprikou a česnekem a křídla v něm obal.", "Melt the butter with the hot paprika and garlic and toss the wings in it.", 0, "3 4 5"]] },
 
@@ -33,7 +33,7 @@ export default [
 
   { id: "hovezi-placky", n: ["Hovězí placky s vejcem a sýrem", "Beef patties with egg and cheese"], s: 2, t: 15, d: 1, m: "main", c: "us", k: "budget",
     i: ["beef_mince 400", "salt tt", "butter 15", "egg 2", "cheddar 40"],
-    st: [["Z masa vytvaruj 4 placky, nehněť je, a osol je.", "Shape the beef into 4 patties without kneading and salt them.", 0, "0 1"],
+    st: [["Z masa vytvaruj 4 placky (moc ho nehněť) a osol je.", "Shape the beef into 4 patties without kneading and salt them.", 0, "0 1"],
       ["Opeč je na rozpálené pánvi 3 minuty z každé strany. V poslední minutě na ně polož sýr.", "Fry in a hot pan 3 minutes a side, adding the cheese for the last minute.", 6, "4"],
       ["Na másle usmaž volská oka a podávej je na plackách.", "Fry the eggs in the butter and serve them on the patties.", 3, "2 3"]] },
 

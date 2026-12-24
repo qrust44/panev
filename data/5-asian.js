@@ -59,7 +59,7 @@ export default [
   { id: "bibimbap", n: ["Bibimbap", "Bibimbap"], s: 2, t: 35, d: 2, m: "main", c: "kr", k: "",
     i: ["rice 150", "beef_mince 200", "soy_sauce 2tbsp", "sesame_oil 1tbsp", "garlic 2", "carrot 1", "spinach 150", "zucchini 0.5", "mushrooms 100", "egg 2", "oil 1tbsp", "gochujang 2tbsp", "sesame 1tsp"],
     st: [["Uvař rýži. Maso opeč s česnekem a polovinou sójovky.", "Cook the rice. Fry the mince with the garlic and half the soy sauce.", 15, "0 1 2 4"],
-      ["Každou zeleninu zvlášť krátce opeč nebo spař: mrkev na nudličky, cuketu, houby, špenát. Každou lehce osol sójovkou a sezamovým olejem.", "Cook each vegetable separately and briefly: carrot strips, zucchini, mushrooms, spinach. Season each lightly with soy sauce and sesame oil.", 8, "3 5 6 7 8"],
+      ["Každou zeleninu zvlášť krátce opeč nebo spař: mrkev na nudličky, cuketu, houby, špenát. Každou lehce pokapej sójovkou a sezamovým olejem.", "Cook each vegetable separately and briefly: carrot strips, zucchini, mushrooms, spinach. Season each lightly with soy sauce and sesame oil.", 8, "3 5 6 7 8"],
       ["Usmaž volská oka s tekutým žloutkem.", "Fry the eggs with runny yolks.", 3, "9 10"],
       ["Do misky dej rýži, kolem ni zeleninu a maso, navrch vejce, gochujang a sezam. Před jídlem vše promíchej.", "Put rice in each bowl with the vegetables and beef around it, an egg on top, gochujang and sesame. Mix it all up before eating.", 0, "11 12"]] },
 

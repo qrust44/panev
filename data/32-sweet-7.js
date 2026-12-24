@@ -24,7 +24,7 @@ export default [
   { id: "makovy-kolac", n: ["Makový koláč s drobenkou na plechu", "Poppy seed tray cake with crumble"], s: 16, t: 100, d: 2, m: "baking", c: "cz", k: "classic budget",
     i: ["flour 500", "milk 250", "dry_yeast 1pc", "sugar 200", "butter 150", "egg 2", "poppy 250", "lemon 1", "raisins 50", "salt 1pinch"],
     st: [["Z 400 g mouky, vlažného mléka, droždí, 60 g cukru, 60 g másla, vejce a soli vypracuj kynuté těsto a nech hodinu kynout.", "Knead 400 g of the flour with the lukewarm milk, yeast, 60 g of the sugar, 60 g of the butter, an egg and the salt into a yeast dough and leave to rise for an hour.", 70, "0 1 2 3 4 5 9"],
-      ["Mák umel, spař 250 ml vroucí vody, přidej 80 g cukru, citronovou kůru, rozinky a druhé vejce.", "Grind the poppy seeds, pour 250 ml of boiling water over them and add 80 g of the sugar, the lemon zest, raisins and the second egg.", 10, "6 3 7 8 5"],
+      ["Mák umel a spař ho 250 ml vroucí vody. Přidej 80 g cukru, citronovou kůru, rozinky a druhé vejce.", "Grind the poppy seeds, pour 250 ml of boiling water over them and add 80 g of the sugar, the lemon zest, raisins and the second egg.", 10, "6 3 7 8 5"],
       ["Těsto rozválej na vymazaný plech, rozetři náplň. Ze zbytku mouky, cukru a másla udělej drobenku a posyp. Peč na {180} 35 minut.", "Roll the dough onto a greased tray and spread with the filling. Rub the rest of the flour, sugar and butter into a crumble and scatter over. Bake at {180} for 35 minutes.", 40, "0 3 4"]] },
 
   { id: "jablecny-kolac-hrnkovy", n: ["Hrnkový jablečný koláč se skořicí", "Cup-measure apple traybake with cinnamon"], s: 12, t: 55, d: 1, m: "baking", c: "cz", k: "budget kids",

@@ -50,7 +50,7 @@ export default [
   { id: "italska-svatebni-polevka", n: ["Italská svatební polévka s masovými kuličkami", "Italian wedding soup"], s: 6, t: 50, d: 2, m: "soup", c: "it", k: "classic kids",
     i: ["mixed_mince 400", "breadcrumbs 40", "egg 1", "parmesan 40", "garlic 2", "parsley 10", "salt tt", "pepper tt", "olive_oil 2tbsp", "onion 1", "carrot 2", "celery 2", "chicken_stock 2000", "pasta 100", "spinach 150"],
     st: [["Smíchej maso, strouhanku, vejce, polovinu parmazánu, česnek, petrželku, sůl a pepř a vytvaruj kuličky velikosti lískového oříšku.", "Mix the mince, breadcrumbs, egg, half the parmesan, garlic, parsley, salt and pepper and roll into balls the size of a hazelnut.", 0, "0 1 2 3 4 5 6 7"],
-      ["V hrnci na oleji 6 minut dus nakrájenou cibuli, mrkev a celer.", "Soften the chopped onion, carrot and celery in the oil in a big pot for 6 minutes.", 6, "8 9 10 11"],
+      ["V hrnci na oleji 6 minut duš nakrájenou cibuli, mrkev a celer.", "Soften the chopped onion, carrot and celery in the oil in a big pot for 6 minutes.", 6, "8 9 10 11"],
       ["Přilij vývar a přiveď k varu. Vhoď kuličky a drobné těstoviny a mírně vař 10 minut.", "Pour in the stock and bring to the boil. Drop in the meatballs and small pasta and simmer for 10 minutes.", 10, "12 13"],
       ["Vmíchej špenát, nech ho minutu povadnout, dochuť a podávej se zbylým parmazánem.", "Stir in the spinach, let it wilt for a minute, season and serve with the rest of the parmesan.", 1, "14"]],
     x: ["Svatební není kvůli svatbě: italské „minestra maritata“ znamená, že se v ní dobře „snoubí“ maso a zelenina.", "It isn't about weddings: the Italian „minestra maritata“ means a soup where meat and greens are well married."] },
@@ -65,7 +65,7 @@ export default [
   { id: "zuppa-toscana", n: ["Zuppa toscana (s klobásou, brambory a kadeřávkem)", "Zuppa Toscana"], s: 6, t: 45, d: 1, m: "soup", c: "it", k: "onepot",
     i: ["pork_sausages 6", "bacon 100", "onion 1", "garlic 3", "chilli_flakes 0.5tsp", "chicken_stock 1200", "potato 600", "kale 150", "cream 200", "salt tt", "pepper tt", "parmesan 30?"],
     st: [["Klobáskám stáhni střívka. Maso rozdrob a v hrnci ho opékej s nakrájenou slaninou 8 minut dohněda.", "Skin the sausages. Crumble the meat and brown it in a pot with the chopped bacon for 8 minutes.", 8, "0 1"],
-      ["Přidej cibuli, česnek a chilli vločky a 4 minuty dus.", "Add the onion, garlic and chilli flakes and soften for 4 minutes.", 4, "2 3 4"],
+      ["Přidej cibuli, česnek a chilli vločky a 4 minuty duš.", "Add the onion, garlic and chilli flakes and soften for 4 minutes.", 4, "2 3 4"],
       ["Přilij vývar, přidej brambory nakrájené na tenké plátky a vař 15 minut doměkka.", "Pour in the stock, add the potatoes cut into thin slices and simmer for 15 minutes until tender.", 15, "5 6"],
       ["Přidej natrhaný kadeřávek bez stonků a vař 3 minuty. Vmíchej smetanu, prohřej, dochuť solí a pepřem a podávej s parmazánem.", "Add the kale, torn and without stalks, and cook for 3 minutes. Stir in the cream, heat through, season and serve with parmesan.", 3, "7 8 9 10 11"]] },
 
@@ -79,7 +79,7 @@ export default [
 
   { id: "polevka-cerne-fazole", n: ["Polévka z černých fazolí", "Black bean soup"], s: 4, t: 40, d: 1, m: "soup", c: "mx", k: "budget onepot",
     i: ["olive_oil 2tbsp", "onion 1", "carrot 1", "celery 1", "garlic 3", "cumin 2tsp", "oregano 1tsp", "black_beans 800", "veg_stock 800", "lime 1", "salt tt", "sour_cream 100?", "coriander 5?"],
-    st: [["Na oleji 8 minut dus nakrájenou cibuli, mrkev a celer.", "Soften the chopped onion, carrot and celery in the oil for 8 minutes.", 8, "0 1 2 3"],
+    st: [["Na oleji 8 minut duš nakrájenou cibuli, mrkev a celer.", "Soften the chopped onion, carrot and celery in the oil for 8 minutes.", 8, "0 1 2 3"],
       ["Přidej česnek, kmín a oregano a minutu opékej.", "Add the garlic, cumin and oregano and fry for a minute.", 1, "4 5 6"],
       ["Přidej okapané fazole a vývar a 20 minut mírně vař.", "Add the drained beans and the stock and simmer for 20 minutes.", 20, "7 8"],
       ["Asi polovinu polévky rozmixuj a vrať zpátky. Bude hustá, ale ještě s celými fazolemi. Dochuť limetkou a solí.", "Blend about half the soup and stir it back in. It will be thick but still have whole beans. Season with lime and salt.", 0, "9 10"],

@@ -25,7 +25,7 @@ export default [
     i: ["beef_round 700", "bacon 100", "pickles 4pc", "egg 2", "mustard 2tbsp", "onion 2", "flour 2tbsp", "tomato_paste 1tbsp", "beef_stock 500", "oil 2tbsp", "salt tt", "pepper tt"],
     st: [["Vejce uvař natvrdo. Maso nakrájej na 4 plátky, naklepej, osol, opepři a potři hořčicí. Na každý dej plátek slaniny, čtvrtku okurky a vejce a pevně zaroluj, sepni párátky.", "Hard-boil the eggs. Cut the beef into 4 slices, pound them thin, season and spread with mustard. Lay a slice of bacon, a quarter of gherkin and egg on each and roll up tightly, securing with cocktail sticks.", 20, "3 0 4 1 2"],
       ["Závitky obal v mouce a na oleji ze všech stran opeč. Přidej cibuli, nech ji zezlátnout, vmíchej protlak a zalij vývarem.", "Dust the rolls in flour and brown them all over in the oil. Add the onions, let them colour, stir in the tomato paste and pour in the stock.", 12, "6 9 5 7 8"],
-      ["Přikryté duste 1,5 hodiny doměkka. Šťávu rozmixuj nebo propasíruj a dochuť. Podávej s rýží nebo knedlíkem.", "Braise, covered, for 1½ hours until tender. Blend or sieve the sauce and season. Serve with rice or dumplings.", 90, "8 0"]] },
+      ["Přikryté duš 1,5 hodiny doměkka. Šťávu rozmixuj nebo propasíruj a dochuť. Podávej s rýží nebo knedlíkem.", "Braise, covered, for 1½ hours until tender. Blend or sieve the sauce and season. Serve with rice or dumplings.", 90, "8 0"]] },
 
   // ——— Italy ———
   { id: "fettuccine-alfredo", n: ["Fettuccine Alfredo (těstoviny s máslem a parmazánem)", "Fettuccine Alfredo"], s: 3, t: 20, d: 1, m: "main", c: "it", k: "kids",
@@ -36,7 +36,7 @@ export default [
 
   { id: "pasta-al-forno", n: ["Pasta al forno (zapečené těstoviny s ragú a mozzarellou)", "Pasta al forno: baked pasta with ragù"], s: 6, t: 80, d: 1, m: "main", c: "it", k: "oven mealprep",
     i: ["pasta 500", "beef_mince 500", "onion 1", "carrot 1", "garlic 2", "passata 700", "mozzarella 250", "parmesan 60", "olive_oil 2tbsp", "basil 1tbsp", "salt tt", "pepper tt"],
-    st: [["Na oleji osmahni nadrobno nakrájenou cibuli a mrkev s česnekem, přidej maso a opeč. Zalij passatou, osol, opepři a 30 minut táhni.", "Fry the finely chopped onion and carrot with the garlic in the oil, add the mince and brown it. Add the passata, season and simmer for 30 minutes.", 40, "8 2 3 4 1 5"],
+    st: [["Na oleji osmahni nadrobno nakrájenou cibuli a mrkev s česnekem, přidej maso a opeč. Zalij passatou, osol, opepři a 30 minut nech táhnout.", "Fry the finely chopped onion and carrot with the garlic in the oil, add the mince and brown it. Add the passata, season and simmer for 30 minutes.", 40, "8 2 3 4 1 5"],
       ["Těstoviny (penne nebo rigatoni) uvař o 3 minuty kratší dobu, sceď a promíchej s ragú a bazalkou.", "Cook the pasta (penne or rigatoni) 3 minutes short of the packet time, drain and mix with the ragù and basil.", 12, "0 9"],
       ["Polovinu dej do zapékací mísy, rozlož plátky mozzarelly, přidej zbytek, posyp parmazánem a peč na {200} 25 minut.", "Put half in a baking dish, lay over slices of mozzarella, add the rest, sprinkle with parmesan and bake at {200} for 25 minutes.", 25, "6 7"]] },
 
@@ -53,11 +53,11 @@ export default [
       ["Vrať maso a 5 minut v omáčce prohřej. Posyp bazalkou a podávej s chlebem na vytírání.", "Return the beef and heat through in the sauce for 5 minutes. Scatter with basil and serve with bread for mopping.", 5, "0 7 8"]] },
 
   // ——— Mexico ———
-  { id: "carne-asada", n: ["Carne asada (mexický grilovaný steak s limetou a koriandrem)", "Carne asada: Mexican grilled steak"], s: 4, t: 40, d: 1, m: "main", c: "mx", k: "",
+  { id: "carne-asada", n: ["Carne asada (mexický grilovaný steak s limetkou a koriandrem)", "Carne asada: Mexican grilled steak"], s: 4, t: 40, d: 1, m: "main", c: "mx", k: "",
     i: ["beef_steak 800", "lime 2", "orange 1", "garlic 3", "cumin 1tsp", "chilli 1", "coriander 4tbsp", "oil 2tbsp", "tortilla 8", "onion 1", "salt tt"],
     st: [["Smíchej šťávu z limet a pomeranče, česnek, kmín, nasekané chilli, polovinu koriandru, olej a sůl. Maso v marinádě nech 30 minut (nebo až 4 hodiny v lednici).", "Mix the lime and orange juice, garlic, cumin, chopped chilli, half the coriander, the oil and salt. Marinate the steak for 30 minutes (or up to 4 hours in the fridge).", 30, "1 2 3 4 5 6 7 0"],
       ["Griluj nebo opeč na rozpálené pánvi 3–4 minuty z každé strany, nech 5 minut odpočinout a nakrájej proti vláknům na tenké plátky.", "Grill or sear in a very hot pan for 3–4 minutes a side, rest for 5 minutes and slice thinly against the grain.", 13, "0"],
-      ["Podávej v teplých tortillách s nasekanou cibulí, zbytkem koriandru a limetou.", "Serve in warm tortillas with chopped onion, the rest of the coriander and lime.", 3, "8 9 6 1"]] },
+      ["Podávej v teplých tortillách s nasekanou cibulí, zbytkem koriandru a limetkou.", "Serve in warm tortillas with chopped onion, the rest of the coriander and lime.", 3, "8 9 6 1"]] },
 
   { id: "chiles-rellenos", n: ["Chiles rellenos (plněné papriky se sýrem v těstíčku)", "Chiles rellenos: cheese-stuffed peppers in batter"], s: 4, t: 60, d: 2, m: "main", c: "mx", k: "",
     i: ["bell_pepper 4", "cheddar 200", "egg 3", "flour 50", "canned_tomato 400", "onion 0.5", "garlic 1", "chilli 1", "oil 400~", "salt tt"],
@@ -69,7 +69,7 @@ export default [
   { id: "kure-mole", n: ["Kuře v mole (pikantní omáčka s čokoládou, zjednodušené mole poblano)", "Chicken in mole sauce (simplified mole poblano)"], s: 4, t: 70, d: 2, m: "main", c: "mx", k: "festive",
     i: ["chicken_thigh 800", "onion 1", "garlic 3", "canned_tomato 400", "chocolate 40", "peanut_butter 2tbsp", "raisins 30", "chilli_flakes 2tsp", "smoked_paprika 1tbsp", "cumin 1tsp", "cinnamon 0.5tsp", "chicken_stock 400", "oil 2tbsp", "sesame 1tbsp", "rice 300"],
     st: [["Na oleji osmahni cibuli a česnek, přidej chilli, papriku, kmín a skořici a minutu opékej. Přidej rajčata, rozinky, arašídové máslo a vývar a 15 minut povař.", "Fry the onion and garlic in the oil, add the chilli, paprika, cumin and cinnamon and fry for a minute. Add the tomatoes, raisins, peanut butter and stock and simmer for 15 minutes.", 20, "12 1 2 7 8 9 10 3 6 5 11"],
-      ["Rozmixuj dohladka a vmíchej nalámanou čokoládu. Vlož kuře a přikryté duste 35 minut.", "Blend until smooth and stir in the broken chocolate. Add the chicken and braise, covered, for 35 minutes.", 35, "4 0"],
+      ["Rozmixuj dohladka a vmíchej nalámanou čokoládu. Vlož kuře a přikryté duš 35 minut.", "Blend until smooth and stir in the broken chocolate. Add the chicken and braise, covered, for 35 minutes.", 35, "4 0"],
       ["Rýži uvař. Kuře podávej v omáčce, posypané opraženým sezamem, s rýží a tortillami.", "Cook the rice. Serve the chicken in the sauce, scattered with toasted sesame, with rice and tortillas.", 15, "14 13"]] },
 
   // ——— India ———
@@ -77,12 +77,12 @@ export default [
     i: ["pork_shoulder 800", "wine_vinegar 60", "chilli_flakes 1tbsp", "hot_paprika 2tsp", "cumin 1tsp", "cinnamon 0.5tsp", "cloves 4", "pepper 1tsp", "garlic 6", "ginger 30", "onion 2", "tomato 2", "oil 3tbsp", "brown_sugar 1tsp", "rice 300"],
     st: [["Rozmixuj ocet, chilli, papriku, kmín, skořici, hřebíček, pepř, česnek a zázvor na pastu. Maso nakrájej na kostky a nech v ní aspoň 2 hodiny (nejlépe přes noc).", "Blend the vinegar, chilli, paprika, cumin, cinnamon, cloves, pepper, garlic and ginger into a paste. Cube the pork and marinate it in the paste for at least 2 hours (best overnight).", 15, "1 2 3 4 5 6 7 8 9 0"],
       ["Na oleji osmahni cibuli dozlatova, přidej maso i s marinádou a rajčata a 5 minut opékej.", "Fry the onions in the oil until golden, add the pork with its marinade and the tomatoes and fry for 5 minutes.", 15, "12 10 0 11"],
-      ["Podlij 300 ml vody, přidej cukr, osol a přikryté duste 1,5 hodiny doměkka. Podávej s rýží.", "Add 300 ml of water and the sugar, salt and braise, covered, for 1½ hours until tender. Serve with rice.", 90, "13 14"]] },
+      ["Podlij 300 ml vody, přidej cukr, osol a přikryté duš 1,5 hodiny doměkka. Podávej s rýží.", "Add 300 ml of water and the sugar, salt and braise, covered, for 1½ hours until tender. Serve with rice.", 90, "13 14"]] },
 
   { id: "baingan-bharta", n: ["Baingan bharta (indický pečený lilek s rajčaty a kořením)", "Baingan bharta: Indian smoky aubergine"], s: 4, t: 50, d: 1, m: "main", c: "in", k: "budget",
     i: ["eggplant 3", "onion 1", "tomato 3", "garlic 3", "ginger 15", "chilli 1", "cumin 1tsp", "turmeric 0.5tsp", "garam_masala 1tsp", "oil 3tbsp", "coriander 2tbsp", "salt tt"],
     st: [["Lilky propíchej vidličkou a peč nad plamenem nebo pod grilem 20–25 minut, obracej, až jsou úplně měkké a slupka černá. Nech vychladnout, oloupej a dužinu rozmačkej.", "Prick the aubergines and roast them over a flame or under the grill for 20–25 minutes, turning, until completely soft and the skin is black. Let them cool, peel and mash the flesh.", 25, "0"],
-      ["Na oleji opraž kmín, přidej cibuli a osmahni dozlatova, pak česnek, zázvor a chilli. Přidej rajčata a kurkumu a 8 minut duste.", "Fry the cumin in the oil, add the onion and fry until golden, then the garlic, ginger and chilli. Add the tomatoes and turmeric and cook for 8 minutes.", 15, "9 6 1 3 4 5 2 7"],
+      ["Na oleji opraž kmín, přidej cibuli a osmahni dozlatova, pak česnek, zázvor a chilli. Přidej rajčata a kurkumu a 8 minut duš.", "Fry the cumin in the oil, add the onion and fry until golden, then the garlic, ginger and chilli. Add the tomatoes and turmeric and cook for 8 minutes.", 15, "9 6 1 3 4 5 2 7"],
       ["Vmíchej lilek a garam masalu, osol a 5 minut povař. Posyp koriandrem a podávej s chlebem naan nebo rýží.", "Stir in the aubergine and garam masala, salt and cook for 5 minutes. Scatter with coriander and serve with naan or rice.", 5, "0 8 10"]] },
 
   { id: "saag-aloo", n: ["Saag aloo (indické brambory se špenátem)", "Saag aloo: Indian spinach and potatoes"], s: 4, t: 35, d: 1, m: "main", c: "in", k: "onepot budget",
@@ -95,7 +95,7 @@ export default [
     i: ["lentils 250", "kidney_beans 240", "butter 60", "cream 100", "onion 1", "garlic 4", "ginger 20", "tomato_paste 2tbsp", "canned_tomato 200", "garam_masala 1tsp", "hot_paprika 1tsp", "cumin 1tsp", "water 1200", "salt tt"],
     st: [["Čočku (nejlépe černou) namoč na 4 hodiny a uvař ve vodě doměkka, asi 40 minut.", "Soak the lentils (black ones are best) for 4 hours and boil them in the water until soft, about 40 minutes.", 40, "0 12"],
       ["Na polovině másla opraž kmín, přidej cibuli, česnek a zázvor, pak protlak, rajčata, papriku a garam masalu a 5 minut povař.", "Fry the cumin in half the butter, add the onion, garlic and ginger, then the tomato paste, tomatoes, paprika and garam masala and cook for 5 minutes.", 12, "2 11 4 5 6 7 8 10 9"],
-      ["Přidej k čočce s fazolemi a velmi pomalu táhni 45 minut, často míchej a trochu čočky rozmačkej. Vmíchej zbytek másla a smetanu a osol.", "Add to the lentils with the beans and simmer very gently for 45 minutes, stirring often and crushing some of the lentils. Stir in the rest of the butter and the cream and salt.", 45, "1 0 2 3"]] },
+      ["Přidej k čočce s fazolemi a velmi pomalu nech táhnout 45 minut, často míchej a trochu čočky rozmačkej. Vmíchej zbytek másla a smetanu a osol.", "Add to the lentils with the beans and simmer very gently for 45 minutes, stirring often and crushing some of the lentils. Stir in the rest of the butter and the cream and salt.", 45, "1 0 2 3"]] },
 
   // ——— United States ———
   { id: "sloppy-joes", n: ["Sloppy Joes (americké housky s omáčkou z mletého masa)", "Sloppy Joes"], s: 4, t: 30, d: 1, m: "main", c: "us", k: "kids budget",
@@ -114,7 +114,7 @@ export default [
     i: ["chicken_thigh 600", "sausage 250", "shrimp 300", "flour 80", "oil 80", "onion 1", "bell_pepper 1", "celery 2", "garlic 4", "chicken_stock 1500", "canned_tomato 200", "thyme 1tsp", "bay_leaf 2", "hot_paprika 1tsp", "rice 400", "spring_onion 3"],
     st: [["V těžkém hrnci na oleji opékej mouku za stálého míchání 25–30 minut, až je jíška tmavě hnědá jako čokoláda (nesmí se připálit).", "In a heavy pot, cook the flour in the oil, stirring constantly, for 25–30 minutes until the roux is as dark as chocolate (don't let it burn).", 30, "3 4"],
       ["Přidej cibuli, papriku a celer na kostičky a česnek a 5 minut opékej. Postupně vmíchej vývar, přidej rajčata, tymián, bobkový list a papriku.", "Add the diced onion, pepper and celery and the garlic and fry for 5 minutes. Stir in the stock gradually, then add the tomatoes, thyme, bay leaves and paprika.", 8, "5 6 7 8 9 10 11 12 13"],
-      ["Přidej kuře na kousky a klobásu na kolečka a 45 minut táhni. Krevety přidej na posledních 5 minut. Podávej na rýži, posypané jarní cibulkou.", "Add the chicken in pieces and the sliced sausage and simmer for 45 minutes. Add the shrimp for the last 5 minutes. Serve over rice, scattered with spring onion.", 50, "0 1 2 14 15"]] },
+      ["Přidej kuře na kousky a klobásu na kolečka a 45 minut nech táhnout. Krevety přidej na posledních 5 minut. Podávej na rýži, posypané jarní cibulkou.", "Add the chicken in pieces and the sliced sausage and simmer for 45 minutes. Add the shrimp for the last 5 minutes. Serve over rice, scattered with spring onion.", 50, "0 1 2 14 15"]] },
 
   { id: "buffalo-kvetak", n: ["Buffalo květák (pečený květák v pálivé omáčce s nivovým dipem)", "Buffalo cauliflower with blue cheese dip"], s: 3, t: 40, d: 1, m: "main", c: "us", k: "oven",
     i: ["cauliflower 900", "flour 80", "milk 120", "garlic 1", "smoked_paprika 1tsp", "hot_paprika 1tsp", "butter 40", "vinegar 1tbsp", "chilli_flakes 1tsp", "blue_cheese 80", "sour_cream 120", "celery 2", "salt tt"],

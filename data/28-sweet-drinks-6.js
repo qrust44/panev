@@ -11,13 +11,13 @@ export default [
   { id: "tresnovy-crumble", n: ["Třešně pečené pod drobenkou (cherry crumble)", "Cherry crumble"], s: 6, t: 50, d: 1, m: "dessert", c: "uk", k: "oven kids",
     i: ["cherries 700", "sugar 80", "cornstarch 1tbsp", "lemon 0.5", "flour 150", "butter 100", "oats 50", "brown_sugar 70", "cinnamon 0.5tsp"],
     st: [["Třešně vypeckuj, smíchej s cukrem, škrobem a citronovou šťávou a dej do zapékací mísy.", "Stone the cherries, mix with the sugar, cornstarch and lemon juice and put in a baking dish.", 15, "0 1 2 3"],
-      ["Mouku prstami zpracuj se studeným máslem na drobenku, vmíchej vločky, hnědý cukr a skořici a rozsyp na třešně.", "Rub the cold butter into the flour with your fingers to make crumbs, stir in the oats, brown sugar and cinnamon and scatter over the cherries.", 8, "4 5 6 7 8"],
+      ["Mouku prsty zpracuj se studeným máslem na drobenku, vmíchej vločky, hnědý cukr a skořici a rozsyp na třešně.", "Rub the cold butter into the flour with your fingers to make crumbs, stir in the oats, brown sugar and cinnamon and scatter over the cherries.", 8, "4 5 6 7 8"],
       ["Peč na {190} 30 minut, až je drobenka zlatá a šťáva bublá. Podávej teplé se zmrzlinou nebo šlehačkou.", "Bake at {190} for 30 minutes until the crumble is golden and the juice bubbles. Serve warm with ice cream or cream.", 30, "0"]] },
 
   { id: "pecene-hrusky-med", n: ["Pečené hrušky s medem, vlašskými ořechy a jogurtem", "Baked pears with honey, walnuts and yogurt"], s: 4, t: 35, d: 1, m: "dessert", c: "int", k: "oven",
     i: ["pear 4", "honey 3tbsp", "walnuts 50", "butter 20", "cinnamon 0.5tsp", "greek_yogurt 200", "vanilla 0.5tsp"],
     st: [["Hrušky rozpul a lžičkou vydlab jádřinec. Polož je řeznou stranou nahoru do zapékací mísy, na každou dej kousek másla, pokapej medem a posyp skořicí.", "Halve the pears and scoop out the cores. Lay them cut-side up in a baking dish, put a little butter on each, drizzle with honey and dust with cinnamon.", 5, "0 3 1 4"],
-      ["Peč na {190} 25 minut, posyp nasekanými ořechy a ještě 5 minut. Podávej s jogurtem s vanilkou a šťávou z mísy.", "Bake at {190} for 25 minutes, scatter with the chopped walnuts and bake for 5 more minutes. Serve with yogurt mixed with vanilla and the juices from the dish.", 30, "2 5 6"]] },
+      ["Peč na {190} 25 minut, posyp nasekanými ořechy a peč ještě 5 minut. Podávej s jogurtem s vanilkou a šťávou z mísy.", "Bake at {190} for 25 minutes, scatter with the chopped walnuts and bake for 5 more minutes. Serve with yogurt mixed with vanilla and the juices from the dish.", 30, "2 5 6"]] },
 
   { id: "granita-limone", n: ["Granita al limone (sicilská citronová ledová tříšť)", "Granita al limone: Sicilian lemon granita"], s: 6, t: 240, d: 1, m: "dessert", c: "it", k: "nocook",
     i: ["lemon 5", "sugar 150", "water 600"],
@@ -45,7 +45,7 @@ export default [
   { id: "dorayaki", n: ["Dorayaki (japonské lívance se sladkou náplní)", "Dorayaki: Japanese pancake sandwiches"], s: 6, t: 35, d: 1, m: "dessert", c: "jp", k: "kids",
     i: ["egg 3", "sugar 100", "honey 1tbsp", "flour 160", "baking_powder 1tsp", "water 60", "oil 1tsp", "jam 200"],
     st: [["Vejce ušlehej s cukrem a medem do pěny, vmíchej mouku s práškem do pečiva a vodu. Nech 15 minut odpočinout.", "Whisk the eggs with the sugar and honey until frothy, then stir in the flour with the baking powder and the water. Rest for 15 minutes.", 18, "0 1 2 3 4 5"],
-      ["Pánev lehce potři olejem (a otři papírem). Peč lívance 8 cm na mírném ohni: když se objeví bublinky, otoč a ještě 30 vteřin.", "Wipe a pan with a little oil. Cook 8 cm pancakes over a low heat: when bubbles appear, flip and cook for 30 more seconds.", 12, "6"],
+      ["Pánev lehce potři olejem (a otři papírem). Peč lívance 8 cm na mírném ohni: když se objeví bublinky, otoč a peč ještě 30 vteřin.", "Wipe a pan with a little oil. Cook 8 cm pancakes over a low heat: when bubbles appear, flip and cook for 30 more seconds.", 12, "6"],
       ["Vždy dva slep lžící náplně (tradičně sladká fazolová pasta, tady džem nebo nutella).", "Sandwich pairs together with a spoonful of filling (traditionally sweet bean paste; jam or chocolate spread here).", 3, "7"]] },
 
   { id: "kheer", n: ["Kheer (indická rýže na mléce s kardamomem a mandlemi)", "Kheer: Indian rice pudding with cardamom"], s: 6, t: 60, d: 1, m: "dessert", c: "in", k: "festive",
@@ -152,7 +152,7 @@ export default [
   { id: "recky-horsky-caj", n: ["Řecký horský čaj s medem a citronem", "Greek mountain tea with honey and lemon"], s: 2, t: 10, d: 1, m: "drink", c: "gr",
     i: ["thyme 1tsp", "sage 1tsp", "mint 1tbsp", "honey 2tbsp", "lemon 0.5", "water 600"],
     st: [["Vodu přiveď k varu, přidej tymián, šalvěj a mátu (sušené nebo čerstvé) a nech 6 minut louhovat pod pokličkou.", "Bring the water to the boil, add the thyme, sage and mint (dried or fresh) and leave to steep, covered, for 6 minutes.", 7, "5 0 1 2"],
-      ["Sceď a osladi medem, přidej plátek citronu.", "Strain, sweeten with honey and add a slice of lemon.", 1, "3 4"]],
+      ["Sceď a oslaď medem, přidej plátek citronu.", "Strain, sweeten with honey and add a slice of lemon.", 1, "3 4"]],
     x: ["Pravý řecký čaj se dělá ze sideritis (horské byliny); tymián se šalvějí mu chutí jsou blízko.", "Real Greek mountain tea is sideritis; thyme and sage come close in flavour."] },
 
   { id: "nimbu-pani", n: ["Nimbu pani (indická kořeněná citronáda s kmínem)", "Nimbu pani: Indian spiced lemonade"], s: 4, t: 10, d: 1, m: "drink", c: "in", k: "nocook",

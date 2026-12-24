@@ -4,7 +4,7 @@ export default [
   // ——— Fish and seafood ———
   { id: "treska-v-pivnim-testicku", n: ["Treska v křupavém pivním těstíčku s tatarkou", "Beer-battered cod with tartare sauce"], s: 4, t: 35, d: 2, m: "main", c: "uk", k: "classic",
     i: ["cod 600", "flour 200", "beer 250", "baking_powder 1tsp", "oil 700~", "mayonnaise 150", "pickles 2pc", "capers 1tbsp", "lemon 1", "parsley 1tbsp", "salt tt"],
-    st: [["Mayonézu smíchej s nadrobno nakrájenými okurkami, kapary, petrželkou a lžící citronové šťávy.", "Mix the mayonnaise with the finely chopped pickles, capers, parsley and a spoonful of lemon juice.", 5, "5 6 7 9 8"],
+    st: [["Majonézu smíchej s nadrobno nakrájenými okurkami, kapary, petrželkou a lžící citronové šťávy.", "Mix the mayonnaise with the finely chopped pickles, capers, parsley and a spoonful of lemon juice.", 5, "5 6 7 9 8"],
       ["150 g mouky smíchej s práškem do pečiva a solí a rozšlehej se studeným pivem na husté těstíčko.", "Mix 150 g of the flour with the baking powder and salt and whisk in the cold beer to a thick batter.", 3, "1 3 2"],
       ["Olej rozehřej na {180}. Rybu na kusech osuš, obal ve zbylé mouce, protáhni těstíčkem a smaž 5–6 minut dozlatova. Podávej s omáčkou a citronem.", "Heat the oil to {180}. Pat the fish pieces dry, dust in the rest of the flour, dip in the batter and fry for 5–6 minutes until golden. Serve with the sauce and lemon.", 15, "4 0 1 8"]] },
 
@@ -34,7 +34,7 @@ export default [
 
   { id: "paella-mariscos", n: ["Paella s mořskými plody (mušle, krevety)", "Seafood paella"], s: 4, t: 50, d: 2, m: "main", c: "es", k: "festive onepot",
     i: ["risotto_rice 300", "shrimp 300", "mussels 500", "onion 1", "garlic 3", "bell_pepper 1", "tomato 2", "saffron 1pinch", "smoked_paprika 1tsp", "olive_oil 4tbsp", "chicken_stock 900", "peas 100", "lemon 1"],
-    st: [["Ve velké pánvi na oleji osmahni cibuli, česnek a papriku, přidej nastrouhaná rajčata a papriku a 5 minut duste.", "In a large pan, fry the onion, garlic and pepper in the oil, add the grated tomatoes and paprika and cook for 5 minutes.", 10, "9 3 4 5 6 8"],
+    st: [["Ve velké pánvi na oleji osmahni cibuli, česnek a papriku, přidej nastrouhaná rajčata a mletou papriku a 5 minut duš.", "In a large pan, fry the onion, garlic and pepper in the oil, add the grated tomatoes and paprika and cook for 5 minutes.", 10, "9 3 4 5 6 8"],
       ["Vsyp rýži, promíchej, zalij horkým vývarem se šafránem a už nemíchej. Vař 12 minut na středním ohni.", "Stir in the rice, pour in the hot stock with the saffron and don't stir again. Cook for 12 minutes over a medium heat.", 13, "0 10 7"],
       ["Poklaď krevetami, očištěnými mušlemi a hráškem, přikryj a vař dalších 8 minut, až se mušle otevřou (zavřené vyhoď). Nech 5 minut odpočinout a podávej s citronem.", "Lay the shrimp, cleaned mussels and peas on top, cover and cook for 8 more minutes until the mussels open (throw away any that stay shut). Rest for 5 minutes and serve with lemon.", 15, "1 2 11 12"]] },
 
@@ -53,7 +53,7 @@ export default [
     i: ["mussels 1000", "coconut_milk 400", "curry_paste 1tbsp", "lemongrass 1", "garlic 2", "ginger 10", "fish_sauce 1tbsp", "lime 1", "coriander 2tbsp", "oil 1tbsp", "baguette 150"],
     st: [["Slávky očisti a otevřené, které se po poklepu nezavřou, vyhoď.", "Clean the mussels and throw away any open ones that don't close when tapped.", 10, "0"],
       ["Na oleji osmahni kari pastu, česnek, zázvor a naklepanou citronovou trávu, zalij kokosovým mlékem a přiveď k varu.", "Fry the curry paste, garlic, ginger and bruised lemongrass in the oil, pour in the coconut milk and bring to the boil.", 4, "9 2 4 5 3 1"],
-      ["Vsyp slávky, přikryj a 5 minut vař, až se otevřou. Dochuť rybí omáčkou a limetou, posyp koriandrem a podávej s bagetou.", "Tip in the mussels, cover and cook for 5 minutes until they open. Season with fish sauce and lime, scatter with coriander and serve with bread.", 6, "0 6 7 8 10"]] },
+      ["Vsyp slávky, přikryj a 5 minut vař, až se otevřou. Dochuť rybí omáčkou a limetkou, posyp koriandrem a podávej s bagetou.", "Tip in the mussels, cover and cook for 5 minutes until they open. Season with fish sauce and lime, scatter with coriander and serve with bread.", 6, "0 6 7 8 10"]] },
 
   // ——— Lamb ———
   { id: "jehneci-pecene-rozmaryn", n: ["Pečená jehněčí kýta s rozmarýnem a česnekem", "Roast leg of lamb with rosemary and garlic"], s: 8, t: 120, d: 2, m: "main", c: "uk", k: "festive oven classic",
@@ -66,7 +66,7 @@ export default [
     i: ["lamb 700", "potato 400", "onion 2", "garlic 4", "ginger 20", "canned_tomato 400", "yogurt 150", "garam_masala 2tsp", "turmeric 1tsp", "cumin 1tsp", "chilli 1", "oil 3tbsp", "coriander 2tbsp", "rice 300"],
     st: [["Maso nakrájej na kostky a nalož do jogurtu s kurkumou na 30 minut.", "Cube the lamb and marinate in the yogurt with the turmeric for 30 minutes.", 30, "0 6 8"],
       ["Na oleji smaž cibuli 10 minut dozlatova, přidej česnek, zázvor, chilli, kmín a garam masalu, pak maso a 5 minut opékej.", "Fry the onions in the oil for 10 minutes until golden, add the garlic, ginger, chilli, cumin and garam masala, then the lamb, and fry for 5 minutes.", 15, "11 2 3 4 10 9 7 0"],
-      ["Přidej rajčata a 200 ml vody a přikryté duste 40 minut. Přidej brambory na kostky a duste dalších 20 minut. Posyp koriandrem a podávej s rýží.", "Add the tomatoes and 200 ml of water and braise, covered, for 40 minutes. Add the cubed potatoes and braise for 20 minutes more. Scatter with coriander and serve with rice.", 60, "5 1 12 13"]] },
+      ["Přidej rajčata a 200 ml vody a přikryté duš 40 minut. Přidej brambory na kostky a duš dalších 20 minut. Posyp koriandrem a podávej s rýží.", "Add the tomatoes and 200 ml of water and braise, covered, for 40 minutes. Add the cubed potatoes and braise for 20 minutes more. Scatter with coriander and serve with rice.", 60, "5 1 12 13"]] },
 
   { id: "jehneci-burger-feta", n: ["Jehněčí burger s fetou a tzatziki", "Lamb burger with feta and tzatziki"], s: 4, t: 30, d: 1, m: "main", c: "gr",
     i: ["lamb_mince 600", "garlic 2", "oregano 1tsp", "mint 1tbsp", "feta 100", "burger_bun 4", "cucumber 1", "greek_yogurt 150", "red_onion 1", "tomato 2", "salt tt", "pepper tt"],
@@ -90,7 +90,7 @@ export default [
   { id: "kachni-stehna-ze-zeli", n: ["Kachní stehna na červeném zelí s jablky", "Duck legs on red cabbage with apples"], s: 4, t: 130, d: 2, m: "main", c: "cz", k: "festive oven",
     i: ["duck 1200", "red_cabbage 800", "apple 2", "onion 1", "red_wine 100", "vinegar 2tbsp", "sugar 2tbsp", "caraway 1tsp", "cloves 2", "potato 800", "salt tt"],
     st: [["Stehna osol, posyp kmínem a peč kůží nahoru na {170} 60 minut. Část tuku slij.", "Salt the duck legs, sprinkle with caraway and roast skin-side up at {170} for 60 minutes. Pour off some of the fat.", 60, "0 7"],
-      ["Na lžíci kachního tuku osmahni cibuli, přidej nakrouhané zelí, jablka, víno, ocet, cukr a hřebíček a 20 minut duste.", "Fry the onion in a spoonful of the duck fat, add the shredded cabbage, apples, wine, vinegar, sugar and cloves and braise for 20 minutes.", 22, "3 1 2 4 5 6 8"],
+      ["Na lžíci kachního tuku osmahni cibuli, přidej nakrouhané zelí, jablka, víno, ocet, cukr a hřebíček a 20 minut duš.", "Fry the onion in a spoonful of the duck fat, add the shredded cabbage, apples, wine, vinegar, sugar and cloves and braise for 20 minutes.", 22, "3 1 2 4 5 6 8"],
       ["Zelí dej pod stehna a peč dalších 40 minut, až je kůže křupavá. Podávej s bramborem.", "Put the cabbage under the duck and roast for 40 more minutes until the skin is crisp. Serve with potatoes.", 40, "0 1 9"]] },
 
   { id: "kachna-hoisin-palacinky", n: ["Kachna po pekingsku domácí verze (s palačinkami a okurkou)", "Crispy duck pancakes"], s: 5, t: 120, d: 2, m: "main", c: "cn", k: "festive oven",

@@ -97,7 +97,7 @@ export default [
   { id: "bramborovy-gulas", n: ["Bramborový guláš", "Potato goulash"], s: 4, t: 45, d: 1, m: "main", c: "cz", k: "budget onepot",
     i: ["potato 1000", "onion 2", "oil 3tbsp", "paprika 2tbsp", "smoked_paprika 1tsp", "caraway 1tsp", "tomato_paste 2tbsp", "garlic 3", "marjoram 2tsp", "water 800ml", "salt tt", "pepper tt", "bread 4"],
     st: [["Na oleji osmahni cibuli dozlatova.", "Fry the onions in the oil until golden.", 10, "1 2"],
-      ["Vmíchej obě papriky, kmín a protlak, přidej brambory na kostky a zalij vodou.", "Stir in both paprikas, the caraway and tomato paste, add the cubed potatoes and pour in the water.", 0, "0 3 4 5 6 9"],
+      ["Vmíchej obě mleté papriky, kmín a protlak, přidej brambory na kostky a zalij vodou.", "Stir in both paprikas, the caraway and tomato paste, add the cubed potatoes and pour in the water.", 0, "0 3 4 5 6 9"],
       ["Vař 25 minut, až se část brambor rozvaří a guláš zhoustne. Dochuť česnekem, majoránkou, solí a pepřem. Podávej s chlebem.", "Simmer 25 minutes until some of the potato breaks down and thickens it. Season with garlic, marjoram, salt and pepper. Serve with bread.", 25, "7 8 10 11 12"]],
     x: ["Kdo chce, přidá na konec opečený buřt nebo klobásu.", "Add fried sausage at the end if you like."] },
 
@@ -111,13 +111,13 @@ export default [
   { id: "lecso", n: ["Lečo s vejci", "Lecsó with eggs"], s: 3, t: 30, d: 1, m: "main", c: "hu", k: "budget onepot",
     i: ["bell_pepper 4", "onion 2", "tomato 4", "oil 2tbsp", "paprika 1tbsp", "egg 4", "salt tt", "pepper tt", "bread 3"],
     st: [["Na oleji osmahni cibuli, přidej papriky na proužky a 10 minut duš.", "Fry the onions in the oil, add the peppers in strips and stew for 10 minutes.", 10, "0 1 3"],
-      ["Přidej rajčata na kousky a papriku a duš dalších 10 minut, až se rajčata rozpadnou.", "Add the chopped tomatoes and paprika and stew 10 more minutes until the tomatoes collapse.", 10, "2 4"],
+      ["Přidej rajčata na kousky a mletou papriku a duš dalších 10 minut, až se rajčata rozpadnou.", "Add the chopped tomatoes and paprika and stew 10 more minutes until the tomatoes collapse.", 10, "2 4"],
       ["Vmíchej rozšlehaná vejce a za míchání nech ztuhnout. Osol, opepři a podávej s chlebem.", "Stir in the beaten eggs and cook until just set. Season and serve with bread.", 3, "5 6 7 8"]] },
 
   { id: "paprikas-krumpli", n: ["Paprikové brambory s klobásou", "Paprikás krumpli (paprika potatoes with sausage)"], s: 4, t: 40, d: 1, m: "main", c: "hu", k: "budget onepot",
     i: ["potato 1000", "sausage 200", "onion 2", "lard 20", "bell_pepper 1", "tomato 1", "paprika 2tbsp", "caraway 0.5tsp", "water 500ml", "salt tt", "sour_cream 100?"],
     st: [["Na sádle osmahni cibuli a klobásu na kolečka.", "Fry the onions and sliced sausage in the lard.", 6, "1 2 3"],
-      ["Vmíchej papriku, hned přidej brambory na kostky, papriku, rajče a kmín a zalij vodou.", "Stir in the paprika, then straight away add the diced potatoes, pepper, tomato and caraway and pour in the water.", 0, "0 4 5 6 7 8"],
+      ["Vmíchej mletou papriku, hned přidej brambory na kostky, čerstvou papriku, rajče a kmín a zalij vodou.", "Stir in the paprika, then straight away add the diced potatoes, pepper, tomato and caraway and pour in the water.", 0, "0 4 5 6 7 8"],
       ["Duš 25 minut, dokud nejsou brambory měkké a šťáva hustá. Osol a podávej se smetanou.", "Simmer 25 minutes until the potatoes are soft and the sauce thick. Season and serve with sour cream.", 25, "9 10"]] },
 
   { id: "pasta-alla-norma", n: ["Pasta alla Norma", "Pasta alla Norma"], s: 4, t: 40, d: 1, m: "main", c: "it", k: "classic",
@@ -151,7 +151,7 @@ export default [
   { id: "saltimbocca", n: ["Saltimbocca s pršutem a šalvějí", "Saltimbocca with prosciutto and sage"], s: 4, t: 20, d: 2, m: "main", c: "it", k: "classic",
     i: ["pork_loin 500", "prosciutto 100", "sage 4", "flour 2tbsp", "olive_oil 1tbsp", "butter 30", "white_wine 100ml", "pepper tt", "potato 800"],
     st: [["Maso nakrájej na 8 tenkých plátků a mezi fólií je naklepej. Na každý dej lísteček šalvěje a plátek pršutu a sepni párátkem.", "Cut the pork into 8 thin slices and pound between cling film. Top each with a sage leaf and a slice of prosciutto and pin with a cocktail stick.", 0, "0 1 2"],
-      ["Spodní stranu poprašuj moukou a opepři. Nesol, pršut je slaný dost.", "Dust the underside with flour and season with pepper. No salt: the prosciutto is salty enough.", 0, "3 7"],
+      ["Spodní stranu popraš moukou a opepři. Nesol, pršut je slaný dost.", "Dust the underside with flour and season with pepper. No salt: the prosciutto is salty enough.", 0, "3 7"],
       ["Opékej na oleji a polovině másla nejdřív pršutem dolů 1 minutu, pak 2 minuty z druhé strany. Vyndej.", "Fry in the oil and half the butter, prosciutto side down first for 1 minute, then 2 minutes on the other side. Lift out.", 3, "4 5"],
       ["Výpek zalij vínem, nech probublat a vmíchej zbytek másla. Přelij maso a podávej s vařenými bramborami.", "Deglaze the pan with the wine, let it bubble and swirl in the rest of the butter. Pour over the meat and serve with boiled potatoes.", 2, "6 8"]],
     x: ["V Itálii se dělá z telecího. Vepřová kotleta je dostupnější.", "In Italy it is made with veal; pork loin is easier to find."] },

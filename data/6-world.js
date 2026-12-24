@@ -112,7 +112,7 @@ export default [
     i: ["waxy_potato 600", "onion 1", "olive_oil 150ml~", "egg 6", "salt tt"],
     st: [["Brambory nakrájej na tenké plátky, cibuli na proužky. Pomalu je duš v oleji na mírném ohni doměkka, asi 20 minut. Nesmí zhnědnout.", "Slice the potatoes thinly and the onion into strips. Cook them slowly in the oil over low heat until soft, about 20 minutes, without browning.", 20, "0 1 2"],
       ["Sceď je (olej si nech) a smíchej s rozšlehanými osolenými vejci. Nech 10 minut odstát.", "Drain (keep the oil) and mix with the beaten, salted eggs. Let it stand 10 minutes.", 10, "3 4"],
-      ["Na pánvi s lžící oleje peč na mírném ohni 8 minut. Pak tortillu obrať pomocí talíře a dopeč ještě 3 minuty.", "Cook in a pan with a spoon of the oil over low heat for 8 minutes, then flip using a plate and cook 3 more minutes.", 11, ""]] },
+      ["Na pánvi se lžící oleje peč na mírném ohni 8 minut. Pak tortillu obrať pomocí talíře a dopeč ještě 3 minuty.", "Cook in a pan with a spoon of the oil over low heat for 8 minutes, then flip using a plate and cook 3 more minutes.", 11, ""]] },
 
   { id: "mujaddara", n: ["Mujaddara (čočka s rýží a karamelizovanou cibulí)", "Mujaddara: lentils, rice and crispy onions"], s: 4, t: 50, d: 1, m: "main", c: "me", k: "budget onepot",
     i: ["lentils 200", "rice 150", "onion 3", "olive_oil 5tbsp", "cumin 1tsp", "cinnamon 0.5tsp", "salt tt", "yogurt 200?"],
@@ -133,7 +133,7 @@ export default [
     st: [["Maso rozděl na 8 kuliček, nehněť ho. Housky rozkroj a opeč řeznou stranou.", "Divide the beef into 8 loose balls, don't knead it. Halve the buns and toast the cut sides.", 2, "0 3"],
       ["Smíchej majonézu, kečup, hořčici a nasekanou okurku.", "Mix the mayonnaise, ketchup, mustard and chopped pickle.", 0, "6 9 10 11"],
       ["Na rozpálenou litinovou pánev polož kuličku a stěrkou ji pevně rozplácni na tenko. Osol, opepři a peč 2 minuty dokřupava.", "Put a ball in a smoking-hot cast iron pan and press it flat with a spatula. Season and cook 2 minutes until crusty.", 2, "1 2"],
-      ["Otoč, dej plátek sýra a za minutu přendej na druhý placek. Do housky dej omáčku, salát, rajče, cibuli a dva placky.", "Flip, add cheese, and after a minute stack on a second patty. Fill the buns with sauce, lettuce, tomato, onion and two patties.", 1, "4 5 7 8"]] },
+      ["Otoč, polož na placek plátek sýra a po minutě ho přendej na druhý placek. Do housky dej omáčku, salát, rajče, cibuli a dva placky.", "Flip, add cheese, and after a minute stack on a second patty. Fill the buns with sauce, lettuce, tomato, onion and two patties.", 1, "4 5 7 8"]] },
 
   { id: "mac-and-cheese", n: ["Mac and cheese", "Mac and cheese"], s: 4, t: 30, d: 1, m: "main", c: "us", k: "kids classic",
     i: ["pasta 350", "butter 40", "flour 3tbsp", "milk 600ml", "cheddar 200", "mustard 1tsp", "nutmeg 1pinch", "salt tt", "breadcrumbs 30?"],
@@ -187,7 +187,7 @@ export default [
   { id: "bourguignon", n: ["Hovězí po burgundsku", "Beef bourguignon"], s: 6, t: 200, d: 3, m: "main", c: "fr", k: "festive onepot",
     i: ["beef_chuck 1200", "bacon 150", "oil 2tbsp", "onion 2", "carrot 3", "garlic 3", "flour 2tbsp", "tomato_paste 1tbsp", "red_wine 750ml", "beef_stock 300ml", "thyme 1tsp", "bay_leaf 2", "mushrooms 300", "butter 20", "salt tt", "pepper tt", "potato 1000"],
     st: [["Slaninu opeč a vyndej. Na výpeku a oleji opeč po dávkách osolené maso na velké kostky dohněda.", "Fry the bacon and set aside. Brown the seasoned beef in large cubes in batches in the fat and oil.", 15, "0 1 2 14 15"],
-      ["Osmahni cibuli, mrkev a česnek, zaprášíš moukou a přidej protlak.", "Fry the onions, carrots and garlic, dust with flour and add the tomato paste.", 6, "3 4 5 6 7"],
+      ["Osmahni cibuli, mrkev a česnek, zapraš moukou a přidej protlak.", "Fry the onions, carrots and garlic, dust with flour and add the tomato paste.", 6, "3 4 5 6 7"],
       ["Vrať maso a slaninu, zalij vínem a vývarem, přidej bylinky a duš na {160} v troubě 2,5 hodiny.", "Return the meat and bacon, pour in the wine and stock, add the herbs and braise in the oven at {160} for 2½ hours.", 150, "8 9 10 11"],
       ["Houby opeč na másle a vmíchej. Podávej s vařenými brambory.", "Fry the mushrooms in the butter and stir them in. Serve with boiled potatoes.", 20, "12 13 16"]] },
 

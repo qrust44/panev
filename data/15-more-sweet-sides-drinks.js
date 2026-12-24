@@ -2,7 +2,7 @@
 export default [
   { id: "zemlovka", n: ["Žemlovka s jablky a tvarohem", "Žemlovka (bread and apple bake with quark)"], s: 4, t: 60, d: 1, m: "dessert", c: "cz", k: "classic budget kids oven",
     i: ["roll 6", "milk 400ml", "egg 3", "sugar 60", "vanilla_sugar 1", "apple 4", "cinnamon 1tsp", "raisins 40?", "quark 250", "butter 30"],
-    st: [["Rohlíky nakrájej na kolečka. Mléko rozšlehej se 2 vejci a polovinou cukru a vanilkovým cukrem a rohlíky v něm namoč.", "Slice the rolls into rounds. Whisk the milk with 2 eggs, half the sugar and the vanilla sugar and soak the bread in it.", 0, "0 1 2 3 4"],
+    st: [["Rohlíky nakrájej na kolečka. Mléko rozšlehej se 2 vejci, polovinou cukru a vanilkovým cukrem a rohlíky v něm namoč.", "Slice the rolls into rounds. Whisk the milk with 2 eggs, half the sugar and the vanilla sugar and soak the bread in it.", 0, "0 1 2 3 4"],
       ["Jablka nastrouhej a smíchej se skořicí a rozinkami. Tvaroh utři se zbylým vejcem a cukrem.", "Grate the apples and mix with the cinnamon and raisins. Beat the quark with the last egg and the rest of the sugar.", 0, "5 6 7 8 2 3"],
       ["Do vymazaného pekáčku vrstvi rohlíky, jablka, tvaroh a znovu rohlíky. Navrch dej kousky másla.", "In a buttered dish layer bread, apples, quark and more bread. Dot the top with butter.", 0, "9"],
       ["Peč na {180} 40 minut dozlatova.", "Bake at {180} for 40 minutes until golden.", 40, ""]] },
@@ -25,7 +25,7 @@ export default [
     i: ["puff_pastry 500", "apple 5", "sugar 60", "cinnamon 1tsp", "walnuts 50", "raisins 50", "breadcrumbs 3tbsp", "lemon 0.5", "egg 1", "powdered_sugar 1tbsp"],
     st: [["Jablka oloupej, nastrouhej nahrubo a pokap citronem. Vymačkej z nich část šťávy.", "Peel and coarsely grate the apples and sprinkle with lemon. Squeeze out some of the juice.", 0, "1 7"],
       ["Smíchej je s cukrem, skořicí, nasekanými ořechy a rozinkami.", "Mix with the sugar, cinnamon, chopped walnuts and raisins.", 0, "2 3 4 5"],
-      ["Těsto rozválej na obdélník, posyp strouhankou, rozlož náplň a zaroluj. Spoj dej dolů.", "Roll the pastry into a rectangle, sprinkle with breadcrumbs, spread over the filling and roll up. Put it seam down.", 0, "0 6"],
+      ["Těsto rozválej na obdélník, posyp strouhankou, rozlož náplň a zaroluj. Polož závin na plech spojem dolů.", "Roll the pastry into a rectangle, sprinkle with breadcrumbs, spread over the filling and roll up. Put it seam down.", 0, "0 6"],
       ["Potři rozšlehaným vejcem, nařízni a peč na {200} 35 minut dozlatova. Posyp moučkovým cukrem.", "Brush with beaten egg, slash the top and bake at {200} for 35 minutes until golden. Dust with icing sugar.", 35, "8 9"]] },
 
   { id: "mrkvovy-dort", n: ["Mrkvový dort", "Carrot cake"], s: 12, t: 80, d: 2, m: "baking", c: "us", k: "festive oven",
@@ -46,7 +46,7 @@ export default [
     i: ["flour 500", "dry_yeast 1pc", "water 400ml", "salt 10", "olive_oil 6tbsp", "rosemary 3pc", "salt 1tsp"],
     st: [["Smíchej mouku, droždí, vodu, sůl a lžíci oleje na řídké lepivé těsto. Nehněť, jen promíchej.", "Mix the flour, yeast, water, salt and a tablespoon of oil into a wet, sticky dough. No kneading, just stir.", 0, "0 1 2 3 4"],
       ["Nech 2 hodiny kynout. Každých 30 minut ho mokrou rukou natáhni a přelož (celkem 3krát).", "Leave 2 hours to rise. Every 30 minutes stretch and fold it with a wet hand (3 times in all).", 120, ""],
-      ["Plech vylij 3 lžícemi oleje, těsto na něm roztáhni a nech 30 minut dokynout. Prsty do něj udělej důlky, pokap zbytkem oleje, posyp rozmarýnem a hrubou solí.", "Pour 3 tbsp of oil onto a tray, stretch the dough over it and rise 30 minutes. Dimple it with your fingers, drizzle with the rest of the oil and scatter with rosemary and flaky salt.", 30, "5 6"],
+      ["Plech potři 3 lžícemi oleje, těsto na něm roztáhni a nech 30 minut dokynout. Prsty do něj udělej důlky, pokap zbytkem oleje, posyp rozmarýnem a hrubou solí.", "Pour 3 tbsp of oil onto a tray, stretch the dough over it and rise 30 minutes. Dimple it with your fingers, drizzle with the rest of the oil and scatter with rosemary and flaky salt.", 30, "5 6"],
       ["Peč na {230} 20 až 25 minut dozlatova.", "Bake at {230} for 20 to 25 minutes until golden.", 25, ""]] },
 
   { id: "domaci-chleb", n: ["Domácí kmínový chléb bez hnětení", "No-knead caraway bread"], s: 12, t: 840, d: 2, m: "baking", c: "cz", k: "oven budget",
@@ -115,7 +115,7 @@ export default [
     st: [["Vodu svař s cukrem, kořením a pomerančem nakrájeným na plátky 5 minut.", "Simmer the water with the sugar, spices and sliced orange for 5 minutes.", 5, "1 2 3 4 5 6"],
       ["Přilij víno a zahřej, ale nevař, jinak se odpaří alkohol a víno zhořkne.", "Add the wine and heat, but don't boil, or the alcohol cooks off and the wine turns bitter.", 8, "0"]] },
 
-  { id: "ledovy-caj", n: ["Domácí ledový čaj s broskví", "Homemade iced tea"], s: 4, t: 15, d: 1, m: "drink", c: "us", k: "",
+  { id: "ledovy-caj", n: ["Domácí ledový čaj s meruňkami", "Homemade iced tea"], s: 4, t: 15, d: 1, m: "drink", c: "us", k: "",
     i: ["black_tea 4", "water 1200ml", "sugar 60", "lemon 1", "apricots 200", "mint 10", "ice 300"],
     st: [["Čaj zalij 500 ml vroucí vody s cukrem a nech 4 minuty louhovat. Sáčky vyndej.", "Pour 500 ml boiling water over the tea with the sugar and brew 4 minutes. Take out the bags.", 4, "0 1 2"],
       ["Doplň studenou vodou, přidej citronovou šťávu, meruňky na plátky a mátu a vychlaď.", "Top up with cold water, add the lemon juice, sliced apricots and mint and chill.", 0, "3 4 5"],
@@ -146,7 +146,7 @@ export default [
 
   { id: "panzanella", n: ["Panzanella (toskánský chlebový salát)", "Panzanella (Tuscan bread salad)"], s: 4, t: 25, d: 1, m: "salad", c: "it", k: "budget",
     i: ["bread 4", "tomato 5", "cucumber 0.5", "red_onion 0.5", "basil 15", "olive_oil 5tbsp", "wine_vinegar 2tbsp", "salt tt", "pepper tt"],
-    st: [["Starší chleba natrhej na kousky a s lžící oleje opeč v troubě na {200} dokřupava.", "Tear stale bread into pieces and toast with a tablespoon of oil at {200} until crisp.", 8, "0 5"],
+    st: [["Starší chleba natrhej na kousky a se lžící oleje opeč v troubě na {200} dokřupava.", "Tear stale bread into pieces and toast with a tablespoon of oil at {200} until crisp.", 8, "0 5"],
       ["Rajčata nakrájej, osol a nech 10 minut pustit šťávu. Přidej okurku, cibuli a bazalku.", "Chop the tomatoes, salt them and leave 10 minutes to release their juice. Add the cucumber, onion and basil.", 10, "1 2 3 4 7"],
       ["Zbytek oleje rozšlehej s octem a pepřem, přidej chleba a vše promíchej. Nech 10 minut nasáknout.", "Whisk the rest of the oil with the vinegar and pepper, add the bread and toss. Leave 10 minutes to soak.", 10, "6 8"]] },
 

@@ -23,7 +23,7 @@ export default [
   { id: "khai-jeow", n: ["Khai jeow (thajská nadýchaná omeleta na rýži)", "Khai jeow: Thai puffy omelette on rice"], s: 1, t: 15, d: 1, m: "breakfast", c: "th",
     i: ["egg 3", "fish_sauce 1tsp", "lime 0.25", "oil 100~", "rice 80", "spring_onion 1", "chilli 1?"],
     st: [["Rýži uvař. Vejce s rybí omáčkou a kapkou limety šlehej vidličkou do pěny.", "Cook the rice. Whisk the eggs with the fish sauce and a drop of lime with a fork until frothy.", 12, "4 0 1 2"],
-      ["Olej v malém woku rozpal do kouře a vlij vejce z výšky. Nechej je 30 vteřin nafouknout, obrať a za 30 vteřin vyndej. Podávej na rýži s jarní cibulkou a chilli.", "Heat the oil in a small wok until smoking and pour the eggs in from a height. Let them puff for 30 seconds, flip and lift out after another 30. Serve on rice with spring onion and chilli.", 2, "3 0 4 5 6"]] },
+      ["Olej v malém woku rozpal do kouře a vlij vejce z výšky. Nech je 30 vteřin nafouknout, obrať a za 30 vteřin vyndej. Podávej na rýži s jarní cibulkou a chilli.", "Heat the oil in a small wok until smoking and pour the eggs in from a height. Let them puff for 30 seconds, flip and lift out after another 30. Serve on rice with spring onion and chilli.", 2, "3 0 4 5 6"]] },
 
   { id: "jablecna-kase-crumble", n: ["Pražená ovesná kaše s jablkem a skořicí (apple crumble oats)", "Apple crumble porridge"], s: 2, t: 15, d: 1, m: "breakfast", c: "uk", k: "kids budget",
     i: ["oats 100", "milk 400", "apple 1", "cinnamon 0.5tsp", "maple_syrup 1tbsp", "butter 10", "walnuts 20", "brown_sugar 1tsp"],
@@ -40,7 +40,7 @@ export default [
     i: ["flour 300", "water 200", "spring_onion 5", "sesame_oil 2tbsp", "oil 4tbsp", "salt 1tsp", "soy_sauce 2tbsp", "rice_vinegar 1tbsp"],
     st: [["Mouku smíchej s horkou vodou na hladké těsto a nech 30 minut odpočinout pod fólií.", "Mix the flour with the hot water into a smooth dough and rest it under cling film for 30 minutes.", 35, "0 1"],
       ["Rozděl na 4 díly, každý tence rozválej, potři sezamovým olejem, posyp solí a jarní cibulkou, sviň do válečku, stoč do šneka a znovu rozválej na placku.", "Divide into 4, roll each out thinly, brush with sesame oil, sprinkle with salt and spring onion, roll up into a log, coil into a snail and roll out again into a pancake.", 15, "3 5 2"],
-      ["Smaž na oleji 3 minuty z každé strany dozlatova a křupava. Podávej se sójovou omáčkou s octem.", "Fry in the oil for 3 minutes a side until golden and crisp. Serve with soy sauce mixed with vinegar.", 12, "4 6 7"]] },
+      ["Smaž na oleji 3 minuty z každé strany dozlatova a dokřupava. Podávej se sójovou omáčkou s octem.", "Fry in the oil for 3 minutes a side until golden and crisp. Serve with soy sauce mixed with vinegar.", 12, "4 6 7"]] },
 
   { id: "baozi", n: ["Baozi (čínské kynuté buchtičky v páře s vepřovým)", "Baozi: Chinese steamed pork buns"], s: 6, t: 120, d: 3, m: "snack", c: "cn", k: "festive",
     i: ["flour 400", "milk 220", "dry_yeast 1pc", "sugar 2tbsp", "pork_mince 400", "spring_onion 3", "ginger 15", "soy_sauce 2tbsp", "oyster_sauce 1tbsp", "sesame_oil 1tbsp", "cabbage 150"],
@@ -50,7 +50,7 @@ export default [
 
   { id: "banh-xeo", n: ["Bánh xèo (vietnamská křupavá palačinka s krevetami a klíčky)", "Bánh xèo: Vietnamese crispy pancake"], s: 4, t: 40, d: 2, m: "snack", c: "vn",
     i: ["flour 150", "cornstarch 50", "coconut_milk 200", "water 250", "turmeric 1tsp", "shrimp 200", "pork_belly 150", "bean_sprouts 150", "spring_onion 2", "oil 4tbsp", "lettuce 1", "mint 2tbsp", "fish_sauce 3tbsp", "lime 1", "sugar 1tbsp"],
-    st: [["Mouku, škrob, kokosové mléko, vodu, kurkumu a jarní cibulku rozšlehej na řídké těstíčko a nech 15 minut odpočinout. Rybí omáčku smíchej s limetou, cukrem a 3 lžícemi vody.", "Whisk the flour, cornstarch, coconut milk, water, turmeric and spring onion into a thin batter and rest it for 15 minutes. Mix the fish sauce with the lime, sugar and 3 tbsp of water.", 15, "0 1 2 3 4 8 12 13 14"],
+    st: [["Mouku, škrob, kokosové mléko, vodu, kurkumu a jarní cibulku rozšlehej na řídké těstíčko a nech 15 minut odpočinout. Rybí omáčku smíchej s limetkou, cukrem a 3 lžícemi vody.", "Whisk the flour, cornstarch, coconut milk, water, turmeric and spring onion into a thin batter and rest it for 15 minutes. Mix the fish sauce with the lime, sugar and 3 tbsp of water.", 15, "0 1 2 3 4 8 12 13 14"],
       ["Na rozpáleném oleji opeč pár plátků bůčku a krevet, nalij naběračku těstíčka, zakrouž, přidej klíčky a přikryté peč 3 minuty, pak odkryté, až okraje zkřupavějí.", "In hot oil, fry a few slices of pork belly and shrimp, pour in a ladle of batter, swirl, add bean sprouts and cook covered for 3 minutes, then uncovered until the edges crisp.", 20, "9 6 5 7"],
       ["Přelož napůl. Jí se zabalené v listech salátu s mátou a namáčené v omáčce.", "Fold in half. Eat wrapped in lettuce leaves with mint, dipped in the sauce.", 2, "10 11"]] },
 
@@ -58,7 +58,7 @@ export default [
     i: ["rice_paper 12", "tofu 200", "rice_noodles 80", "lettuce 1", "carrot 1", "cucumber 1", "mint 2tbsp", "coriander 2tbsp", "peanut_butter 2tbsp", "soy_sauce 1tbsp", "lime 0.5", "maple_syrup 1tsp", "oil 1tbsp"],
     st: [["Tofu nakrájej na proužky a opeč na oleji dozlatova. Nudle spař a sceď. Mrkev a okurku nakrájej na nudličky.", "Cut the tofu into strips and fry in the oil until golden. Soak and drain the noodles. Cut the carrot and cucumber into matchsticks.", 12, "1 12 2 4 5"],
       ["Rýžový papír namoč na pár vteřin do teplé vody, naplň salátem, nudlemi, zeleninou, tofu a bylinkami a zaroluj.", "Dip a rice paper in warm water for a few seconds, fill with lettuce, noodles, vegetables, tofu and herbs and roll up.", 15, "0 3 2 4 5 1 6 7"],
-      ["Arašídové máslo rozmíchej se sójovou omáčkou, limetou, sirupem a trochou teplé vody na dip.", "Whisk the peanut butter with the soy sauce, lime, syrup and a little warm water into a dip.", 3, "8 9 10 11"]] },
+      ["Arašídové máslo rozmíchej se sójovou omáčkou, limetkou, sirupem a trochou teplé vody na dip.", "Whisk the peanut butter with the soy sauce, lime, syrup and a little warm water into a dip.", 3, "8 9 10 11"]] },
 
   { id: "moo-ping", n: ["Moo ping (thajské grilované vepřové špízy)", "Moo ping: Thai grilled pork skewers"], s: 4, t: 40, d: 1, m: "snack", c: "th",
     i: ["pork_neck 600", "garlic 4", "coriander 2tbsp", "oyster_sauce 2tbsp", "fish_sauce 1tbsp", "soy_sauce 1tbsp", "brown_sugar 2tbsp", "pepper 0.5tsp", "coconut_milk 100", "oil 1tbsp"],

@@ -6,7 +6,7 @@ export default [
     i: ["waxy_potato 1000", "egg 6", "sausage 200", "sour_cream 400", "butter 30", "paprika 1tsp", "salt tt", "pepper tt"],
     st: [["Brambory uvař ve slupce doměkka, vejce natvrdo. Nech vychladnout, oloupej a nakrájej na kolečka. Klobásu nakrájej na tenká kolečka.", "Boil the potatoes in their skins until tender and the eggs hard. Let them cool, peel and slice. Slice the sausage thinly.", 20, "0 1 2"],
       ["Zapékací mísu vymaž máslem. Skládej vrstvu brambor, osol, opepři, pak vejce, klobásu a lžíce zakysané smetany. Opakuj a skonči bramborami.", "Butter a baking dish. Layer potatoes, season, then eggs, sausage and spoonfuls of sour cream. Repeat and finish with potatoes.", 0, "4 0 6 7 1 2 3"],
-      ["Navrch rozetři zbytek smetany, popráš paprikou a pokapej zbytkem másla. Peč na {190} asi 35 minut dozlatova.", "Spread the rest of the sour cream on top, dust with paprika and dot with the rest of the butter. Bake at {190} for about 35 minutes until golden.", 35, "3 5 4"]],
+      ["Navrch rozetři zbytek smetany, popraš paprikou a pokapej zbytkem másla. Peč na {190} asi 35 minut dozlatova.", "Spread the rest of the sour cream on top, dust with paprika and dot with the rest of the butter. Bake at {190} for about 35 minutes until golden.", 35, "3 5 4"]],
     x: ["Nejlepší je druhý den, ohřátý v troubě. Klobása má být uzená a paprikovaná.", "Even better the next day, reheated in the oven. Use a smoked paprika sausage."] },
 
   { id: "turos-csusza", n: ["Túrós csusza (těstoviny s tvarohem, smetanou a slaninou)", "Túrós csusza: noodles with curd cheese and bacon"], s: 4, t: 30, d: 1, m: "main", c: "hu", k: "classic budget",
@@ -47,7 +47,7 @@ export default [
       ["V hrnci rozpusť cukr se lžící oleje a nech ho zkaramelizovat do jantarové barvy. Hned přidej zázvor na nudličky a česnek.", "Melt the sugar with the oil in a pot and let it caramelise to amber. Straight away add the ginger in matchsticks and the garlic.", 3, "3 4 5 6"],
       ["Přidej kuře i s marinádou, obal v karamelu, podlij vodou a duš bez pokličky asi 25 minut, až omáčka zhoustne a leskne se.", "Add the chicken with its marinade, coat in the caramel, add the water and simmer uncovered for about 25 minutes until the sauce is thick and glossy.", 25, "0 7"],
       ["Rýži uvař. Kuře posyp jarní cibulkou a pepřem a podávej s rýží.", "Cook the rice. Scatter the chicken with spring onion and pepper and serve with the rice.", 15, "9 8 2"]],
-    x: ["Karamel nesmí zhnědnout do černa, jinak hořkne. Jakmile má barvu medu, přidej zázvor.", "Don't let the caramel go dark or it turns bitter. As soon as it's the colour of honey, add the ginger."] },
+    x: ["Karamel nesmí zhnědnout dočerna, jinak hořkne. Jakmile má barvu medu, přidej zázvor.", "Don't let the caramel go dark or it turns bitter. As soon as it's the colour of honey, add the ginger."] },
 
   // ——— China ———
   { id: "rajcata-s-vejci", n: ["Rajčata s vejci (fan qie chao dan)", "Tomato and egg stir-fry"], s: 2, t: 15, d: 1, m: "main", c: "cn", k: "classic budget",
@@ -86,7 +86,7 @@ export default [
     i: ["kombu 5", "water 500ml", "beef_round 300", "oil 1tbsp", "onion 1", "potato 600", "carrot 2", "sugar 2tbsp", "mirin 3tbsp", "soy_sauce 4tbsp", "peas 50?", "rice 300"],
     st: [["Kombu namoč do studené vody aspoň na 20 minut. Hovězí nakrájej na velmi tenké plátky.", "Soak the kombu in the cold water for at least 20 minutes. Slice the beef very thinly.", 20, "0 1 2"],
       ["V hrnci na oleji krátce opeč maso a cibuli na měsíčky. Přidej brambory a mrkev na kusy.", "Briefly fry the beef and onion wedges in the oil. Add the potatoes and carrots in chunks.", 3, "3 2 4 5 6"],
-      ["Zalij vodou z kombu, přidej cukr a mirin, přiveď k varu a sber pěnu. Po 5 minutách přidej sójovou omáčku.", "Pour in the kombu water, add the sugar and mirin, bring to the boil and skim. After 5 minutes add the soy sauce.", 5, "1 7 8 9"],
+      ["Zalij vodou z kombu, přidej cukr a mirin, přiveď k varu a seber pěnu. Po 5 minutách přidej sójovou omáčku.", "Pour in the kombu water, add the sugar and mirin, bring to the boil and skim. After 5 minutes add the soy sauce.", 5, "1 7 8 9"],
       ["Přikryj menší pokličkou přímo na jídlo a duš asi 15 minut, až jsou brambory měkké. Nakonec přihoď hrášek a podávej s rýží.", "Cover with a lid resting right on the food and simmer about 15 minutes until the potatoes are soft. Add the peas at the end and serve with rice.", 15, "10 11"]],
     x: ["Jídlo „jako od maminky“. Nemíchej moc, brambory se mají na okrajích jen trochu rozvařit.", "Japanese home cooking at its most comforting. Don't stir much; the potatoes should only soften at the edges."] },
 
@@ -102,13 +102,13 @@ export default [
     i: ["potato 600", "olive_oil 400ml~", "salt tt", "egg 4", "prosciutto 80", "paprika 1pinch"],
     st: [["Brambory nakrájej na hranolky nebo tenké plátky a pomalu je smaž v olivovém oleji asi 15 minut doměkka, nakonec zvyš teplotu, ať zezlátnou. Osol.", "Cut the potatoes into chips or thin slices and fry them gently in olive oil for about 15 minutes until soft, then turn up the heat to colour them. Salt.", 15, "0 1 2"],
       ["Na trošce oleje usmaž vejce tak, aby měla tekutý žloutek a křupavý okraj.", "Fry the eggs in a little of the oil so the yolks stay runny and the edges crisp.", 3, "3 1"],
-      ["Brambory dej na talíř, navrch vejce a šunku. U stolu vejce rozkrojte, ať žloutek zateče do brambor. Popráš paprikou.", "Pile the potatoes on a plate, top with the eggs and ham. Break the eggs at the table so the yolk runs into the potatoes. Dust with paprika.", 0, "0 3 4 5"]],
+      ["Brambory dej na talíř, navrch vejce a šunku. U stolu vejce rozkroj, ať žloutek zateče do brambor. Popraš paprikou.", "Pile the potatoes on a plate, top with the eggs and ham. Break the eggs at the table so the yolk runs into the potatoes. Dust with paprika.", 0, "0 3 4 5"]],
     x: ["Nejlepší je jamón serrano, ale poslouží i chorizo.", "Jamón serrano is best, but chorizo works too."] },
 
   { id: "lentejas-chorizo", n: ["Lentejas (španělská čočka s chorizem)", "Lentejas: Spanish lentil stew with chorizo"], s: 4, t: 60, d: 1, m: "soup", c: "es", k: "classic onepot budget",
     i: ["olive_oil 2tbsp", "onion 1", "garlic 3", "carrot 2", "bell_pepper 1", "chorizo 150", "tomato 1", "smoked_paprika 1tsp", "lentils 300", "potato 300", "bay_leaf 2", "water 1500ml", "salt tt"],
     st: [["Na oleji osmahni cibuli, česnek, mrkev a papriku nakrájené na kostičky. Přidej chorizo na kolečka a nastrouhané rajče.", "Fry the diced onion, garlic, carrot and pepper in the oil. Add the sliced chorizo and the grated tomato.", 8, "0 1 2 3 4 5 6"],
-      ["Vmíchej papriku, přidej propláchnutou čočku, brambory na kousky a bobkový list a zalij vodou.", "Stir in the paprika, add the rinsed lentils, potato chunks and bay leaves and pour in the water.", 0, "7 8 9 10 11"],
+      ["Vmíchej uzenou papriku, přidej propláchnutou čočku, brambory na kousky a bobkový list a zalij vodou.", "Stir in the paprika, add the rinsed lentils, potato chunks and bay leaves and pour in the water.", 0, "7 8 9 10 11"],
       ["Vař pod pokličkou asi 40 minut, až je čočka měkká a polévka hustá. Dosol.", "Simmer covered for about 40 minutes until the lentils are soft and the stew is thick. Season.", 40, "12"]],
     x: ["Rozvařené brambory polévku samy zahustí. Druhý den je ještě lepší.", "The potatoes break down and thicken it. It's even better the next day."] },
 
@@ -224,7 +224,7 @@ export default [
   { id: "kynute-knedliky", n: ["Kynuté ovocné knedlíky", "Czech yeast fruit dumplings"], s: 4, t: 90, d: 2, m: "main", c: "cz", k: "classic kids",
     i: ["milk 200ml", "yeast 15", "sugar 80", "flour 400", "egg 1", "butter 100", "salt 1pinch", "plums 600", "quark 250"],
     st: [["Do vlažného mléka rozdrob droždí se lžičkou cukru a nech vzejít. Smíchej s moukou, vejcem, 20 g rozpuštěného másla a solí a vypracuj vláčné těsto. Nech 45 minut kynout.", "Crumble the yeast into the lukewarm milk with a teaspoon of sugar and let it froth. Mix with the flour, egg, 20 g melted butter and the salt into a soft dough. Leave 45 minutes to rise.", 45, "0 1 2 3 4 5 6"],
-      ["Těsto rozděl na 12 dílů, každý zplacati, zabal do něj švestku (nebo meruňku či jahody) a dobře uzavři. Nech 15 minut dokynout.", "Divide the dough into 12, flatten each, wrap it round a plum (or apricot or strawberries) and seal well. Leave 15 minutes to rise.", 15, "7"],
+      ["Těsto rozděl na 12 dílů, každý rozplácni, zabal do něj švestku (nebo meruňku či jahody) a dobře uzavři. Nech 15 minut dokynout.", "Divide the dough into 12, flatten each, wrap it round a plum (or apricot or strawberries) and seal well. Leave 15 minutes to rise.", 15, "7"],
       ["Vař v osolené vodě pod pokličkou 5 minut, obrať a vař další 3 minuty. Hned propíchni vidličkou, ať pustí páru.", "Simmer in salted water, covered, for 5 minutes, turn and cook 3 more. Prick straight away with a fork to let the steam out.", 8, ""],
       ["Podávej posypané strouhaným tvarohem a cukrem a polité rozpuštěným máslem.", "Serve topped with grated quark and sugar and drizzled with melted butter.", 0, "8 2 5"]],
     x: ["Tvaroh má být tvrdý na strouhání. Kdo nemá, dá měkký tvaroh nebo mák.", "Use hard grating quark; soft quark or poppy seeds also work."] },
@@ -240,7 +240,7 @@ export default [
   { id: "svestkovy-kolac", n: ["Kynutý švestkový koláč s drobenkou", "Czech plum sheet cake with crumble"], s: 12, t: 120, d: 2, m: "baking", c: "cz", k: "classic festive oven",
     i: ["milk 150ml", "yeast 15", "sugar 130", "semi_flour 400", "egg 1", "butter 130", "salt 1pinch", "plums 1000", "cinnamon 1tsp"],
     st: [["Do vlažného mléka rozdrob droždí se lžičkou cukru a nech vzejít. Smíchej s 300 g mouky, 50 g cukru, vejcem, 50 g rozpuštěného másla a solí a vypracuj těsto. Nech hodinu kynout.", "Crumble the yeast into the lukewarm milk with a teaspoon of sugar and let it froth. Mix with 300 g flour, 50 g sugar, the egg, 50 g melted butter and the salt into a dough. Leave 1 hour to rise.", 60, "0 1 2 3 4 5 6"],
-      ["Těsto rozválej na vymazaný plech a husté naskládej švestky rozpůlené a vypeckované, řeznou stranou nahoru.", "Roll the dough out onto a greased tray and pack it tightly with halved, stoned plums, cut side up.", 0, "7"],
+      ["Těsto rozválej na vymazaný plech a hustě naskládej švestky rozpůlené a vypeckované, řeznou stranou nahoru.", "Roll the dough out onto a greased tray and pack it tightly with halved, stoned plums, cut side up.", 0, "7"],
       ["Drobenka: zbylou mouku, cukr, studené máslo a skořici rozdrob prsty a posyp švestky.", "For the crumble rub the rest of the flour, sugar and cold butter with the cinnamon to crumbs and scatter over the plums.", 0, "3 2 5 8"],
       ["Nech 15 minut dokynout a peč na {180} asi 35 minut dozlatova.", "Leave 15 minutes and bake at {180} for about 35 minutes until golden.", 50, ""]],
     x: ["Nejlepší jsou pozdní švestky domácí, jsou pevné a nepouštějí tolik šťávy.", "Late-season Czech plums are best: firm and not too juicy."] },

@@ -21,7 +21,7 @@ export default [
       ["Čokoládu s máslem rozpusť nad párou.", "Melt the chocolate and butter over steam.", 0, "0 1"],
       ["Vejce, žloutky a cukr šlehej do husté pěny, vmíchej čokoládu a nakonec prosátou mouku.", "Whisk the eggs, yolks and sugar until thick and foamy, fold in the chocolate and finally the sifted flour.", 0, "2 3 4 5"],
       ["Rozlij do formiček a peč jen 10 až 12 minut. Okraje mají být pevné a střed měkký.", "Divide between the ramekins and bake for only 10 to 12 minutes. The edges should be set and the middle soft.", 11, ""],
-      ["Minutu nech stát, vyklop, poprash cukrem a podávej s malinami.", "Leave for a minute, turn out, dust with icing sugar and serve with raspberries.", 0, "7 8"]],
+      ["Minutu nech stát, vyklop, popraš cukrem a podávej s malinami.", "Leave for a minute, turn out, dust with icing sugar and serve with raspberries.", 0, "7 8"]],
     x: ["Těsto může počkat ve formičkách v lednici až do druhého dne, peč pak o 2 minuty déle.", "The filled ramekins can wait in the fridge until the next day; bake them 2 minutes longer."] },
 
   { id: "eton-mess", n: ["Eton mess (jahody se šlehačkou a pusinkami)", "Eton mess"], s: 4, t: 15, d: 1, m: "dessert", c: "uk", k: "nocook kids",
@@ -110,7 +110,7 @@ export default [
       ["Nalij do vymazaného pekáčku a peč dozlatova.", "Pour into a greased tin and bake until golden.", 25, ""],
       ["Zbytek mléka smíchej s kondenzovaným mlékem, třetinou smetany a vanilkou.", "Mix the rest of the milk with the condensed milk, a third of the cream and the vanilla.", 0, "4 5 7"],
       ["Vlažný piškot hustě propíchej vidličkou a pomalu ho přelij mlékem. Nech v lednici aspoň 4 hodiny nasáknout.", "Prick the warm sponge all over with a fork and slowly pour over the milk mixture. Chill for at least 4 hours to soak.", 0, ""],
-      ["Zbytek smetany vyšlehej, rozetři navrch a poprash skořicí.", "Whip the rest of the cream, spread it on top and dust with cinnamon.", 0, "6 8"]] },
+      ["Zbytek smetany vyšlehej, rozetři navrch a popraš skořicí.", "Whip the rest of the cream, spread it on top and dust with cinnamon.", 0, "6 8"]] },
 
   { id: "skoricove-sneky", n: ["Skořicoví šneci s polevou", "Cinnamon rolls"], s: 12, t: 150, d: 2, m: "baking", c: "int", k: "oven kids",
     i: ["flour 500", "dry_yeast 1pc", "sugar 60", "salt 0.5tsp", "milk 250", "egg 1", "butter 160", "brown_sugar 100", "cinnamon 2tbsp", "cream_cheese 100", "powdered_sugar 100"],
@@ -136,16 +136,16 @@ export default [
 
   { id: "koblihy", n: ["Koblihy s marmeládou", "Czech jam doughnuts (koblihy)"], s: 12, t: 150, d: 3, m: "baking", c: "cz", k: "classic festive",
     i: ["flour 500", "yeast 25", "sugar 60", "milk 250", "egg_yolk 3", "butter 60", "rum 1tbsp", "lemon 0.5", "salt 0.5tsp", "oil 1000ml~", "jam 200", "powdered_sugar 30"],
-    st: [["Droždí rozmíchej s lžící cukru a trochou vlažného mléka a nech vzejít kvásek.", "Stir the yeast with a spoonful of sugar and a little lukewarm milk and leave to froth.", 10, "1 2 3"],
+    st: [["Droždí rozmíchej se lžící cukru a trochou vlažného mléka a nech vzejít kvásek.", "Stir the yeast with a spoonful of sugar and a little lukewarm milk and leave to froth.", 10, "1 2 3"],
       ["Mouku smíchej se zbytkem cukru, kváskem, zbytkem mléka, žloutky, rozpuštěným máslem, rumem, citronovou kůrou a solí. Vypracuj vláčné těsto, až se puchýřkuje.", "Mix the flour with the rest of the sugar, the starter, the rest of the milk, the yolks, melted butter, rum, lemon zest and salt. Beat to a soft dough until it blisters.", 10, "0 4 5 6 7 8"],
       ["Nech kynout pod utěrkou, až zdvojnásobí objem.", "Leave covered until doubled.", 60, ""],
       ["Rozválej na 1,5 cm, vykrajuj kolečka a nech je na pomoučené utěrce dalších 20 minut kynout.", "Roll to 1.5 cm, cut out rounds and leave them on a floured cloth for another 20 minutes to rise.", 20, ""],
       ["Smaž v oleji rozehřátém na {160} pod pokličkou 2 minuty, pak otoč a smaž bez pokličky dozlatova. Kolem dokola jim zůstane světlý proužek.", "Fry in oil heated to {160} covered for 2 minutes, then turn and fry uncovered until golden. A pale ring stays round the middle.", 4, "9"],
-      ["Vychladlé naplň marmeládou pomocí sáčku se špičkou a poprash cukrem.", "When cool, fill with jam using a piping bag and dust with icing sugar.", 0, "10 11"]] },
+      ["Vychladlé naplň marmeládou pomocí sáčku se špičkou a popraš cukrem.", "When cool, fill with jam using a piping bag and dust with icing sugar.", 0, "10 11"]] },
 
   { id: "vanocka", n: ["Vánočka", "Czech Christmas braided bread (vánočka)"], s: 12, t: 200, d: 3, m: "baking", c: "cz", k: "classic festive oven",
     i: ["semi_flour 600", "yeast 40", "sugar 120", "milk 250", "butter 150", "egg_yolk 3", "salt 1tsp", "lemon 1", "vanilla_sugar 1", "raisins 80", "rum 2tbsp", "egg 1", "almonds 30"],
-    st: [["Rozinky namoč do rumu. Droždí rozmíchej s lžící cukru a trochou vlažného mléka a nech vzejít kvásek.", "Soak the raisins in the rum. Stir the yeast with a spoonful of sugar and a little lukewarm milk and leave to froth.", 10, "1 2 3 9 10"],
+    st: [["Rozinky namoč do rumu. Droždí rozmíchej se lžící cukru a trochou vlažného mléka a nech vzejít kvásek.", "Soak the raisins in the rum. Stir the yeast with a spoonful of sugar and a little lukewarm milk and leave to froth.", 10, "1 2 3 9 10"],
       ["Mouku smíchej se zbytkem cukru, kváskem, mlékem, rozpuštěným máslem, žloutky, solí, citronovou kůrou a vanilkovým cukrem. Vypracuj hladké těsto a nakonec zapracuj rozinky.", "Mix the flour with the rest of the sugar, the starter, milk, melted butter, yolks, salt, lemon zest and vanilla sugar. Knead to a smooth dough and finally work in the raisins.", 10, "0 4 5 6 7 8"],
       ["Nech kynout pod utěrkou, až zdvojnásobí objem.", "Leave covered until doubled.", 90, ""],
       ["Rozděl na 9 dílů a upleť tři copy: ze 4, ze 3 a ze 2 pramenů. Polož je na sebe od největšího a nech 30 minut dokynout.", "Divide into 9 and braid three plaits: of 4, 3 and 2 strands. Stack them, largest at the bottom, and let rise for 30 minutes.", 30, ""],
@@ -157,7 +157,7 @@ export default [
     st: [["Troubu rozehřej na {180} a dvě dortové formy o průměru {cm20} vylož papírem.", "Heat the oven to {180} and line two {cm20} cake tins.", 0, ""],
       ["Změklé máslo utři s cukrem do pěny, po jednom zašlehej vejce a vmíchej mouku s práškem do pečiva a mléko.", "Beat the soft butter with the sugar until fluffy, beat in the eggs one at a time and fold in the flour with the baking powder and the milk.", 0, "0 1 2 3 4 5"],
       ["Rozděl do forem a peč, až je korpus pružný a špejle zůstane čistá.", "Divide between the tins and bake until springy and a skewer comes out clean.", 22, ""],
-      ["Vychladlé korpusy spoj džemem a vyšlehanou šlehačkou a poprash cukrem.", "Sandwich the cooled sponges with the jam and whipped cream and dust with icing sugar.", 0, "6 7 8"]] },
+      ["Vychladlé korpusy spoj džemem a vyšlehanou šlehačkou a popraš cukrem.", "Sandwich the cooled sponges with the jam and whipped cream and dust with icing sugar.", 0, "6 7 8"]] },
 
   { id: "shortbread", n: ["Skotské máslové sušenky (shortbread)", "Scottish shortbread"], s: 12, t: 50, d: 1, m: "baking", c: "uk", k: "classic budget",
     i: ["butter 225", "sugar 100", "flour 300", "salt 1pinch"],

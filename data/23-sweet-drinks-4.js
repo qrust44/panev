@@ -86,7 +86,7 @@ export default [
       ["Troubu rozehřej na {230}. V širokém hrnci přiveď k varu 2,5 litru vody a opatrně přisyp jedlou sodu (bude pěnit).", "Heat the oven to {230}. Bring 2.5 litres of water to the boil in a wide pot and carefully add the bicarbonate of soda (it foams).", 0, "6"],
       ["Těsto rozděl na 8 dílů, každý vyválej na provázek dlouhý 60 cm a stoč ho do preclíku.", "Divide the dough into 8, roll each into a 60 cm rope and twist it into a pretzel.", 0, "3"],
       ["Preclíky po jednom ponoř na 30 vteřin do vroucí sody a vyndej je děrovanou lžící na plech s papírem.", "Dip the pretzels one at a time into the boiling soda for 30 seconds and lift them out onto a lined tray with a slotted spoon.", 0, "6"],
-      ["Potři je žloutkem rozmíchaným s lžící vody, posyp zbytkem soli (nejlíp hrubé) a peč 12–14 minut do tmavě zlatohnědé.", "Brush with the yolk mixed with a spoonful of water, sprinkle with the rest of the salt (coarse is best) and bake for 12–14 minutes until deep golden brown.", 13, "4 7"]],
+      ["Potři je žloutkem rozmíchaným se lžící vody, posyp zbytkem soli (nejlíp hrubé) a peč 12–14 minut do tmavě zlatohnědé.", "Brush with the yolk mixed with a spoonful of water, sprinkle with the rest of the salt (coarse is best) and bake for 12–14 minutes until deep golden brown.", 13, "4 7"]],
     x: ["Soda se nejí, jen se v ní preclíky okoupou. Proto se do kalorií nepočítá.", "The soda isn't eaten, the pretzels are only dipped in it, so it doesn't count towards the calories."] },
 
   { id: "madlenky", n: ["Madlenky s citronem", "Lemon madeleines"], s: 8, t: 100, d: 2, m: "baking", c: "fr", k: "oven",

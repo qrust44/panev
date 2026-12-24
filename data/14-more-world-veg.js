@@ -66,14 +66,14 @@ export default [
   { id: "patatas-bravas", n: ["Patatas bravas", "Patatas bravas"], s: 4, t: 45, d: 1, m: "side", c: "es", k: "oven",
     i: ["potato 800", "olive_oil 4tbsp", "salt tt", "onion 0.5", "garlic 2", "smoked_paprika 2tsp", "hot_paprika 0.5tsp", "canned_tomato 200", "vinegar 1tsp", "mayonnaise 3tbsp?"],
     st: [["Brambory nakrájej na kostky, promíchej s 3 lžícemi oleje a solí a peč na {220} 35 minut dokřupava.", "Cube the potatoes, toss with 3 tbsp of the oil and salt and roast at {220} for 35 minutes until crisp.", 35, "0 1 2"],
-      ["Na zbytku oleje osmahni cibuli a česnek, přidej obě papriky a rajčata a 10 minut povař. Rozmixuj a dochuť octem.", "Fry the onion and garlic in the rest of the oil, add both paprikas and the tomatoes and simmer 10 minutes. Blend and season with the vinegar.", 10, "3 4 5 6 7 8"],
+      ["Na zbytku oleje osmahni cibuli a česnek, přidej obě mleté papriky a rajčata a 10 minut povař. Rozmixuj a dochuť octem.", "Fry the onion and garlic in the rest of the oil, add both paprikas and the tomatoes and simmer 10 minutes. Blend and season with the vinegar.", 10, "3 4 5 6 7 8"],
       ["Brambory přelij pálivou omáčkou a podle chuti česnekovou majonézou.", "Top the potatoes with the spicy sauce and garlic mayonnaise if you like.", 0, "9"]] },
 
   { id: "albondigas", n: ["Albóndigas (masové kuličky v rajčatové omáčce)", "Albóndigas (meatballs in tomato sauce)"], s: 4, t: 50, d: 2, m: "main", c: "es", k: "kids",
     i: ["mixed_mince 600", "bread 1", "milk 50ml", "egg 1", "garlic 3", "parsley 15", "salt 1tsp", "pepper tt", "flour 2tbsp", "olive_oil 3tbsp", "onion 1", "smoked_paprika 1tsp", "white_wine 100ml", "canned_tomato 400", "bread 2"],
     st: [["Chleba namoč v mléce, vymačkej a smíchej s masem, vejcem, polovinou česneku a petrželky, solí a pepřem. Vytvaruj kuličky.", "Soak a slice of bread in the milk, squeeze it and mix with the mince, egg, half the garlic and parsley, salt and pepper. Roll into balls.", 0, "0 1 2 3 4 5 6 7"],
       ["Kuličky obal v mouce a na oleji opeč dozlatova. Vyndej je.", "Dust the meatballs in flour and brown them in the oil. Lift out.", 8, "8 9"],
-      ["Na výpeku osmahni cibuli a zbytek česneku, přidej papriku, víno a rajčata a 10 minut povař.", "Fry the onion and the rest of the garlic in the fat, add the paprika, wine and tomatoes and simmer 10 minutes.", 10, "10 11 12 13"],
+      ["Na výpeku osmahni cibuli a zbytek česneku, přidej uzenou papriku, víno a rajčata a 10 minut povař.", "Fry the onion and the rest of the garlic in the fat, add the paprika, wine and tomatoes and simmer 10 minutes.", 10, "10 11 12 13"],
       ["Vrať kuličky a vař dalších 15 minut. Posyp petrželkou a podávej s chlebem.", "Return the meatballs and simmer 15 more minutes. Scatter with parsley and serve with bread.", 15, "14"]] },
 
   { id: "gratin-dauphinois", n: ["Gratin dauphinois (zapečené brambory se smetanou)", "Gratin dauphinois"], s: 6, t: 90, d: 1, m: "side", c: "fr", k: "oven classic",

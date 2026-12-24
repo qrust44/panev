@@ -18,7 +18,7 @@ export default [
     i: ["flour 300", "water 140", "chicken_thigh 400", "zucchini 1", "potato 1pc", "garlic 4", "onion 1", "spring_onion 2", "soy_sauce 2tbsp", "salt 1tsp", "pepper 0.5tsp"],
     st: [["Mouku se 140 ml vody a solí propracuj na tuhé těsto a nech 30 minut odpočinout.", "Knead the flour, 140 ml water and salt into a stiff dough and rest it for 30 minutes.", 30, "0 1 9"],
       ["Kuře vař s cibulí a česnekem ve 2 l vody 30 minut. Maso vyndej, natrhej a vývar sceď.", "Simmer the chicken with the onion and garlic in 2 l water for 30 minutes. Lift out the meat, shred it and strain the stock.", 32, "2 6 5"],
-      ["Těsto tence rozválej, poprať moukou, slož a nakrájej nožem na nudle.", "Roll the dough out thin, dust with flour, fold and cut into noodles with a knife.", 10, "0"],
+      ["Těsto tence rozválej, popraš moukou, slož a nakrájej nožem na nudle.", "Roll the dough out thin, dust with flour, fold and cut into noodles with a knife.", 10, "0"],
       ["Do vývaru dej brambor na plátky, za 5 minut nudle a cuketu na nudličky a vař 5 minut. Dochuť sójovou omáčkou a pepřem, vrať maso a posyp jarní cibulkou.", "Add the sliced potato to the stock, after 5 minutes the noodles and zucchini strips and cook for 5 minutes. Season with soy sauce and pepper, return the meat and scatter with spring onion.", 12, "4 0 3 8 10 2 7"]] },
 
   { id: "hobak-jeon", n: ["Hobak-jeon (korejská cuketa smažená ve vajíčku)", "Hobak-jeon: Korean pan-fried zucchini"], s: 3, t: 20, d: 1, m: "side", c: "kr", k: "kids",
@@ -39,7 +39,7 @@ export default [
       ["Na každý plát dej lžičku náplně, okraje navlhči, přelož a spoj rohy.", "Put a teaspoon of filling on each wrapper, wet the edges, fold over and join the corners.", 20, "0"],
       ["Vývar s druhou lžící sójové omáčky přiveď k varu, vař wontony 4 minuty, poslední minutu se špenátem. Posyp zbylou cibulkou.", "Bring the stock with the second spoon of soy sauce to the boil, cook the wontons for 4 minutes, the last minute with the spinach. Scatter with the rest of the spring onion.", 6, "7 5 0 8 4"]] },
 
-  { id: "sopa-de-lima", n: ["Sopa de lima (yucatánská kuřecí polévka s limetou a tortillou)", "Sopa de lima: Yucatán chicken and lime soup"], s: 4, t: 50, d: 1, m: "soup", c: "mx",
+  { id: "sopa-de-lima", n: ["Sopa de lima (yucatánská kuřecí polévka s limetkou a tortillou)", "Sopa de lima: Yucatán chicken and lime soup"], s: 4, t: 50, d: 1, m: "soup", c: "mx",
     i: ["chicken_breast 400", "chicken_stock 1500", "onion 1", "garlic 3", "tomato 2", "bell_pepper 1", "lime 3", "oregano 1tsp", "cinnamon 1pinch", "tortilla 3", "oil 3tbsp", "coriander 2tbsp", "chilli 1?", "salt tt"],
     st: [["Kuře vař ve vývaru 20 minut, vyndej a natrhej.", "Simmer the chicken in the stock for 20 minutes, lift out and shred.", 20, "0 1"],
       ["Na lžíci oleje orestuj cibuli, česnek, papriku a rajčata 6 minut, přidej do vývaru s oreganem, skořicí a šťávou ze 2 limet a vař 10 minut.", "Fry the onion, garlic, pepper and tomatoes in a spoon of the oil for 6 minutes, add to the stock with the oregano, cinnamon and the juice of 2 limes and simmer for 10 minutes.", 16, "10 2 3 5 4 7 8 6"],
@@ -48,12 +48,12 @@ export default [
   { id: "rosol", n: ["Rosół (polský nedělní slepičí vývar s nudlemi)", "Rosół: Polish Sunday chicken soup"], s: 6, t: 180, d: 1, m: "soup", c: "int", k: "classic",
     i: ["chicken_thigh 800", "beef_bones 400", "carrot 3", "parsley_root 1", "celeriac 100", "leek 1", "onion 1", "allspice 4", "bay_leaf 2", "pepper 8pc~", "noodles 200", "parsley 2tbsp", "water 3000", "salt 2tsp"],
     st: [["Maso a kosti dej do studené vody, pomalu přiveď k varu a sbírej pěnu.", "Put the meat and bones into cold water, bring slowly to the boil and skim.", 20, "0 1 12"],
-      ["Cibuli rozpul a opal řezem na suché pánvi do černa. Přidej ji s kořenovou zeleninou, pórkem, novým kořením, bobkovým listem, pepřem a solí a táhni velmi mírně 2,5 hodiny (nesmí bublat).", "Halve the onion and char the cut sides in a dry pan. Add it with the root vegetables, leek, allspice, bay, pepper and salt and barely simmer for 2½ hours (it must not boil).", 150, "6 2 3 4 5 7 8 9 13"],
+      ["Cibuli rozpul a opal řezem na suché pánvi dočerna. Přidej ji s kořenovou zeleninou, pórkem, novým kořením, bobkovým listem, pepřem a solí a nech táhnout velmi mírně 2,5 hodiny (nesmí bublat).", "Halve the onion and char the cut sides in a dry pan. Add it with the root vegetables, leek, allspice, bay, pepper and salt and barely simmer for 2½ hours (it must not boil).", 150, "6 2 3 4 5 7 8 9 13"],
       ["Vývar sceď, mrkev nakrájej na kolečka. Podávej s uvařenými nudlemi, mrkví a petrželkou.", "Strain the stock and slice the carrots. Serve with cooked noodles, the carrot and parsley.", 12, "10 2 11"]] },
 
   { id: "okroshka", n: ["Okroška (studená ruská polévka s podmáslím, okurkou a koprem)", "Okroshka: cold buttermilk soup"], s: 4, t: 30, d: 1, m: "soup", c: "int", k: "nocook",
     i: ["buttermilk 1000", "potato 3pc", "egg 3", "cucumber 2", "radish 8pc", "ham 150", "dill 3tbsp", "spring_onion 3", "sour_cream 100", "mustard 1tsp", "salt 1tsp"],
-    st: [["Brambory ve slupce a vejce uvař, vychladni a oloupej.", "Boil the potatoes in their skins and the eggs, cool and peel.", 25, "1 2"],
+    st: [["Brambory ve slupce a vejce uvař, nech vychladnout a oloupej.", "Boil the potatoes in their skins and the eggs, cool and peel.", 25, "1 2"],
       ["Brambory, vejce, okurky, ředkvičky a šunku nakrájej na malé kostičky, přidej nasekaný kopr a jarní cibulku.", "Dice the potatoes, eggs, cucumbers, radishes and ham small and add the chopped dill and spring onion.", 10, "1 2 3 4 5 6 7"],
       ["Zakysanou smetanu rozmíchej s hořčicí, solí a podmáslím, zalij zeleninu a nech hodinu vychladit.", "Whisk the sour cream with the mustard, salt and buttermilk, pour over and chill for an hour.", 3, "8 9 10 0"]] },
 
@@ -83,5 +83,5 @@ export default [
   { id: "zazvorovy-caj-citron-med", n: ["Zázvorový čaj s citronem a medem", "Ginger tea with lemon and honey"], s: 2, t: 15, d: 1, m: "drink", c: "int", k: "budget",
     i: ["ginger 40", "water 600", "lemon 1", "honey 2tbsp", "cinnamon 1pinch?"],
     st: [["Zázvor nakrájej na tenké plátky a vař ve vodě 10 minut.", "Slice the ginger thinly and simmer in the water for 10 minutes.", 10, "0 1"],
-      ["Odstav, přidej citronovou šťávu, med a podle chuti skořici. Med dávej až do nevroucího.", "Take off the heat and add the lemon juice, honey and cinnamon to taste. Add the honey only once it stops boiling.", 2, "2 3 4"]] },
+      ["Odstav, přidej citronovou šťávu, med a podle chuti skořici. Med přidávej, až čaj trochu zchladne.", "Take off the heat and add the lemon juice, honey and cinnamon to taste. Add the honey only once it stops boiling.", 2, "2 3 4"]] },
 ];

@@ -51,7 +51,7 @@ export default [
 
   { id: "jogurt-granola", n: ["Jogurt s domácí granolou a ovocem", "Yogurt with homemade granola and fruit"], s: 6, t: 35, d: 1, m: "breakfast", c: "int", k: "mealprep",
     i: ["oats 200", "almonds 60", "pumpkin_seeds 30", "honey 60", "coconut_oil 30", "cinnamon 1tsp", "salt 1pinch", "greek_yogurt 900", "berries 300"],
-    st: [["Troubu rozehřej na {160}. Rozpusť olej s medem.", "Heat the oven to {160}. Melt the oil with the honey.", 0, "3 4"],
+    st: [["Troubu rozehřej na {160}. V kastrůlku zahřej olej s medem, ať se spojí.", "Heat the oven to {160}. Melt the oil with the honey.", 0, "3 4"],
       ["Smíchej vločky, nasekané mandle, semínka, skořici a sůl, přelij medem a dobře promíchej.", "Mix the oats, chopped almonds, seeds, cinnamon and salt, pour over the honey and stir well.", 0, "0 1 2 5 6"],
       ["Rozprostři na plech s papírem a peč dozlatova. V polovině promíchej.", "Spread on a lined tray and bake until golden, stirring halfway.", 25, ""],
       ["Nech vychladnout, ztuhne a zkřupaví. Podávej s jogurtem a ovocem.", "Let it cool, it crisps as it cools. Serve with yogurt and fruit.", 0, "7 8"]],
@@ -72,7 +72,7 @@ export default [
   { id: "francouzsky-toast", n: ["Francouzský toast (chudí rytíři)", "French toast"], s: 2, t: 15, d: 1, m: "breakfast", c: "fr", k: "kids budget classic",
     i: ["toast_bread 4", "egg 2", "milk 100ml", "cinnamon 0.5tsp", "vanilla_sugar 1", "butter 20", "maple_syrup 2tbsp", "strawberries 150"],
     st: [["Rozšlehej vejce s mlékem, skořicí a vanilkovým cukrem.", "Whisk the eggs with the milk, cinnamon and vanilla sugar.", 0, "1 2 3 4"],
-      ["Plátky chleba v ní krátce namoč z obou stran.", "Dip the bread briefly in it on both sides.", 0, "0"],
+      ["Plátky chleba v té směsi krátce namoč z obou stran.", "Dip the bread briefly in it on both sides.", 0, "0"],
       ["Na másle je opeč na středním ohni dozlatova, z každé strany asi 2 minuty.", "Fry in butter over medium heat until golden, about 2 minutes a side.", 4, "5"],
       ["Podávej se sirupem a jahodami.", "Serve with syrup and strawberries.", 0, "6 7"]] },
 

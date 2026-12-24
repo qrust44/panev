@@ -21,7 +21,7 @@ export default [
   { id: "aglio-olio", n: ["Spaghetti aglio, olio e peperoncino", "Spaghetti aglio, olio e peperoncino"], s: 2, t: 15, d: 1, m: "main", c: "it", k: "budget classic",
     i: ["pasta 200", "olive_oil 5tbsp", "garlic 5", "chilli_flakes 0.5tsp", "parsley 15", "salt tt", "parmesan 20?"],
     st: [["Těstoviny vař v osolené vodě al dente. Hrnek vody z vaření si nech.", "Cook the pasta in salted water until al dente. Keep a cup of the cooking water.", 9, "0 5"],
-      ["Na oleji na mírném ohni zlehka zlatav plátky česneku s chilli. Česnek nesmí zhnědnout.", "Warm the sliced garlic and chilli in the oil over low heat until barely golden. Don't let it brown.", 3, "1 2 3"],
+      ["Na oleji na mírném ohni nech plátky česneku s chilli zlehka zezlátnout. Česnek nesmí zhnědnout.", "Warm the sliced garlic and chilli in the oil over low heat until barely golden. Don't let it brown.", 3, "1 2 3"],
       ["Přidej těstoviny, trochu vody z vaření a petržel a promíchej, až se omáčka spojí.", "Add the pasta, a splash of cooking water and the parsley and toss until it comes together.", 0, "4 6"]] },
 
   { id: "pesto-pasta", n: ["Těstoviny s bazalkovým pestem", "Pasta with basil pesto"], s: 4, t: 20, d: 1, m: "main", c: "it", k: "kids",
@@ -41,7 +41,7 @@ export default [
 
   { id: "houbove-rizoto", n: ["Houbové rizoto", "Mushroom risotto"], s: 4, t: 40, d: 2, m: "main", c: "it", k: "classic",
     i: ["risotto_rice 320", "mushrooms 400", "dried_mushrooms 10", "onion 1", "butter 50", "olive_oil 1tbsp", "white_wine 100ml", "veg_stock 1200ml", "parmesan 60", "thyme 0.5tsp", "salt tt", "pepper tt", "parsley 10"],
-    st: [["Sušené houby namoč do horkého vývaru a nech ho na plotně jen lehce teplý.", "Soak the dried mushrooms in the hot stock and keep it warm on the stove.", 0, "2 7"],
+    st: [["Sušené houby namoč do horkého vývaru a vývar pak udržuj na plotně teplý.", "Soak the dried mushrooms in the hot stock and keep it warm on the stove.", 0, "2 7"],
       ["Čerstvé houby opeč na oleji a polovině másla s tymiánem dozlatova a vyndej.", "Fry the fresh mushrooms in the oil and half the butter with the thyme until golden. Set aside.", 6, "1 4 5 9"],
       ["Ve stejném hrnci osmahni cibuli, přidej rýži a minutu ji opékej. Podlij vínem.", "In the same pot soften the onion, add the rice and toast it for a minute. Pour in the wine.", 3, "0 3 6"],
       ["Přilévej vývar po naběračkách a míchej, až ho rýže vsákne. Pokračuj asi 18 minut, až je rýže krémová a uprostřed lehce na skus.", "Add the stock a ladle at a time, stirring until absorbed. Keep going about 18 minutes until creamy but with a little bite.", 18, ""],
@@ -57,7 +57,7 @@ export default [
 
   { id: "cacio-e-pepe", n: ["Cacio e pepe", "Cacio e pepe"], s: 2, t: 15, d: 2, m: "main", c: "it", k: "classic",
     i: ["pasta 200", "pecorino 80", "pepper 2tsp", "salt tt"],
-    st: [["Těstoviny vař v menším množství osolené vody, aby byla škrobovitější.", "Cook the pasta in less salted water than usual so it gets starchy.", 9, "0 3"],
+    st: [["Těstoviny vař v menším množství osolené vody, ať je voda škrobovitější.", "Cook the pasta in less salted water than usual so it gets starchy.", 9, "0 3"],
       ["Sýr jemně nastrouhej a v misce ho rozmíchej s trochou vlažné vody z těstovin na hustou pastu.", "Grate the cheese finely and stir it in a bowl with a little lukewarm pasta water into a thick paste.", 0, "1"],
       ["Pepř nasucho opraž na pánvi, přilij naběračku vody z těstovin a nech chvíli probublat.", "Toast the pepper in a dry pan, add a ladle of the pasta water and let it bubble.", 1, "2"],
       ["Přidej těstoviny, chvilku je v pepři promíchej, stáhni z ohně a vmíchej sýrovou pastu. Přilévej vodu, až vznikne hladký krém.", "Add the pasta, toss it in the pepper, take off the heat and stir in the cheese paste, adding water until silky.", 0, ""]],
@@ -89,7 +89,7 @@ export default [
 
   { id: "kure-piccata", n: ["Kuřecí piccata s citronem a kapary", "Chicken piccata"], s: 4, t: 25, d: 2, m: "main", c: "it", k: "",
     i: ["chicken_breast 600", "flour 40", "olive_oil 2tbsp", "butter 40", "white_wine 100ml", "chicken_stock 150ml", "lemon 1", "capers 2tbsp", "parsley 10", "salt tt", "pepper tt", "pasta 300"],
-    st: [["Prsa rozřízni napříč na tenké plátky, osol, opepři a obal v mouce.", "Slice the breasts horizontally into thin escalopes, season and dust with flour.", 0, "0 1 9 10"],
+    st: [["Prsa rozřízni podélně na tenčí plátky, osol, opepři a obal v mouce.", "Slice the breasts horizontally into thin escalopes, season and dust with flour.", 0, "0 1 9 10"],
       ["Na oleji a polovině másla je opeč dozlatova, asi 3 minuty z každé strany. Vyndej je.", "Fry in the oil and half the butter until golden, about 3 minutes a side. Set aside.", 6, "2 3"],
       ["Podlij vínem, vývarem a citronovou šťávou, přidej kapary a vař 3 minuty. Vmíchej zbytek másla.", "Add the wine, stock and lemon juice, the capers, and simmer 3 minutes. Stir in the rest of the butter.", 3, "4 5 6 7"],
       ["Vrať maso do omáčky, posyp petrželkou a podávej s těstovinami.", "Return the chicken, sprinkle with parsley and serve with pasta.", 10, "8 11"]] },

@@ -10,7 +10,7 @@ export default [
 
   { id: "frijoles-refritos", n: ["Frijoles refritos (smažené fazole)", "Refried beans"], s: 4, t: 25, d: 1, m: "side", c: "mx", k: "budget",
     i: ["lard 2tbsp", "onion 1", "garlic 2", "cumin 0.5tsp", "black_beans 480", "water 100", "salt tt", "lime 0.5", "feta 40?"],
-    st: [["Na sádle 6 minut dus nadrobno nakrájenou cibuli, přidej česnek a kmín a minutu opékej.", "Soften the finely chopped onion in the lard for 6 minutes, add the garlic and cumin and fry for a minute.", 7, "0 1 2 3"],
+    st: [["Na sádle 6 minut duš nadrobno nakrájenou cibuli, přidej česnek a kmín a minutu opékej.", "Soften the finely chopped onion in the lard for 6 minutes, add the garlic and cumin and fry for a minute.", 7, "0 1 2 3"],
       ["Přidej okapané fazole a vodu a 5 minut vař.", "Add the drained beans and the water and simmer for 5 minutes.", 5, "4 5"],
       ["Fazole rozmačkej šťouchadlem přímo na pánvi a míchej, až vznikne hustá kaše. Když je moc suchá, přilij vodu. Dochuť solí a limetkou.", "Mash the beans right in the pan and stir until you have a thick purée. Add water if it is too dry. Season with salt and lime.", 3, "6 7"],
       ["Podávej posypané rozdrobeným sýrem k tacos, burritu nebo k vejcím.", "Serve topped with crumbled cheese, with tacos, burritos or eggs.", 0, "8"]] },
@@ -52,7 +52,7 @@ export default [
     i: ["onion 3", "chickpea_flour 120", "cumin 1tsp", "turmeric 0.5tsp", "chilli 1", "coriander 10", "salt 1tsp", "baking_soda 1pinch", "water 80", "oil 500~", "yogurt 150?", "mint 5?"],
     st: [["Cibuli nakrájej na tenké proužky, promíchej ji se solí a nech 10 minut pustit šťávu.", "Slice the onions thinly, toss with the salt and leave for 10 minutes to release their juice.", 10, "0 6"],
       ["Přisyp mouku, kmín, kurkumu, nasekané chilli a koriandr a sodu a přilévej vodu jen po troškách, až vznikne husté těsto, které cibuli obalí.", "Add the flour, cumin, turmeric, chopped chilli and coriander and the soda, and add water a little at a time until you have a thick batter that coats the onion.", 0, "1 2 3 4 5 7 8"],
-      ["Olej rozpal na {175}. Lžící do něj kladeš malé hromádky a smažíš je 4 minuty, až jsou zlaté a křupavé. Nech okapat na papíru.", "Heat the oil to {175}. Drop in small spoonfuls and fry for 4 minutes until golden and crisp. Drain on paper.", 4, "9"],
+      ["Olej rozpal na {175}. Lžící do něj klaď malé hromádky a smaž je 4 minuty, až jsou zlaté a křupavé. Nech okapat na papíru.", "Heat the oil to {175}. Drop in small spoonfuls and fry for 4 minutes until golden and crisp. Drain on paper.", 4, "9"],
       ["Podávej s jogurtem smíchaným s nasekanou mátou.", "Serve with yogurt mixed with chopped mint.", 0, "10 11"]] },
 
   { id: "pajeon", n: ["Pajeon (korejská placka s jarní cibulkou)", "Pajeon (Korean spring onion pancake)"], s: 4, t: 25, d: 1, m: "snack", c: "kr", k: "budget",
@@ -64,7 +64,7 @@ export default [
 
   { id: "empanadas", n: ["Empanadas s hovězím masem", "Beef empanadas"], s: 6, t: 90, d: 2, m: "snack", c: "int", k: "oven",
     i: ["flour 450", "butter 120", "salt 1tsp", "egg 3", "water 120", "oil 1tbsp", "onion 1", "beef_mince 400", "cumin 1tsp", "paprika 1tsp", "chilli_flakes 0.5tsp", "olives 50", "egg_yolk 1"],
-    st: [["Mouku se solí promnul se studeným máslem na drobky, přidej 1 vejce a vodu a rychle spoj v těsto. Zabal ho a dej na 30 minut do lednice.", "Rub the cold butter into the flour and salt until like crumbs, add 1 egg and the water and quickly bring together into a dough. Wrap and chill for 30 minutes.", 30, "0 1 2 3 4"],
+    st: [["Mouku se solí promni se studeným máslem na drobky, přidej 1 vejce a vodu a rychle spoj v těsto. Zabal ho a dej na 30 minut do lednice.", "Rub the cold butter into the flour and salt until like crumbs, add 1 egg and the water and quickly bring together into a dough. Wrap and chill for 30 minutes.", 30, "0 1 2 3 4"],
       ["Zbylá 2 vejce uvař natvrdo a nakrájej.", "Hard-boil the other 2 eggs and chop them.", 10, "3"],
       ["Na oleji osmahni cibuli, přidej maso a opékej, až se rozpadne a zhnědne. Okořeň kmínem, paprikou, chilli a solí a nech vychladnout. Vmíchej nakrájené olivy a vejce.", "Fry the onion in the oil, add the mince and cook until browned and broken up. Season with the cumin, paprika, chilli and salt and let it cool. Stir in the chopped olives and eggs.", 10, "5 6 7 8 9 10 11"],
       ["Troubu rozehřej na {200}. Těsto vyvál na 3 mm, vykrajuj kolečka o průměru 12 cm, na každé dej lžíci náplně, přelož a okraj zatoč nebo zmáčkni vidličkou.", "Heat the oven to {200}. Roll the dough out to 3 mm, cut 12 cm rounds, put a spoonful of filling on each, fold over and crimp or press the edge with a fork.", 0, "0"],

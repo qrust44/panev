@@ -8,14 +8,14 @@ export default [
       ["Rozmíchej zbytek oleje, citronovou šťávu, med a hořčici.", "Whisk the rest of the oil with the lemon juice, honey and mustard.", 2, "5 6 7 8"],
       ["Přidej jablko na tenké plátky, brusinky, ořechy a rozdrobenou fetu, zalij zálivkou a promíchej.", "Add the thinly sliced apple, cranberries, walnuts and crumbled feta, pour over the dressing and toss.", 3, "1 2 3 4"]] },
 
-  { id: "salat-meloun-feta-mata", n: ["Salát z melounu s fetou, mátou a limetou", "Watermelon, feta and mint salad"], s: 4, t: 10, d: 1, m: "salad", c: "gr", k: "nocook",
+  { id: "salat-meloun-feta-mata", n: ["Salát z melounu s fetou, mátou a limetkou", "Watermelon, feta and mint salad"], s: 4, t: 10, d: 1, m: "salad", c: "gr", k: "nocook",
     i: ["watermelon 800", "feta 150", "mint 3tbsp", "red_onion 0.5", "lime 1", "olive_oil 2tbsp", "olives 40?", "pepper tt"],
     st: [["Meloun nakrájej na kostky, cibuli na tenké půlkroužky a nech ji 5 minut v limetové šťávě.", "Cube the watermelon, slice the onion into thin half-rings and leave it in the lime juice for 5 minutes.", 6, "0 3 4"],
       ["Na meloun rozdrob fetu, přidej cibuli i se šťávou, olivy a mátu, pokapej olejem a opepři.", "Crumble the feta over the melon, add the onion with its juice, the olives and mint, drizzle with oil and add pepper.", 3, "1 3 6 2 5"]] },
 
-  { id: "salat-quinoa-mango-cerne-fazole", n: ["Quinoa salát s černými fazolemi, mangem a limetou", "Quinoa salad with black beans, mango and lime"], s: 4, t: 25, d: 1, m: "salad", c: "mx", k: "mealprep",
+  { id: "salat-quinoa-mango-cerne-fazole", n: ["Quinoa salát s černými fazolemi, mangem a limetkou", "Quinoa salad with black beans, mango and lime"], s: 4, t: 25, d: 1, m: "salad", c: "mx", k: "mealprep",
     i: ["quinoa 150", "black_beans 400", "mango 1", "bell_pepper 1", "corn 150", "red_onion 0.5", "coriander 3tbsp", "lime 2", "olive_oil 3tbsp", "cumin 0.5tsp", "salt tt"],
-    st: [["Quinou propláchni a uvař v dvojnásobku vody 15 minut, nech vychladnout.", "Rinse the quinoa and cook in twice its volume of water for 15 minutes; let it cool.", 15, "0"],
+    st: [["Quinou propláchni a uvař ve dvojnásobku vody 15 minut, nech vychladnout.", "Rinse the quinoa and cook in twice its volume of water for 15 minutes; let it cool.", 15, "0"],
       ["Fazole sceď a propláchni. Mango, papriku a cibuli nakrájej na kostičky.", "Drain and rinse the beans. Dice the mango, pepper and onion.", 6, "1 2 3 5"],
       ["Všechno smíchej s kukuřicí, koriandrem, limetovou šťávou, olejem, kmínem a solí.", "Mix everything with the corn, coriander, lime juice, oil, cumin and salt.", 2, "0 1 2 3 5 4 6 7 8 9"]] },
 
@@ -26,7 +26,7 @@ export default [
 
   { id: "salat-hroznove-vino-kure", n: ["Kuřecí salát s hroznovým vínem a celerem (Waldorf s kuřetem)", "Chicken salad with grapes and celery"], s: 3, t: 25, d: 1, m: "salad", c: "us", k: "mealprep",
     i: ["chicken_breast 400", "grapes 150", "celery 2", "walnuts 40", "greek_yogurt 100", "mayonnaise 2tbsp", "lemon 0.5", "lettuce 1", "salt tt", "pepper tt"],
-    st: [["Kuře vlož do vroucí osolené vody, stáhni plamen a 12 minut jen táhni. Nech vychladnout a nakrájej na kostičky.", "Put the chicken in boiling salted water, turn down the heat and poach for 12 minutes. Let it cool and dice it.", 15, "0"],
+    st: [["Kuře vlož do vroucí osolené vody, stáhni plamen a nech 12 minut jen táhnout. Nech vychladnout a nakrájej na kostičky.", "Put the chicken in boiling salted water, turn down the heat and poach for 12 minutes. Let it cool and dice it.", 15, "0"],
       ["Jogurt rozmíchej s majonézou, citronovou šťávou, solí a pepřem. Přidej kuře, rozpůlené hrozny, celer na plátky a ořechy.", "Mix the yogurt with the mayonnaise, lemon juice, salt and pepper. Add the chicken, halved grapes, sliced celery and walnuts.", 5, "4 5 6 0 1 2 3"],
       ["Podávej na listech salátu nebo v pečivu.", "Serve on lettuce leaves or in bread.", 0, "7"]] },
 
@@ -66,7 +66,7 @@ export default [
   { id: "avokadova-pomazanka", n: ["Avokádová pomazánka s vejcem a pažitkou", "Avocado and egg spread with chives"], s: 4, t: 15, d: 1, m: "snack", c: "int", k: "budget",
     i: ["avocado 2", "egg 3", "lemon 0.5", "chives 2tbsp", "red_onion 0.25", "salt tt", "pepper tt", "bread 4"],
     st: [["Vejce uvař natvrdo (10 minut), zchlaď a oloupej.", "Hard-boil the eggs (10 minutes), cool and peel.", 10, "1"],
-      ["Avokádo rozmačkej s citronovou šťávou, vejce nakrájej nadrobno a vmíchej s pažitkou a cibulkou. Osol, opepři a mazej na chleba.", "Mash the avocado with the lemon juice, chop the eggs finely and stir them in with the chives and onion. Season and spread on bread.", 5, "0 2 1 3 4 7"]] },
+      ["Avokádo rozmačkej s citronovou šťávou, vejce nakrájej nadrobno a vmíchej s pažitkou a cibulkou. Osol, opepři a namaž na chleba.", "Mash the avocado with the lemon juice, chop the eggs finely and stir them in with the chives and onion. Season and spread on bread.", 5, "0 2 1 3 4 7"]] },
 
   { id: "kale-chips", n: ["Chipsy z kadeřávku", "Kale chips"], s: 3, t: 25, d: 1, m: "snack", c: "us", k: "oven",
     i: ["kale 200", "olive_oil 1tbsp", "salt 0.5tsp", "smoked_paprika 0.5tsp", "parmesan 20?"],
@@ -84,17 +84,17 @@ export default [
     st: [["Jogurt osol, dej do utěrky nebo plenky v cedníku nad mísou a nech přes noc v lednici okapat, až je hustý jako krémový sýr.", "Salt the yogurt, put it in a cloth in a sieve over a bowl and leave in the fridge overnight to drain until as thick as cream cheese.", 720, "0 1"],
       ["Rozetři na talíř, udělej lžící důlky, zalij olejem a posyp mátou a paprikou. Podávej s pitou.", "Spread on a plate, make swirls with a spoon, pour over the oil and sprinkle with mint and paprika. Serve with pitta.", 3, "2 3 4 5"]] },
 
-  { id: "kukurice-grilovana", n: ["Grilovaná kukuřice s máslem, chilli a limetou", "Grilled corn with butter, chilli and lime"], s: 4, t: 20, d: 1, m: "snack", c: "mx", k: "kids",
+  { id: "kukurice-grilovana", n: ["Grilovaná kukuřice s máslem, chilli a limetkou", "Grilled corn with butter, chilli and lime"], s: 4, t: 20, d: 1, m: "snack", c: "mx", k: "kids",
     i: ["corn 600", "butter 40", "chilli_flakes 0.5tsp", "lime 1", "parmesan 30", "coriander 1tbsp", "salt tt"],
     st: [["Klasy kukuřice (4 kusy) griluj nebo opékej na rozpálené pánvi 10–12 minut, často je obracej, až místy zčernají.", "Grill or char the corn cobs (4 of them) in a very hot pan for 10–12 minutes, turning often, until blackened in places.", 12, "0"],
-      ["Potři máslem, posyp solí, chilli, parmazánem a koriandrem a pokapej limetou.", "Brush with butter and sprinkle with salt, chilli, parmesan and coriander and squeeze over the lime.", 2, "1 2 4 5 3"]] },
+      ["Potři máslem, posyp solí, chilli, parmazánem a koriandrem a pokapej limetkou.", "Brush with butter and sprinkle with salt, chilli, parmesan and coriander and squeeze over the lime.", 2, "1 2 4 5 3"]] },
 
   // ——— Drinks ———
   { id: "kiwi-smoothie", n: ["Smoothie z kiwi, banánu a špenátu", "Kiwi, banana and spinach smoothie"], s: 2, t: 5, d: 1, m: "drink", c: "int", k: "nocook kids",
     i: ["kiwi 3", "banana 1", "spinach 40", "yogurt 150", "honey 1tbsp", "water 150", "ice 100"],
     st: [["Kiwi oloupej a se všemi ostatními surovinami rozmixuj dohladka. Podávej hned.", "Peel the kiwis and blend them with everything else until smooth. Serve at once.", 4, "0 1 2 3 4 5 6"]] },
 
-  { id: "ananas-kokos-smoothie", n: ["Ananasové smoothie s kokosovým mlékem a limetou", "Pineapple, coconut and lime smoothie"], s: 2, t: 5, d: 1, m: "drink", c: "int", k: "nocook",
+  { id: "ananas-kokos-smoothie", n: ["Ananasové smoothie s kokosovým mlékem a limetkou", "Pineapple, coconut and lime smoothie"], s: 2, t: 5, d: 1, m: "drink", c: "int", k: "nocook",
     i: ["pineapple 300", "coconut_milk 150", "banana 1", "lime 0.5", "ice 100"],
     st: [["Všechno rozmixuj dohladka a podávej vychlazené.", "Blend everything until smooth and serve chilled.", 3, "0 1 2 3 4"]] },
 
@@ -105,11 +105,11 @@ export default [
   { id: "jablecny-punc", n: ["Horký jablečný punč se skořicí a pomerančem (nealko)", "Hot spiced apple punch (alcohol-free)"], s: 6, t: 25, d: 1, m: "drink", c: "int", k: "festive kids",
     i: ["apple 4", "orange 1", "water 1200", "honey 3tbsp", "cinnamon 1tsp", "cloves 4", "star_anise 1", "ginger 10"],
     st: [["Jablka nakrájej na měsíčky, pomeranč na kolečka. Dej je do hrnce s vodou, skořicí, hřebíčkem, badyánem a zázvorem.", "Cut the apples into wedges and the orange into slices. Put them in a pot with the water, cinnamon, cloves, star anise and ginger.", 5, "0 1 2 4 5 6 7"],
-      ["Přiveď k varu a 15 minut táhni pod pokličkou. Sceď, osladi medem a podávej horké.", "Bring to the boil and simmer, covered, for 15 minutes. Strain, sweeten with honey and serve hot.", 16, "3"]] },
+      ["Přiveď k varu a 15 minut nech táhnout pod pokličkou. Sceď, oslaď medem a podávej horké.", "Bring to the boil and simmer, covered, for 15 minutes. Strain, sweeten with honey and serve hot.", 16, "3"]] },
 
   { id: "matcha-ledova", n: ["Ledová matcha s mlékem a medem", "Iced matcha latte with honey"], s: 1, t: 5, d: 1, m: "drink", c: "jp", k: "nocook",
     i: ["matcha 1tsp", "water 60", "milk 200", "honey 1tbsp", "ice 100"],
-    st: [["Matchu prošlehej s vlažnou vodou (80 °C) a medem dohladka, bez hrudek.", "Whisk the matcha with the warm water (80 °C) and honey until smooth and lump-free.", 2, "0 1 3"],
+    st: [["Matchu prošlehej s teplou vodou (80 °C) a medem dohladka, bez hrudek.", "Whisk the matcha with the warm water (80 °C) and honey until smooth and lump-free.", 2, "0 1 3"],
       ["Do sklenice dej led a mléko a nalij navrch matchu.", "Put the ice and milk in a glass and pour the matcha over the top.", 1, "4 2"]] },
 
   { id: "bananove-mleko", n: ["Korejské banánové mléko", "Korean banana milk"], s: 2, t: 5, d: 1, m: "drink", c: "kr", k: "nocook kids",

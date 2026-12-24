@@ -103,7 +103,7 @@ export default [
 
   { id: "kolace-tvaroh", n: ["Tvarohové koláče", "Czech quark buns (koláče)"], s: 16, t: 120, d: 3, m: "baking", c: "cz", k: "classic festive oven",
     i: ["semi_flour 500", "milk 250ml", "yeast 1pc", "sugar 80", "butter 80", "egg_yolk 2", "salt 1pinch", "quark 500", "sugar 80", "egg_yolk 1", "vanilla_sugar 1", "lemon 0.5", "raisins 50?", "egg 1"],
-    st: [["Droždí rozmíchej ve vlažném mléce s lžičkou cukru a nech vzejít kvásek.", "Crumble the yeast into lukewarm milk with a teaspoon of sugar and let it foam.", 10, "1 2"],
+    st: [["Droždí rozmíchej ve vlažném mléce se lžičkou cukru a nech vzejít kvásek.", "Crumble the yeast into lukewarm milk with a teaspoon of sugar and let it foam.", 10, "1 2"],
       ["Přidej mouku, cukr, rozpuštěné máslo, žloutky a sůl a vypracuj hladké vláčné těsto. Nech hodinu kynout.", "Add the flour, sugar, melted butter, yolks and salt and knead into a smooth soft dough. Leave to rise for an hour.", 60, "0 3 4 5 6"],
       ["Na náplň smíchej tvaroh, cukr, žloutek, vanilkový cukr, citronovou kůru a rozinky.", "For the filling mix the quark, sugar, yolk, vanilla sugar, lemon zest and raisins.", 0, "7 8 9 10 11 12"],
       ["Těsto rozděl na 16 kousků, vytvaruj placky, uprostřed udělej důlek a naplň ho tvarohem. Potři rozšlehaným vejcem.", "Divide the dough into 16, shape into rounds, press a hollow in each, fill with quark and brush with beaten egg.", 0, "13"],

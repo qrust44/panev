@@ -17,7 +17,7 @@ export default [
   { id: "bramborove-knedliky", n: ["Bramborové knedlíky", "Czech potato dumplings"], s: 4, t: 70, d: 2, m: "side", c: "cz", k: "classic budget",
     i: ["potato 800", "semolina 60", "semi_flour 120", "egg 1", "salt 1tsp"],
     st: [["Brambory uvař ve slupce, oloupej a ještě teplé prolisuj nebo nastrouhej. Nech je vychladnout.", "Boil the potatoes in their skins, peel and press or grate them while still warm. Let them cool.", 30, "0"],
-      ["Přidej krupici, mouku, vejce a sůl a rychle zpracuj vláčné těsto. Nehnět dlouho, jinak řídne.", "Add the semolina, flour, egg and salt and work quickly into a soft dough. Don't knead for long or it goes sticky.", 0, "1 2 3 4"],
+      ["Přidej krupici, mouku, vejce a sůl a rychle zpracuj vláčné těsto. Nehněť dlouho, jinak řídne.", "Add the semolina, flour, egg and salt and work quickly into a soft dough. Don't knead for long or it goes sticky.", 0, "1 2 3 4"],
       ["Vytvaruj válečky asi 5 cm silné a vař je v osolené vodě asi 15 minut, až vyplavou a uvnitř nejsou syrové.", "Shape rolls about 5 cm thick and simmer them in salted water for about 15 minutes until they float and are cooked inside.", 15, ""],
       ["Vyndej, propíchni a nakrájej. Hodí se ke kachně, zelí a uzenému.", "Lift out, prick and slice. They go with roast duck, sauerkraut and smoked meat.", 0, ""]] },
 
@@ -69,9 +69,9 @@ export default [
 
   { id: "mrkev-s-hraskem", n: ["Dušená mrkev s hráškem", "Czech buttered carrots and peas"], s: 4, t: 25, d: 1, m: "side", c: "cz", k: "budget classic kids",
     i: ["butter 30", "carrot 5", "water 100ml", "peas 300", "sugar 1tsp", "salt tt", "flour 1tbsp", "milk 100", "parsley 5"],
-    st: [["Mrkev nakrájej na kostičky a duste na másle s vodou pod pokličkou 8 minut.", "Dice the carrots and cook them in the butter with the water, covered, for 8 minutes.", 8, "0 1 2"],
-      ["Přidej hrášek, cukr a sůl a duste dalších 5 minut.", "Add the peas, sugar and salt and cook for another 5 minutes.", 5, "3 4 5"],
-      ["Zaprašuj moukou, přilij mléko a krátce povař, ať se zelenina obalí. Posyp petrželkou.", "Dust with the flour, add the milk and simmer briefly so the vegetables are coated. Sprinkle with parsley.", 3, "6 7 8"]] },
+    st: [["Mrkev nakrájej na kostičky a duš na másle s vodou pod pokličkou 8 minut.", "Dice the carrots and cook them in the butter with the water, covered, for 8 minutes.", 8, "0 1 2"],
+      ["Přidej hrášek, cukr a sůl a duš dalších 5 minut.", "Add the peas, sugar and salt and cook for another 5 minutes.", 5, "3 4 5"],
+      ["Zapraš moukou, přilij mléko a krátce povař, ať se zelenina obalí. Posyp petrželkou.", "Dust with the flour, add the milk and simmer briefly so the vegetables are coated. Sprinkle with parsley.", 3, "6 7 8"]] },
 
   { id: "waldorf-salat", n: ["Waldorfský salát", "Waldorf salad"], s: 4, t: 15, d: 1, m: "salad", c: "us", k: "classic nocook",
     i: ["apple 2", "lemon 0.5", "celery 3", "grapes 150", "walnuts 60", "mayonnaise 60", "yogurt 100", "salt tt", "pepper tt", "lettuce 0.5"],
@@ -83,7 +83,7 @@ export default [
 
   { id: "cobb-salat", n: ["Cobb salát", "Cobb salad"], s: 4, t: 30, d: 1, m: "salad", c: "us", k: "classic",
     i: ["chicken_breast 400", "salt tt", "pepper tt", "olive_oil 5tbsp", "bacon 100", "egg 4", "lettuce 1", "avocado 2", "cherry_tomato 250", "blue_cheese 100", "chives 5", "wine_vinegar 2tbsp", "dijon 1tsp"],
-    st: [["Kuřecí prsa osol, opepři a na lžíci oleje opeč dozlatova a dopečení, asi 6 minut z každé strany. Nech chvíli odpočinout a nakrájej.", "Season the chicken and fry in a spoonful of the oil until golden and cooked, about 6 minutes a side. Rest briefly and slice.", 12, "0 1 2 3"],
+    st: [["Kuřecí prsa osol, opepři a na lžíci oleje opeč dozlatova a do propečení, asi 6 minut z každé strany. Nech chvíli odpočinout a nakrájej.", "Season the chicken and fry in a spoonful of the oil until golden and cooked, about 6 minutes a side. Rest briefly and slice.", 12, "0 1 2 3"],
       ["Slaninu opeč dokřupava. Vejce uvař natvrdo, 10 minut, a oloupej.", "Fry the bacon crisp. Hard-boil the eggs for 10 minutes and peel them.", 10, "4 5"],
       ["Na velkou mísu dej nakrájený salát a navrch v řadách kuře, slaninu, vejce, avokádo, rajčátka a rozdrobený modrý sýr. Posyp pažitkou.", "Put the chopped lettuce on a large platter and arrange rows of chicken, bacon, egg, avocado, tomatoes and crumbled blue cheese on top. Sprinkle with chives.", 0, "6 7 8 9 10"],
       ["Zbytek oleje prošlehej s octem, hořčicí, solí a pepřem a zálivku podávej zvlášť.", "Whisk the rest of the oil with the vinegar, mustard, salt and pepper and serve the dressing alongside.", 0, "11 12"]] },
@@ -145,7 +145,7 @@ export default [
 
   { id: "kureci-salat-avokado", n: ["Kuřecí salát s avokádem, fazolemi a kukuřicí", "Chicken, avocado, black bean and corn salad"], s: 4, t: 25, d: 1, m: "salad", c: "mx", k: "mealprep",
     i: ["chicken_breast 400", "cumin 1tsp", "salt tt", "olive_oil 4tbsp", "black_beans 240", "corn 200", "cherry_tomato 200", "red_onion 0.5", "avocado 2", "lettuce 1", "lime 2", "coriander 10?"],
-    st: [["Kuře okořeň kmínem a solí a na lžíci oleje opeč dopečení, asi 6 minut z každé strany. Nakrájej.", "Season the chicken with cumin and salt and fry in a spoonful of the oil until cooked, about 6 minutes a side. Slice it.", 12, "0 1 2 3"],
+    st: [["Kuře okořeň kmínem a solí a na lžíci oleje opeč do propečení, asi 6 minut z každé strany. Nakrájej.", "Season the chicken with cumin and salt and fry in a spoonful of the oil until cooked, about 6 minutes a side. Slice it.", 12, "0 1 2 3"],
       ["Smíchej okapané fazole, kukuřici, rozpůlená rajčátka, nadrobno nakrájenou cibuli a avokádo na kostky.", "Mix the drained beans, corn, halved tomatoes, finely chopped onion and diced avocado.", 0, "4 5 6 7 8"],
       ["Zbytek oleje prošlehej s limetkovou šťávou a solí, salát zalij, přidej natrhaný salát, kuře a koriandr.", "Whisk the rest of the oil with the lime juice and salt, dress the salad and add the torn lettuce, chicken and coriander.", 0, "9 10 11"]] },
 
@@ -186,7 +186,7 @@ export default [
 
   { id: "croquetas", n: ["Croquetas de jamón (španělské šunkové krokety)", "Croquetas de jamón"], s: 6, t: 60, d: 3, m: "snack", c: "es", k: "classic festive",
     i: ["butter 70", "onion 0.5", "flour 90", "milk 700", "ham 150", "nutmeg 1pinch", "salt tt", "egg 2", "breadcrumbs 150", "oil 500ml~"],
-    st: [["Na másle duste cibuli nadrobno doměkka, přidej mouku a 2 minuty ji opékej.", "Soften the finely chopped onion in the butter, add the flour and cook it for 2 minutes.", 5, "0 1 2"],
+    st: [["Na másle duš cibuli nadrobno doměkka, přidej mouku a 2 minuty ji opékej.", "Soften the finely chopped onion in the butter, add the flour and cook it for 2 minutes.", 5, "0 1 2"],
       ["Za stálého šlehání po troškách přilévej teplé mléko a vař 10 minut do hustého hladkého bešamelu. Vmíchej šunku nadrobno, muškát a sůl.", "Whisking all the time, add the warm milk bit by bit and cook for 10 minutes to a thick, smooth béchamel. Stir in the finely chopped ham, nutmeg and salt.", 10, "3 4 5 6"],
       ["Rozetři ho na talíř, přikryj fólií a nech v lednici aspoň 3 hodiny ztuhnout.", "Spread it on a plate, cover with film and chill for at least 3 hours until firm.", 0, ""],
       ["Mokrýma rukama tvaruj malé válečky, obal je ve vejci a strouhance.", "With wet hands shape small logs and coat them in egg and breadcrumbs.", 0, "7 8"],
@@ -212,7 +212,7 @@ export default [
     i: ["cabbage 200", "salt 0.5tsp", "pork_mince 300", "spring_onion 2", "garlic 2", "ginger 10", "soy_sauce 3tbsp", "sesame_oil 1tsp", "gyoza_wrappers 30", "oil 2tbsp", "water 100ml", "rice_vinegar 2tbsp", "chilli_flakes 0.5tsp?"],
     st: [["Zelí nakrájej nadrobno, osol a po 10 minutách z něj vymačkej vodu.", "Chop the cabbage finely, salt it and squeeze out the water after 10 minutes.", 10, "0 1"],
       ["Smíchej ho s masem, jarní cibulkou, česnekem, zázvorem, lžící sójové omáčky a sezamovým olejem.", "Mix it with the pork, spring onions, garlic, ginger, a spoonful of soy sauce and the sesame oil.", 0, "2 3 4 5 6 7"],
-      ["Na každý plátek dej lžičku náplně, okraj navlhči a přehni, sklady jen z jedné strany.", "Put a teaspoon of filling on each wrapper, wet the edge and fold over, pleating only one side.", 0, "8"],
+      ["Na každý plátek těsta dej lžičku náplně, okraj navlhči, přehni napůl a horní okraj při slepování nařas do záhybů.", "Put a teaspoon of filling on each wrapper, wet the edge and fold over, pleating only one side.", 0, "8"],
       ["Na oleji opeč gyozy spodkem dozlatova, pak přilij vodu, přiklop a nech 5 minut v páře. Odkryj a dopeč, až voda zmizí a spodky jsou křupavé.", "Fry the gyoza base down in the oil until golden, then add the water, cover and steam for 5 minutes. Uncover and cook until the water has gone and the bases are crisp.", 8, "9 10"],
       ["Podávej se zbytkem sójové omáčky smíchané s octem a chilli.", "Serve with the rest of the soy sauce mixed with the vinegar and chilli.", 0, "11 12"]] },
 

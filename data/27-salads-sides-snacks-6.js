@@ -4,7 +4,7 @@ export default [
   // ——— Salads ———
   { id: "kureci-salat-sezam", n: ["Asijský salát s kuřetem, zelím a sezamovou zálivkou", "Asian chicken salad with cabbage and sesame dressing"], s: 3, t: 25, d: 1, m: "salad", c: "int", k: "mealprep",
     i: ["chicken_breast 400", "cabbage 300", "red_cabbage 150", "carrot 2", "spring_onion 3", "coriander 3tbsp", "peanuts 40", "soy_sauce 2tbsp", "rice_vinegar 2tbsp", "sesame_oil 1tbsp", "honey 1tbsp", "ginger 10", "lime 1", "sesame 1tbsp"],
-    st: [["Kuře vlož do vroucí osolené vody, stáhni plamen a 12 minut jen táhni. Nech ho vychladnout ve vodě a natrhej na nudličky.", "Put the chicken in boiling salted water, turn down the heat and poach for 12 minutes. Let it cool in the water and shred it.", 15, "0"],
+    st: [["Kuře vlož do vroucí osolené vody, stáhni plamen a nech 12 minut jen táhnout. Nech ho vychladnout ve vodě a natrhej na nudličky.", "Put the chicken in boiling salted water, turn down the heat and poach for 12 minutes. Let it cool in the water and shred it.", 15, "0"],
       ["Obě zelí najemno nakrájej, mrkev nastrouhej na nudličky, cibulku nasekej.", "Finely shred both cabbages, cut the carrots into matchsticks and chop the spring onions.", 8, "1 2 3 4"],
       ["Rozmíchej sójovou omáčku, ocet, sezamový olej, med, nastrouhaný zázvor a limetovou šťávu. Promíchej se zeleninou a kuřetem a posyp koriandrem, arašídy a sezamem.", "Whisk the soy sauce, vinegar, sesame oil, honey, grated ginger and lime juice. Toss with the veg and chicken and scatter with coriander, peanuts and sesame.", 4, "7 8 9 10 11 12 0 5 6 13"]] },
 
@@ -79,7 +79,7 @@ export default [
   { id: "dusena-kapusta", n: ["Dušená kapusta se smetanou a muškátovým oříškem", "Creamed savoy cabbage with nutmeg"], s: 4, t: 30, d: 1, m: "side", c: "cz", k: "classic budget",
     i: ["savoy_cabbage 800", "potato 200", "onion 1", "garlic 2", "butter 30", "cream 100", "nutmeg 0.25tsp", "caraway 0.5tsp", "salt tt", "pepper tt"],
     st: [["Kapustu nakrájej na nudličky a brambory na kostičky. Vař je v osolené vodě s kmínem 12 minut doměkka a sceď.", "Shred the cabbage and dice the potatoes. Boil them in salted water with the caraway for 12 minutes until soft and drain.", 15, "0 1 7"],
-      ["Na másle osmahni cibuli s česnekem, přidej kapustu, brambory část rozmačkej, vmíchej smetanu a muškát a 5 minut povař.", "Fry the onion and garlic in the butter, add the cabbage, crush some of the potato, stir in the cream and nutmeg and simmer for 5 minutes.", 8, "4 2 3 0 1 5 6"]],
+      ["Na másle osmahni cibuli s česnekem, přidej kapustu s bramborami, část brambor rozmačkej, vmíchej smetanu a muškát a 5 minut povař.", "Fry the onion and garlic in the butter, add the cabbage, crush some of the potato, stir in the cream and nutmeg and simmer for 5 minutes.", 8, "4 2 3 0 1 5 6"]],
     x: ["Patří k pečenému masu, karbanátkům nebo k vajíčku.", "Goes with roast meat, patties or a fried egg."] },
 
   { id: "pecene-fenykl-parmazan", n: ["Pečený fenykl s parmazánem", "Roast fennel with parmesan"], s: 4, t: 45, d: 1, m: "side", c: "it", k: "oven",
@@ -118,7 +118,7 @@ export default [
   { id: "ryze-s-nudlemi", n: ["Arabská rýže s nudlemi (ruz bil šaarija)", "Arabic rice with vermicelli"], s: 4, t: 30, d: 1, m: "side", c: "me", k: "budget",
     i: ["rice 300", "pasta 60", "butter 30", "water 600", "salt tt"],
     st: [["Rýži propláchni a nech 10 minut okapat. Na másle opraž nalámané tenké nudle dozlatova.", "Rinse the rice and let it drain for 10 minutes. Toast the broken thin noodles in the butter until golden.", 12, "0 1 2"],
-      ["Přidej rýži, promíchej, zalij vroucí vodou, osol a přikryté vař na mírném ohni 15 minut. Nech 5 minut dojít a prohraň vidličkou.", "Add the rice, stir, pour in boiling water, salt and cook, covered, over a low heat for 15 minutes. Rest for 5 minutes and fluff with a fork.", 20, "0 3"]] },
+      ["Přidej rýži, promíchej, zalij vroucí vodou, osol a přikryté vař na mírném ohni 15 minut. Nech 5 minut dojít a prohrábni vidličkou.", "Add the rice, stir, pour in boiling water, salt and cook, covered, over a low heat for 15 minutes. Rest for 5 minutes and fluff with a fork.", 20, "0 3"]] },
 
   { id: "pecena-mrkev-med-tahini", n: ["Pečená mrkev s medem, kmínem a tahini", "Roast carrots with honey, cumin and tahini"], s: 4, t: 35, d: 1, m: "side", c: "me", k: "oven",
     i: ["carrot 8", "olive_oil 2tbsp", "honey 1tbsp", "cumin 1tsp", "tahini 2tbsp", "lemon 0.5", "sesame 1tsp", "parsley 1tbsp", "salt tt"],
@@ -160,7 +160,7 @@ export default [
 
   { id: "gimbap", n: ["Gimbap (korejské rolky z rýže a nori se zeleninou a vejcem)", "Gimbap: Korean rice and seaweed rolls"], s: 4, t: 50, d: 2, m: "snack", c: "kr", k: "mealprep",
     i: ["rice 300", "nori 5", "egg 3", "carrot 2", "spinach 150", "ham 100", "pickles 80", "sesame_oil 2tbsp", "sesame 1tbsp", "soy_sauce 1tbsp", "oil 1tbsp", "salt tt"],
-    st: [["Rýži uvař a smíchej s lžící sezamového oleje, sezamem a solí. Vejce osmaž na tenkou omeletu a nakrájej na proužky.", "Cook the rice and mix it with a spoonful of sesame oil, the sesame and salt. Fry the eggs into a thin omelette and cut into strips.", 20, "0 7 8 2 10"],
+    st: [["Rýži uvař a smíchej se lžící sezamového oleje, sezamem a solí. Vejce osmaž na tenkou omeletu a nakrájej na proužky.", "Cook the rice and mix it with a spoonful of sesame oil, the sesame and salt. Fry the eggs into a thin omelette and cut into strips.", 20, "0 7 8 2 10"],
       ["Mrkev na nudličky krátce osmahni, špenát spař, vymačkej a ochuť sójovou omáčkou. Šunku a okurky nakrájej na proužky.", "Briefly fry the carrot matchsticks, blanch and squeeze the spinach and season it with soy sauce. Cut the ham and pickles into strips.", 10, "3 4 9 5 6"],
       ["Na nori rozprostři tenkou vrstvu rýže (nahoře nech 2 cm), naskládej proužky a pevně zaroluj. Potři zbytkem sezamového oleje a nakrájej ostrým mokrým nožem.", "Spread a thin layer of rice on a nori sheet (leave 2 cm free at the top), lay on the strips and roll up tightly. Brush with the rest of the sesame oil and slice with a sharp wet knife.", 15, "1 0 2 3 4 5 6 7"]] },
 

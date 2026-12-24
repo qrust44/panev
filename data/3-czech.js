@@ -14,7 +14,7 @@ export default [
     i: ["beef_chuck 1000", "onion 4", "lard 40", "paprika 3tbsp", "hot_paprika 1tsp", "caraway 1tsp", "tomato_paste 2tbsp", "garlic 4", "marjoram 1tbsp", "water 700ml", "flour 1tbsp", "salt tt", "pepper tt", "dumpling 600"],
     st: [["Cibuli nakrájej nadrobno a na sádle ji pomalu opékej do tmavě zlaté, asi 15 minut. Tady se rodí chuť guláše.", "Finely chop the onions and fry slowly in the lard until deep golden, about 15 minutes. This is where the flavour comes from.", 15, "1 2"],
       ["Přidej maso na kostky a opékej, dokud nepustí šťávu a ta se zase neodpaří.", "Add the beef in cubes and fry until it releases its juices and they cook off again.", 10, "0"],
-      ["Stáhni z ohně, vmíchej papriky, kmín a protlak, pak podlij vodou a osol.", "Off the heat, stir in the paprikas, caraway and tomato paste, then add the water and salt.", 0, "3 4 5 6 9 11"],
+      ["Stáhni z ohně, vmíchej obě mleté papriky, kmín a protlak, pak podlij vodou a osol.", "Off the heat, stir in the paprikas, caraway and tomato paste, then add the water and salt.", 0, "3 4 5 6 9 11"],
       ["Duš pod pokličkou asi 2 hodiny, až je maso úplně měkké. Podle potřeby podlévej.", "Simmer covered for about 2 hours until the meat is very tender, adding water as needed.", 120, ""],
       ["Zahusti moukou rozmíchanou ve vodě a ještě 5 minut povař. Dochuť česnekem, majoránkou a pepřem.", "Thicken with the flour mixed with a little water and simmer 5 more minutes. Season with garlic, marjoram and pepper.", 5, "7 8 10 12"],
       ["Podávej s knedlíkem a čerstvou cibulí.", "Serve with dumplings and fresh onion.", 0, "13"]],
@@ -25,7 +25,7 @@ export default [
     st: [["Maso potři česnekem, solí a kmínem a nech aspoň hodinu odpočinout (klidně přes noc).", "Rub the pork with garlic, salt and caraway and leave for at least an hour, or overnight.", 0, "0 1 2 3"],
       ["Dej ho kůží dolů do pekáče s nakrájenou cibulí, sádlem a vodou. Přikryj a peč 1 hodinu na {170}.", "Put it skin side down in a roasting tin with the sliced onion, lard and water. Cover and roast for 1 hour at {170}.", 60, "4 5 6"],
       ["Otoč ho, odkryj a peč dalších 60 minut dozlatova. Podlévej výpekem.", "Turn it over, uncover and roast another 60 minutes until golden, basting with the juices.", 60, ""],
-      ["Zelí duš s trochou vody a cibule 20 minut. Dochuť cukrem a zahusti moukou.", "Simmer the sauerkraut with a little water for 20 minutes, sweeten with the sugar and thicken with the flour.", 20, "7 8 9"],
+      ["Zelí duš 20 minut s trochou vody a nakrájenou cibulí. Dochuť cukrem a zahusti moukou.", "Simmer the sauerkraut with a little water for 20 minutes, sweeten with the sugar and thicken with the flour.", 20, "7 8 9"],
       ["Maso nakrájej a podávej se zelím, knedlíkem a výpekem.", "Slice the pork and serve with the sauerkraut, dumplings and the pan juices.", 0, "10"]] },
 
   { id: "kure-na-paprice", n: ["Kuře na paprice", "Chicken paprikash"], s: 4, t: 60, d: 1, m: "main", c: "cz", k: "classic kids",
@@ -91,7 +91,7 @@ export default [
   { id: "cocka-na-kyselo", n: ["Čočka na kyselo s vejcem", "Sour lentils with a fried egg"], s: 4, t: 45, d: 1, m: "main", c: "cz", k: "classic budget",
     i: ["lentils 300", "onion 1", "butter 30", "flour 1tbsp", "bay_leaf 1", "vinegar 3tbsp", "sugar 1tsp", "salt tt", "pepper tt", "egg 4", "pickles 120", "bread 4"],
     st: [["Čočku propláchni a vař ve vodě s bobkovým listem asi 30 minut doměkka. Osol až na konci.", "Rinse the lentils and simmer in water with the bay leaf for about 30 minutes until tender. Salt only at the end.", 30, "0 4"],
-      ["Na másle osmahni cibuli, zaprášíš moukou a vmíchej do čočky. Povař 5 minut.", "Fry the onion in the butter, dust with flour and stir into the lentils. Simmer 5 minutes.", 5, "1 2 3"],
+      ["Na másle osmahni cibuli, zapraš ji moukou, krátce osmahni a vmíchej do čočky. Povař 5 minut.", "Fry the onion in the butter, dust with flour and stir into the lentils. Simmer 5 minutes.", 5, "1 2 3"],
       ["Dochuť octem, cukrem, solí a pepřem. Má být příjemně kyselá.", "Season with vinegar, sugar, salt and pepper. It should be pleasantly sour.", 0, "5 6 7 8"],
       ["Usmaž volská oka a podávej s čočkou, okurkou a chlebem.", "Fry the eggs and serve with the lentils, pickles and bread.", 3, "9 10 11"]] },
 

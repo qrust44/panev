@@ -5,7 +5,7 @@ export default [
   { id: "porkovy-kolac", n: ["Pórkový koláč se slaninou (flamiche)", "Leek and bacon tart (flamiche)"], s: 6, t: 70, d: 2, m: "main", c: "fr", k: "oven",
     i: ["shortcrust 300", "leek 3", "bacon 120", "butter 20", "egg 3", "cream 200", "emmental 80", "nutmeg 0.25tsp", "salt tt", "pepper tt"],
     st: [["Těstem vylož formu 26 cm a peč naslepo na {190} 15 minut.", "Line a 26 cm tin with the pastry and blind-bake at {190} for 15 minutes.", 20, "0"],
-      ["Pórek nakrájej na kolečka a s nakrájenou slaninou ho na másle 10 minut pomalu duste doměkka.", "Slice the leeks and cook them slowly with the chopped bacon in the butter for 10 minutes until soft.", 10, "1 2 3"],
+      ["Pórek nakrájej na kolečka a s nakrájenou slaninou ho na másle 10 minut pomalu duš doměkka.", "Slice the leeks and cook them slowly with the chopped bacon in the butter for 10 minutes until soft.", 10, "1 2 3"],
       ["Vejce rozšlehej se smetanou, sýrem, muškátem, solí a pepřem. Pórek rozlož do korpusu, zalij a peč na {180} 30 minut.", "Whisk the eggs with the cream, cheese, nutmeg, salt and pepper. Spread the leeks in the case, pour over and bake at {180} for 30 minutes.", 32, "4 5 6 7 1 0"]] },
 
   { id: "hliva-na-cesneku", n: ["Hlíva ústřičná na česneku s máslem a tymiánem", "Oyster mushrooms with garlic, butter and thyme"], s: 2, t: 15, d: 1, m: "main", c: "cz", k: "budget",
@@ -61,7 +61,7 @@ export default [
   { id: "tagine-zelenina-cizrna", n: ["Zeleninový tažín s cizrnou a kuskusem", "Vegetable and chickpea tagine with couscous"], s: 4, t: 50, d: 1, m: "main", c: "me", k: "onepot",
     i: ["chickpeas 400", "carrot 2", "zucchini 1", "sweet_potato 300", "onion 1", "garlic 2", "canned_tomato 400", "cumin 1tsp", "cinnamon 0.5tsp", "turmeric 0.5tsp", "dates 6pc", "olive_oil 2tbsp", "couscous 250", "coriander 2tbsp"],
     st: [["Na oleji osmahni cibuli s česnekem, přidej kmín, skořici a kurkumu a minutu opékej.", "Fry the onion and garlic in the oil, add the cumin, cinnamon and turmeric and fry for a minute.", 6, "11 4 5 7 8 9"],
-      ["Přidej mrkev, batáty a cuketu na kusy, rajčata, cizrnu, datle a 300 ml vody a přikryté duste 30 minut.", "Add the carrots, sweet potato and courgette in chunks, the tomatoes, chickpeas, dates and 300 ml of water and braise, covered, for 30 minutes.", 30, "1 3 2 6 0 10"],
+      ["Přidej mrkev, batáty a cuketu na kusy, rajčata, cizrnu, datle a 300 ml vody a přikryté duš 30 minut.", "Add the carrots, sweet potato and courgette in chunks, the tomatoes, chickpeas, dates and 300 ml of water and braise, covered, for 30 minutes.", 30, "1 3 2 6 0 10"],
       ["Kuskus zalij stejným objemem osolené vroucí vody a nech 5 minut přikrytý, pak prohraň. Podávej s tažínem a koriandrem.", "Pour an equal volume of salted boiling water over the couscous, cover for 5 minutes, then fluff. Serve with the tagine and coriander.", 6, "12 13"]] },
 
   { id: "spenatove-noky", n: ["Špenátové noky s ricottou a máslem se šalvějí (gnudi)", "Spinach and ricotta gnudi with sage butter"], s: 3, t: 40, d: 2, m: "main", c: "it",
