@@ -2,7 +2,7 @@
 import { S, okImg, photoOf } from "./core.js";
 
 // Draws the picture at most `max` pixels on its longer side and returns a JPEG data URL.
-async function shrink(file, max, q) {
+export async function shrink(file, max, q) {
   let src;
   try { src = await createImageBitmap(file, { imageOrientation: "from-image" }); }
   catch (_) { src = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = URL.createObjectURL(file); }); }

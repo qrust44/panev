@@ -3,6 +3,7 @@ import { app, ST, setLang, getLang, S, setRender, route, go, closeSheet, sheetEl
 import { detectLang } from "./i18n.js";
 import { applyCommunity, syncCommunity } from "./community.js";
 import { syncPeople } from "./people.js";
+import { syncPhotos } from "./pphotos.js";
 import { renderHome, renderMine, navHTML, setMineTab } from "./home.js";
 import { renderDetail } from "./detail.js";
 import { renderCook, leaveCook, checkTimers } from "./cook.js";
@@ -57,7 +58,7 @@ addEventListener("hashchange", () => { if (!/^#recipe=/.test(location.hash)) ren
   const feelMark = initFeel();
   // Your recipe got its place on the server (or was rejected): its page says so straight away.
   addEventListener("panev:own", e => { if (location.hash === "#/r/" + e.detail) render(); });
-  addEventListener("panev:feat", () => { feelMark(); if (feat("people")) syncPeople(null, true); });
+  addEventListener("panev:feat", () => { feelMark(); if (feat("people")) syncPeople(null, true); if (feat("pplPhotos")) syncPhotos(null, true); });
   setLang(ST.lang || detectLang());
   // An old link or a typo: start at home.
   if (location.hash && !location.hash.startsWith("#/")) history.replaceState(null, "", location.pathname + location.search);
@@ -75,6 +76,7 @@ addEventListener("hashchange", () => { if (!/^#recipe=/.test(location.hash)) ren
   setTimeout(() => syncCommunity(), 4000);
   // Recipes from people: fetched quietly. Only Home is redrawn when something new came (its "From people" row),
   // and not while you type there; any other screen picks them up the next time it is drawn.
+  setTimeout(() => syncPhotos(() => { if (!sheetEl && /^#\/r\//.test(location.hash) && !document.querySelector("input:focus, textarea:focus")) render(); }), 6000);
   setTimeout(() => syncPeople(() => { if (!sheetEl && (location.hash || "#/") === "#/" && !document.querySelector("input:focus, textarea:focus")) render(); }), 5000);
   // Timers ring wherever you are in the app.
   setInterval(checkTimers, 1000);

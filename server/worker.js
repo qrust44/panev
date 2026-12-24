@@ -20,7 +20,17 @@
 // GET  /v1/recipes        { at, r: [{ id, r, up, dn, ts }] }
 // Once at least REJECT people reject a recipe and they are at least two thirds of the votes, it is gone for
 // good: the server drops it from the list (the author keeps it on their phone, it is their own recipe).
+//
+// Photos from people (someone cooked a library recipe and shows how it came out):
+// POST /v1/photos         { w, r: "recipe-id", img: "data:image/jpeg;base64,…" } → { id }  (a JPEG of at most 400 kB)
+// POST /v1/photos/del     { w, id }              the author takes it back.
+// POST /v1/photos/judge   { w, id, v: 1 | -1 | 0 } "fits", "doesn't fit", or take the vote back.
+// GET  /v1/photos         { at, p: [{ id, r, up, dn, ok, ts }] }   ok: approved, shown to everyone
+// GET  /v1/photos/<id>.jpg  the picture (never changes, cached for a year)
+// A photo is approved once at least P_OK people say it fits and they are at least twice those who say it doesn't.
+// It is gone once at least P_REJECT people say it doesn't fit and they are at least two thirds of the votes.
 
+const P_OK = 3, P_REJECT = 3, P_PER_DAY = 5, P_MAX = 400000, P_LIST = 3000;
 const MIN = 3, SHARE = 0.5, YEAR = 365 * 864e5, REJECT = 5, PER_DAY = 10, LIST = 400;
 const RATIOS = [0.25, 0.5, 0.75, 1.25, 1.5, 2, 3];
 // Foods that stand in for each other. Anything not listed is its own family.
@@ -207,6 +217,77 @@ async function recipes(req, env, ctx) {
   return res;
 }
 
+// Photos from people.
+export const pApproved = (up, dn) => up >= P_OK && up >= dn * 2;
+export const pRejected = (up, dn) => dn >= P_REJECT && dn * 3 >= (up + dn) * 2;
+const freshP = (req, ctx) => ctx.waitUntil(caches.default.delete(new Request(new URL("/v1/photos", req.url).toString())));
+const RE_PID = /^[a-z0-9]{10,16}$/;
+
+async function postPhoto(req, env, ctx) {
+  if ((+req.headers.get("Content-Length") || 0) > P_MAX * 1.4 + 500) return json(req, { error: "too big" }, 413);
+  let b; try { b = await req.json(); } catch (_) { return json(req, { error: "bad json" }, 400); }
+  const w = b?.w, r = b?.r, m = /^data:image\/jpeg;base64,([A-Za-z0-9+/]+=*)$/.exec(typeof b?.img === "string" ? b.img : "");
+  if (!RE_W.test(w || "") || !RE_ID.test(r || "") || !m) return json(req, { error: "bad input" }, 400);
+  let bytes; try { bytes = Uint8Array.from(atob(m[1]), c => c.charCodeAt(0)); } catch (_) { return json(req, { error: "bad input" }, 400); }
+  // A real JPEG: starts with FF D8 FF, ends with FF D9, and isn't tiny or huge.
+  if (bytes.length < 2000 || bytes.length > P_MAX || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff || bytes[bytes.length - 2] !== 0xff || bytes[bytes.length - 1] !== 0xd9) return json(req, { error: "bad image" }, 400);
+  const ip = await ipHash(req, env), now = Date.now();
+  const recent = await env.DB.prepare("SELECT COUNT(*) n FROM photos WHERE ip = ? AND ts > ?").bind(ip, now - 864e5).first();
+  if (recent && recent.n >= P_PER_DAY) return json(req, { error: "slow down" }, 429);
+  // One photo per person per recipe: a new one replaces the old one.
+  await env.DB.prepare("UPDATE photos SET gone = 2 WHERE rid = ? AND who = ? AND gone = 0").bind(r, w).run();
+  const id = newId();
+  await env.DB.prepare("INSERT INTO photos (id, rid, who, ip, img, ts, gone) VALUES (?, ?, ?, ?, ?, ?, 0)").bind(id, r, w, ip, m[1], now).run();
+  freshP(req, ctx);
+  return json(req, { id });
+}
+
+async function delPhoto(req, env, ctx) {
+  let b; try { b = await req.json(); } catch (_) { return json(req, { error: "bad json" }, 400); }
+  if (!RE_W.test(b?.w || "") || !RE_PID.test(b?.id || "")) return json(req, { error: "bad input" }, 400);
+  await env.DB.prepare("UPDATE photos SET gone = 2 WHERE id = ? AND who = ? AND gone = 0").bind(b.id, b.w).run();
+  freshP(req, ctx);
+  return json(req, { ok: true });
+}
+
+async function judgePhoto(req, env, ctx) {
+  let b; try { b = await req.json(); } catch (_) { return json(req, { error: "bad json" }, 400); }
+  const w = b?.w, id = b?.id, v = b?.v;
+  if (!RE_W.test(w || "") || !RE_PID.test(id || "") || ![1, -1, 0].includes(v)) return json(req, { error: "bad input" }, 400);
+  const row = await env.DB.prepare("SELECT who, gone FROM photos WHERE id = ?").bind(id).first();
+  if (!row || row.gone) return json(req, { ok: true, gone: true });
+  if (row.who === w) return json(req, { ok: true });
+  const ip = await ipHash(req, env), now = Date.now();
+  const recent = await env.DB.prepare("SELECT COUNT(*) n FROM pjudg WHERE ip = ? AND ts > ?").bind(ip, now - 864e5).first();
+  if (recent && recent.n > 300) return json(req, { error: "slow down" }, 429);
+  await env.DB.prepare("DELETE FROM pjudg WHERE pid = ? AND (ip = ? OR who = ?)").bind(id, ip, w).run();
+  if (v) await env.DB.prepare("INSERT INTO pjudg (pid, ip, who, v, ts) VALUES (?, ?, ?, ?, ?)").bind(id, ip, w, v, now).run();
+  const c = await env.DB.prepare("SELECT SUM(v = 1) up, SUM(v = -1) dn FROM pjudg WHERE pid = ?").bind(id).first();
+  const up = c?.up || 0, dn = c?.dn || 0, gone = pRejected(up, dn);
+  if (gone) await env.DB.prepare("UPDATE photos SET gone = 1 WHERE id = ?").bind(id).run();
+  freshP(req, ctx);
+  return json(req, { ok: true, up, dn, approved: pApproved(up, dn), gone });
+}
+
+async function photoList(req, env, ctx) {
+  const cache = caches.default, key = new Request(new URL("/v1/photos", req.url).toString());
+  const hit = await cache.match(key);
+  if (hit) { const h = new Response(hit.body, hit); for (const [k, v] of Object.entries(cors(req))) h.headers.set(k, v); return h; }
+  const { results } = await env.DB.prepare("SELECT p.id, p.rid, p.ts, COALESCE(SUM(j.v = 1), 0) up, COALESCE(SUM(j.v = -1), 0) dn " +
+    "FROM photos p LEFT JOIN pjudg j ON j.pid = p.id WHERE p.gone = 0 GROUP BY p.id ORDER BY p.ts DESC LIMIT ?").bind(P_LIST).all();
+  const p = results.filter(x => !pRejected(x.up, x.dn)).map(x => ({ id: x.id, r: x.rid, up: x.up, dn: x.dn, ok: pApproved(x.up, x.dn) ? 1 : 0, ts: x.ts }));
+  const res = json(req, { at: Date.now(), p }, 200, { "Cache-Control": "public, max-age=300" });
+  ctx.waitUntil(cache.put(key, res.clone()));
+  return res;
+}
+
+async function photoImg(req, env, id) {
+  const row = await env.DB.prepare("SELECT img, gone FROM photos WHERE id = ?").bind(id).first();
+  if (!row || row.gone) return new Response("gone", { status: 404, headers: { ...cors(req), "Cache-Control": "no-store" } });
+  const raw = typeof row.img === "string" ? Uint8Array.from(atob(row.img), c => c.charCodeAt(0)) : new Uint8Array(row.img);
+  return new Response(raw, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'", ...cors(req) } });
+}
+
 async function community(req, env, ctx) {
   const cache = caches.default, key = new Request(new URL("/v1/community", req.url).toString());
   const hit = await cache.match(key);
@@ -229,6 +310,11 @@ export default {
       if (u.pathname === "/v1/recipes" && req.method === "POST") return await postRecipe(req, env, ctx);
       if (u.pathname === "/v1/recipes/del" && req.method === "POST") return await delRecipe(req, env, ctx);
       if (u.pathname === "/v1/judge" && req.method === "POST") return await judge(req, env, ctx);
+      if (u.pathname === "/v1/photos" && req.method === "GET") return await photoList(req, env, ctx);
+      if (u.pathname === "/v1/photos" && req.method === "POST") return await postPhoto(req, env, ctx);
+      if (u.pathname === "/v1/photos/del" && req.method === "POST") return await delPhoto(req, env, ctx);
+      if (u.pathname === "/v1/photos/judge" && req.method === "POST") return await judgePhoto(req, env, ctx);
+      { const m = /^\/v1\/photos\/([a-z0-9]{10,16})\.jpg$/.exec(u.pathname); if (m && req.method === "GET") return await photoImg(req, env, m[1]); }
       if (u.pathname === "/") return json(req, { name: "panev-community", see: "https://github.com/qrust44/panev" });
       return json(req, { error: "not found" }, 404);
     } catch (e) { return json(req, { error: "server" }, 500); }

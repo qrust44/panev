@@ -14,6 +14,7 @@ import { addToShop, shopKey } from "./shop.js";
 import { openShare } from "./share.js";
 import { LIB_BY_ID } from "./recipes.js";
 import { judge, myVote, withdraw, offer } from "./people.js";
+import { pphOn, photosFor, imgURL, votePhoto, preparePhoto, sendPhoto, dropMine } from "./pphotos.js";
 
 // The ingredients in two groups: what makes the dish, then seasoning and extras (spices, oil, water,
 // fresh herbs, anything optional). Order within each group stays as written. One group if nothing is extra.
@@ -74,6 +75,35 @@ function pplNote(r) {
   return `<div class="pplbox" role="note"><p><b>${t("pplT")}</b>${t("pplS")}${base ? ` ${t("pplFrom")} <a href="#/r/${encodeURIComponent(base.id)}">${esc(name(base))}</a>.` : ""}</p>
     ${r.ppl.up + r.ppl.dn ? `<p class="small">${t("pplVotes", { up: r.ppl.up, dn: r.ppl.dn })}</p>` : ""}
     <div class="row2"><button class="btn ghost small${v === 1 ? " on" : ""}" id="pp-ok" aria-pressed="${v === 1}">${IC.check}${t(v === 1 ? "pplOkDone" : "pplOk")}</button><button class="btn ghost small danger" id="pp-no">${IC.x}${t("pplNo")}</button></div></div>`;
+}
+
+// Photos from people (js/pphotos.js): approved ones in a row, one new one asking "fits?", yours with a way to delete it.
+function pphHTML(r) {
+  const { ok, wait, my } = photosFor(r.id), img = (id, cls) => `<img class="${cls}" src="${imgURL(id)}" alt="${t("pphOpen")}" loading="lazy" decoding="async" onerror="this.closest('[data-ph]')?.remove()">`;
+  return `<section class="pph"><h2>${t("pphT")}</h2>
+    ${ok.length ? `<div class="pph-row">${ok.map(p => `<button class="pph-t" data-ph="${p.id}" aria-label="${t("pphOpen")}">${img(p.id, "")}</button>`).join("")}</div>` : !wait && !my ? `<p class="small">${t("pphNone")}</p>` : ""}
+    ${wait ? `<div class="pph-wait" data-ph="${wait.id}">${img(wait.id, "")}<div><p>${t("pphWait")}</p><div class="row2"><button class="btn ghost small" data-phv="1">${IC.check}${t("pphFit")}</button><button class="btn ghost small danger" data-phv="-1">${IC.x}${t("pphNoFit")}</button></div></div></div>` : ""}
+    ${my ? `<div class="pph-my" data-ph="${my.id}">${img(my.id, "")}<div><p class="small">${t(my.ok ? "pphMineOk" : "pphMine")}</p><button class="lnk" id="pph-del">${t("pphDel")}</button></div></div>` : ""}
+    <button class="btn ghost small" id="pph-add">${IC.cam}${t(my ? "pphAddAgain" : "pphAdd")}</button></section>`;
+}
+function pphBind(r, re) {
+  const w = app.querySelector(".pph-wait");
+  w?.querySelectorAll("[data-phv]").forEach(b => b.onclick = () => { const v = +b.dataset.phv; votePhoto(w.dataset.ph, v); toast(t(v > 0 ? "pphThanks" : "pphHidden"), v < 0 ? () => { votePhoto(w.dataset.ph, 0); re(); } : null); re(); });
+  app.querySelectorAll(".pph-t").forEach(b => b.onclick = () => {
+    const id = b.dataset.ph, sh = openSheet(t("pphOpen"), `<img class="pph-big" src="${imgURL(id)}" alt="${t("pphOpen")}"><div class="row2"><button class="btn ghost small danger" id="pph-no">${IC.x}${t("pphNoFit")}</button></div>`);
+    sh.querySelector("#pph-no").onclick = () => { votePhoto(id, -1); closeSheet(); toast(t("pphHidden"), () => { votePhoto(id, 0); re(); }); re(); };
+  });
+  const del = $("#pph-del"); if (del) del.onclick = () => { dropMine(r.id); toast(t("pphDeleted")); re(); };
+  $("#pph-add").onclick = async () => {
+    let img; try { img = await preparePhoto(); } catch (_) { img = null; toast(t("pphBad")); return; }
+    if (!img) return;
+    const sh = openSheet(t("pphSendT"), `<img class="pph-big" src="${img}" alt=""><p class="sub">${t("pphSendS")}</p><button class="btn pap" id="pph-go">${IC.check}${t("pphSend")}</button>`);
+    sh.querySelector("#pph-go").onclick = async e => {
+      e.currentTarget.disabled = true;
+      try { await sendPhoto(r.id, img); closeSheet(); toast(t("pphSent")); re(); }
+      catch (er) { closeSheet(); toast(t(er.message === "offline" ? "pphOffline" : er.message === "slow" ? "pphSlow" : "pphFail")); }
+    };
+  };
 }
 
 // "To shopping list": first a short list of what you'd buy. Already off: what's in your pantry at home and what
@@ -145,6 +175,7 @@ export function renderDetail(id) {
     <section class="stepsec"><h2>${t("steps")}</h2><ol class="steps">${r.steps.map((s, i) => `<li><span class="n">${i + 1}</span><p>${esc(stepText(stepOf(r, s, pf.to?.k), getLang(), ST.units))}${s.min ? ` <span class="tbadge">${IC.timer}${fmtTime(s.min)}</span>` : ""}</p></li>`).join("")}</ol></section>
     ${r.x ? `<section class="tip"><b>${t("tip")}</b><p>${esc(L2(r.x))}</p></section>` : ""}
     ${ST.hot && (r.flags.includes("X") || heatable(r)) ? `<section class="tip hot"><b>${IC.flame}${t("hotTip")}</b><p>${t(r.flags.includes("X") ? "hotMore" : "hotAdd")}</p></section>` : ""}
+    ${pphOn() && !r.own && !r.ppl ? pphHTML(r) : ""}
     <section class="card mine"><h2>${t("yourRating")}</h2><div class="stars" role="radiogroup" aria-label="${t("yourRating")}">${[1, 2, 3, 4, 5].map(v => `<button role="radio" aria-checked="${rt === v}" data-rt="${v}" aria-label="${v}/5" class="${v <= rt ? "on" : ""}">${v <= rt ? IC.starOn : IC.star}</button>`).join("")}</div>
       ${cc ? `<p class="small">${t("cookedTimes", { n: cc })}</p>` : ""}
       <label class="fld"><span>${t("yourNote")}</span><textarea id="note" rows="2" maxlength="800" placeholder="${t("notePh")}">${esc(note)}</textarea></label>
@@ -157,6 +188,7 @@ export function renderDetail(id) {
     $("#pp-ok").onclick = () => { const on = myVote(pid) === 1; judge(pid, on ? 0 : 1); if (!on) toast(t("pplThanks")); re(); };
     $("#pp-no").onclick = () => { judge(pid, -1); toast(t("pplHidden"), () => { judge(pid, 0); go("r/" + id); }); goBack(""); };
   }
+  if ($("#pph-add")) pphBind(r, re);
   $("#back").onclick = () => goBack("");
   $("#fav").onclick = () => { const on = toggleFav(r.id); toast(t(on ? "favAdded" : "favRemoved")); re(); if (on) $("#fav")?.classList.add("pop"); };
   $("#s-minus").onclick = () => { serv[r.id] = clamp(n - 1, 1, 40); re(); };

@@ -1,11 +1,11 @@
 /* Panev offline copy. All of the app, recipes included, is kept in the browser, so it opens and cooks
    without internet. Only community edits (js/community.js) and, when turned on, running timers (js/push.js) go out. Bump V when any file changes. */
-const V = "panev-1.17.1";
+const V = "panev-1.18.0";
 const IMG = "panev-img";
 const CORE = [
   "./", "index.html", "app.css", "manifest.webmanifest",
   "js/app.js", "js/core.js", "js/guide.js", "js/i18n.js", "js/foods.js", "js/recipes.js", "js/units.js", "js/store.js",
-  "js/subs.js", "js/feel.js", "js/people.js", "js/community.js", "js/share.js", "js/push.js", "js/home.js", "js/detail.js", "js/cook.js", "js/shop.js", "js/settings.js", "js/onboard.js", "js/editor.js", "js/match.js", "js/plan.js", "js/find.js", "js/dinner.js", "js/voice.js", "js/paste.js", "js/pan.js", "js/photo.js", "js/season.js", "data/sousto-foods.js", "data/photos.js",
+  "js/subs.js", "js/feel.js", "js/people.js", "js/pphotos.js", "js/community.js", "js/share.js", "js/push.js", "js/home.js", "js/detail.js", "js/cook.js", "js/shop.js", "js/settings.js", "js/onboard.js", "js/editor.js", "js/match.js", "js/plan.js", "js/find.js", "js/dinner.js", "js/voice.js", "js/paste.js", "js/pan.js", "js/photo.js", "js/season.js", "data/sousto-foods.js", "data/photos.js",
   "data/1-breakfast.js", "data/2-soups.js", "data/3-czech.js", "data/4-italian.js", "data/5-asian.js",
   "data/6-world.js", "data/7-salads-sides.js", "data/8-fish-special.js", "data/9-desserts.js", "data/10-snacks-drinks.js",
   "data/11-more-breakfast-soups.js", "data/12-more-czech-italian.js", "data/13-more-asian.js",
