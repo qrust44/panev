@@ -15,7 +15,7 @@ export function navHTML(on) {
 }
 
 /* ---------- state of the home screen (kept while the app is open) ---------- */
-export const H = { q: "", chip: "foryou", F: emptyF(), sort: "foryou", showAll: false, limit: 40 };
+export const H = { q: "", taste: "", when: "", chip: "foryou", F: emptyF(), sort: "foryou", showAll: false, limit: 40 };
 function emptyF() { return { meal: [], cuisine: [], time: 0, diff: 0, props: [], inc: [], exc: [], kcal: 0 }; }
 const fCount = F => F.meal.length + F.cuisine.length + (F.time ? 1 : 0) + (F.diff ? 1 : 0) + F.props.length + F.inc.length + F.exc.length + (F.kcal ? 1 : 0);
 const CHIPS = ["foryou", "quick", "pantry", "breakfast", "soup", "main", "salad", "sweet", "snack", "fav"];
@@ -34,10 +34,45 @@ export function coverage(r, have = new Set(pantry())) {
   return { n: need.length, miss, pct: need.length ? 1 - miss.length / need.length : 0 };
 }
 
+// Quick categories in search (Settings → Features → "Quick categories in search").
+// Sweet: desserts and baking, and anything else with a sweetener or fruit and nothing savoury in it
+// (no meat, fish, onion, garlic, savoury vegetables or cheese, stock or sauces), with sugars giving at least 8 % of the calories.
+// Carrot cake and courgette bread are sweet; bread, focaccia and pão de queijo are not.
+const SWEETS = new Set(["sugar", "powdered_sugar", "brown_sugar", "vanilla_sugar", "vanilla", "honey", "maple_syrup", "cocoa", "chocolate", "jam", "meringue", "condensed_milk", "dates", "raisins", "berries", "vanilla_ice_cream", "apple", "banana", "orange", "strawberries", "blueberries", "raspberries", "mango", "pineapple", "kiwi", "pear", "plums", "apricots", "grapes", "watermelon", "cherries", "matcha", "hibiscus", "black_tea", "green_tea", "coffee"]);
+const NOT_SAVOURY = new Set(["lard", "carrot", "zucchini", "pumpkin", "beetroot", "sweet_potato", "spinach", "kale", "avocado", "lemon", "lime", "mint", "ginger", "cinnamon", "nutmeg", "cloves", "star_anise", "gingerbread_spice", "salt", "cardamom", "saffron", "allspice"]);
+const SAVOURY_AISLES = new Set(["meat", "fish"]);
+const SAVOURY = new Set(["onion", "red_onion", "spring_onion", "garlic", "tomato", "cherry_tomato", "bell_pepper", "chilli", "potato", "waxy_potato", "parmesan", "cheddar", "edam", "emmental", "feta", "pecorino", "bryndza", "mozzarella", "paneer", "chicken_stock", "beef_stock", "soy_sauce", "fish_sauce", "miso", "mustard", "ketchup", "mayonnaise", "olives", "capers", "pepper", "paprika", "cumin", "curry_powder", "garam_masala", "oregano", "thyme", "herbs", "bay_leaf", "pickles", "tuna_can", "anchovy"]);
+export const isSweet = r => {
+  if (r.m === "dessert") return true;
+  const ids = r.ings.filter(g => !g.opt).map(g => g.f).filter(Boolean);
+  const savoury = ids.some(f => !NOT_SAVOURY.has(f) && !SWEETS.has(f) && (SAVOURY.has(f) || SAVOURY_AISLES.has(FOODS[f]?.aisle) || FOODS[f]?.aisle === "veg"));
+  if (savoury) return false;
+  // A pinch of sugar in bread dough doesn't make it sweet: sugars must give at least 8 % of the calories.
+  return ids.some(f => SWEETS.has(f)) && r.per.kcal > 0 && r.per.sug * 4 / r.per.kcal >= 0.08;
+};
+const WHEN = {
+  breakfast: r => r.m === "breakfast",
+  lunch: r => r.m === "soup" || r.m === "main",
+  dinner: r => (r.m === "main" || r.m === "salad" || r.m === "soup") && r.t <= 45,
+  other: r => ["snack", "side", "dessert", "baking", "drink"].includes(r.m)
+};
+const catsOn = () => feat("searchCats") && (H.taste || H.when);
+function catsHTML() {
+  if (!feat("searchCats")) return "";
+  const b = (k, v, l) => `<button class="chip" data-cat="${k}" data-v="${v}" aria-pressed="${H[k] === v}">${t(l)}</button>`;
+  return `<div class="qcats ${H.taste || H.when || H.q ? "open" : ""}" id="qcats" role="group" aria-label="${t("qcT")}">
+    <div class="qrow">${b("taste", "sweet", "qc_sweet")}${b("taste", "savoury", "qc_savoury")}</div>
+    <div class="qrow">${["breakfast", "lunch", "dinner", "other"].map(v => b("when", v, "qc_" + v)).join("")}</div></div>`;
+}
+
 function results() {
   const all = allRecipes(), F = H.F, have = new Set(pantry());
   let list = all;
   if (H.q.trim()) list = list.filter(r => matchQ(r, H.q));
+  if (feat("searchCats")) {
+    if (H.taste) list = list.filter(r => isSweet(r) === (H.taste === "sweet"));
+    if (H.when) list = list.filter(WHEN[H.when]);
+  }
   const c = H.chip;
   if (c === "quick") list = list.filter(r => r.t <= 30);
   else if (c === "fav") list = list.filter(r => isFav(r.id));
@@ -112,7 +147,7 @@ function cookingBar() {
 let liveT = 0;
 export function renderHome(nav) {
   clearInterval(liveT);
-  const browse = !H.q.trim() && H.chip === "foryou" && !fCount(H.F);
+  const browse = !H.q.trim() && H.chip === "foryou" && !fCount(H.F) && !catsOn();
   const { list, hidden } = results();
   const rod = browse ? recipeOfDay() : null;
   const fc = fCount(H.F);
@@ -145,6 +180,7 @@ export function renderHome(nav) {
     ${cookingBar()}
     <h1 class="hi">${t("homeH")}</h1>
     <label class="search">${IC.search}<input id="q" type="search" value="${esc(H.q)}" placeholder="${t("searchPh")}" aria-label="${t("search")}" autocomplete="off" enterkeyhint="search">${H.q ? `<button class="icon sm" id="qx" aria-label="${t("clear")}">${IC.x}</button>` : ""}</label>
+    ${catsHTML()}
     <div class="chips" role="group" aria-label="${t("quickFilters")}"><button class="chip filt ${fc ? "has" : ""}" id="filters">${IC.sliders}${t("filters")}${fc ? ` <i>${fc}</i>` : ""}</button>${chipHTML}</div>
     ${hiddenNote}
     ${body}
@@ -166,6 +202,8 @@ function bindHome(nav) {
   let qt = 0;
   q.oninput = () => { clearTimeout(qt); qt = setTimeout(() => { H.q = q.value; H.limit = 40; const pos = q.selectionStart; re(); const n = $("#q"); n.focus(); try { n.setSelectionRange(pos, pos); } catch (_) {} }, 180); };
   q.onkeydown = e => { if (e.key === "Enter") q.blur(); };
+  q.addEventListener("focus", () => $("#qcats")?.classList.add("open"));
+  app.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { const k = b.dataset.cat, v = b.dataset.v; H[k] = H[k] === v ? "" : v; H.limit = 40; re(); $("#qcats")?.classList.add("open"); });
   $("#qx") && ($("#qx").onclick = () => { H.q = ""; re(); });
   app.querySelectorAll("[data-chip]").forEach(b => b.onclick = () => {
     const k = b.dataset.chip;
@@ -179,7 +217,7 @@ function bindHome(nav) {
   $("#prefs").onclick = () => go("settings/prefs");
   $("#sort") && ($("#sort").onclick = () => openSort(re));
   $("#more") && ($("#more").onclick = () => { H.limit += 40; re(); });
-  $("#reset") && ($("#reset").onclick = () => { H.q = ""; H.chip = "foryou"; H.F = emptyF(); re(); });
+  $("#reset") && ($("#reset").onclick = () => { H.q = ""; H.taste = ""; H.when = ""; H.chip = "foryou"; H.F = emptyF(); re(); });
   $("#showall") && ($("#showall").onclick = () => { H.showAll = !H.showAll; re(); });
   $("#pantry") && ($("#pantry").onclick = () => openPantry(re));
   bindFavs(app);

@@ -73,14 +73,20 @@ function editPref(k, after) {
 }
 
 /* ---------- features: each can be switched off ---------- */
-// Grouped as they show up in the app. Voice: reading aloud, then (under it) reading every step by itself and spoken commands.
-const FEAT_ROWS = [["feel", "sparkle"], ["people", "users"], ["shopPick", "cart"], ["macros", "chart"], ["plan", "cal", ["planFind"]], ["dinner", "clock"], ["voice", "speak", ["voiceAuto", "voiceCmd"]], ["paste", "paste"], ["pan", "pan"], ["listShare", "qr"], ["photos", "cam"], ["season", "leaf"], ["print", "print"]];
+// Grouped by where they show up, so the list reads at a glance. Voice: reading aloud, then (under it) reading every step by itself and spoken commands.
+const FEAT_GROUPS = [
+  ["fg_find", [["searchCats", "search"], ["season", "leaf"], ["macros", "chart"], ["people", "users"]]],
+  ["fg_cook", [["voice", "speak", ["voiceAuto", "voiceCmd"]], ["dinner", "clock"], ["pan", "pan"], ["print", "print"]]],
+  ["fg_shop", [["shopPick", "cart"], ["listShare", "qr"], ["plan", "cal", ["planFind"]]]],
+  ["fg_own", [["paste", "paste"], ["photos", "cam"]]]];
+const FEAT_ROWS = FEAT_GROUPS.flatMap(g => g[1]);
 function featRows() {
   const tg = (f, sub) => {
     const na = (f === "voice" || f === "voiceAuto") && !canSpeak() ? "voiceNo" : f === "voiceCmd" && !canListen() ? "voiceCmdNo" : "";
     return `<div class="tglrow ${sub ? "sub" : ""}"><span>${sub ? "" : IC[FEAT_ROWS.find(x => x[0] === f)[1]]}<span><b>${t("ft_" + f)}</b><small>${t("ft_" + f + "_d")}${na ? " " + t(na) : ""}</small></span></span><button class="tgl" data-ft="${f}" role="switch" aria-checked="${!!ST.feat[f]}" aria-label="${t("ft_" + f)}"><i></i></button></div>`;
   };
-  return FEAT_ROWS.map(([f, , subs]) => tg(f) + (subs && ST.feat[f] ? subs.map(x => tg(x, true)).join("") + (f === "voice" && canSpeak() ? `<button class="link" id="voice-test">${IC.speak}${t("voiceTest")}</button>${hasVoice() ? "" : `<p class="small">${t("voiceNoLang")}</p>`}` : "") : "")).join("");
+  const rows = list => list.map(([f, , subs]) => tg(f) + (subs && ST.feat[f] ? subs.map(x => tg(x, true)).join("") + (f === "voice" && canSpeak() ? `<button class="link" id="voice-test">${IC.speak}${t("voiceTest")}</button>${hasVoice() ? "" : `<p class="small">${t("voiceNoLang")}</p>`}` : "") : "")).join("");
+  return FEAT_GROUPS.map(([g, list]) => `<h3 class="fgh">${t(g)}<small>${t("fgOn", { n: list.filter(([f]) => ST.feat[f]).length, m: list.length })}</small></h3>${rows(list)}`).join("");
 }
 
 /* ---------- settings ---------- */

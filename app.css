@@ -820,3 +820,11 @@ body.feel .tgl i{transition:transform .22s cubic-bezier(.2,1.5,.4,1),background-
 :root:not([data-look=dark]) .setgrp>h2{display:block;margin:-16px -16px 6px;padding:11px 16px;background:#1F1A17;color:#F7F1E8;border-bottom:0}
 }
 .rowsec.season .tile.big{background:#1F1A17}.rowsec.season .tile.big b{color:#F7F1E8}.rowsec.season .tile.big i{color:#D8CEC4}.rowsec.season .tile.big::after{--pan:#E4572E}
+.setgrp.feats .fgh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:18px 0 0;padding:0 0 6px;border-bottom:1.5px solid var(--rule);font-size:15px;font-weight:700;font-style:normal}.setgrp.feats .fgh small{font-weight:400;font-style:italic;color:var(--mut);font-size:13.5px}
+/* Quick categories under the search box: folded away until you tap into search */
+.qcats{display:none;gap:6px;margin-top:-4px}
+.qcats.open{display:grid}
+.qrow{display:flex;gap:6px}
+.qrow .chip{flex:1;justify-content:center;padding:0 6px;min-width:0}
+:root[data-look=dark] .rlist .tile:not(.big) b{color:#F7F1E8}
+@media(prefers-color-scheme:dark){:root:not([data-look=light]) .rlist .tile:not(.big) b{color:#F7F1E8}}

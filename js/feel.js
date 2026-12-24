@@ -7,7 +7,8 @@ import { app, feat } from "./core.js";
 const TAP = 'button, a[href], label, summary, [role="button"], [role="switch"], [data-pick], input[type="checkbox"], input[type="radio"], select';
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const coarse = () => matchMedia("(pointer: coarse)").matches;
-const on = () => feat("feel");
+// Always on since 1.17.0 (it is how the app should feel, not an option); reduced motion still turns the movement down.
+const on = () => true;
 
 let held = null, t0 = 0;
 function release() {
