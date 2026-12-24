@@ -36,14 +36,16 @@ function draw() {
   if (view !== lastView && sheetEl) closeSheet(true);
   lastView = view;
   document.body.dataset.view = v || "home";
-  if (v === "r" && a) return renderDetail(decodeURIComponent(a));
+  // A broken address (#/r/%E0) must not stop the app: it just won't find the recipe.
+  const dec = x => { try { return decodeURIComponent(x); } catch (_) { return x; } };
+  if (v === "r" && a) return renderDetail(dec(a));
   if (v === "cook") return renderCook();
   if (v === "mine") return renderMine(navHTML);
   if (v === "shop") return renderShop(navHTML);
   if (v === "plan" && feat("plan")) return renderPlan(navHTML);
   if (v === "list" && a) return renderListImport(a);
   if (v === "settings") return renderSettings(navHTML, a);
-  if (v === "edit" && a) return renderEditor(decodeURIComponent(a));
+  if (v === "edit" && a) return renderEditor(dec(a));
   if (v === "import" && a) return renderImport(a);
   return renderHome(navHTML);
 }

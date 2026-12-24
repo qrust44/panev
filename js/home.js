@@ -56,13 +56,17 @@ const WHEN = {
   dinner: r => (r.m === "main" || r.m === "salad" || r.m === "soup") && r.t <= 45,
   other: r => ["snack", "side", "dessert", "baking", "drink"].includes(r.m)
 };
+let foldCats = false;
 const catsOn = () => feat("searchCats") && (H.taste || H.when);
 function catsHTML() {
   if (!feat("searchCats")) return "";
   const b = (k, v, l) => `<button class="chip" data-cat="${k}" data-v="${v}" aria-pressed="${H[k] === v}">${t(l)}</button>`;
-  return `<div class="qcats ${H.taste || H.when || H.q ? "open" : ""}" id="qcats" role="group" aria-label="${t("qcT")}">
+  // Open only while you're searching; tapping anywhere else folds it away. What you picked stays as one small line.
+  const sel = [H.taste && ["taste", "qc_" + H.taste], H.when && ["when", "qc_" + H.when]].filter(Boolean);
+  return `<div class="qcats ${H.catsOpen ? "open" : ""}" id="qcats" role="group" aria-label="${t("qcT")}">
     <div class="qrow">${b("taste", "sweet", "qc_sweet")}${b("taste", "savoury", "qc_savoury")}</div>
-    <div class="qrow">${["breakfast", "lunch", "dinner", "other"].map(v => b("when", v, "qc_" + v)).join("")}</div></div>`;
+    <div class="qrow">${["breakfast", "lunch", "dinner", "other"].map(v => b("when", v, "qc_" + v)).join("")}</div></div>
+    ${sel.length ? `<div class="qsel">${sel.map(([k, l]) => `<button class="chip" aria-pressed="true" data-catx="${k}" aria-label="${t(l)} ×">${t(l)} ${IC.x}</button>`).join("")}</div>` : ""}`;
 }
 
 function results() {
@@ -202,8 +206,13 @@ function bindHome(nav) {
   let qt = 0;
   q.oninput = () => { clearTimeout(qt); qt = setTimeout(() => { H.q = q.value; H.limit = 40; const pos = q.selectionStart; re(); const n = $("#q"); n.focus(); try { n.setSelectionRange(pos, pos); } catch (_) {} }, 180); };
   q.onkeydown = e => { if (e.key === "Enter") q.blur(); };
-  q.addEventListener("focus", () => $("#qcats")?.classList.add("open"));
-  app.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { const k = b.dataset.cat, v = b.dataset.v; H[k] = H[k] === v ? "" : v; H.limit = 40; re(); $("#qcats")?.classList.add("open"); });
+  q.addEventListener("focus", () => { H.catsOpen = true; $("#qcats")?.classList.add("open"); });
+  app.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { const k = b.dataset.cat, v = b.dataset.v; H[k] = H[k] === v ? "" : v; H.limit = 40; H.catsOpen = true; re(); });
+  app.querySelectorAll("[data-catx]").forEach(b => b.onclick = () => { H[b.dataset.catx] = ""; H.limit = 40; re(); });
+  if (!foldCats) { foldCats = true; document.addEventListener("pointerdown", e => {
+    if (!H.catsOpen || e.target.closest?.("#q, #qcats, .qsel, #qx")) return;
+    H.catsOpen = false; $("#qcats")?.classList.remove("open");
+  }, true); }
   $("#qx") && ($("#qx").onclick = () => { H.q = ""; re(); });
   app.querySelectorAll("[data-chip]").forEach(b => b.onclick = () => {
     const k = b.dataset.chip;

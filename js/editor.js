@@ -96,6 +96,8 @@ function autoNote(nm) {
 
 function readForm() {
   const d = draft;
+  // The editor may already be gone (cancelled, or another screen is showing): nothing to read.
+  if (!d || !$("#ed-name")) return;
   d.name = $("#ed-name").value.trim(); d.s = clamp(+$("#ed-s").value || 1, 1, 40); d.t = clamp(+$("#ed-t").value || 1, 1, 1440); d.d = +$("#ed-d").value; d.m = $("#ed-m").value; d.c = $("#ed-c").value;
   app.querySelectorAll(".edings li").forEach(li => {
     const g = d.ings[+li.dataset.i]; let nm = li.querySelector(".ing-n").value.trim();
@@ -116,9 +118,11 @@ function bind(arg) {
   const re = () => { readForm(); redraw(); };
   $("#ed-x").onclick = () => { draft = null; draftKey = null; goBack("mine"); };
   const ph = $("#ed-ph"); if (ph) ph.onclick = async () => {
-    readForm(); const f = await pickImage(); if (!f) return;
+    readForm(); const d0 = draft, f = await pickImage(); if (!f || draft !== d0 || !draft) return;
     ph.disabled = true;
-    try { draft.photo = await makePhoto(f); } catch (_) { toast(t("photoBad")); }
+    let p = null; try { p = await makePhoto(f); } catch (_) { toast(t("photoBad")); }
+    if (draft !== d0 || !draft) return; // cancelled while the photo was being made
+    if (p) draft.photo = p;
     redraw();
   };
   const phx = $("#ed-phx"); if (phx) phx.onclick = () => { readForm(); draft.photo = null; redraw(); };

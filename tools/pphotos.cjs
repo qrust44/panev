@@ -54,6 +54,11 @@ const IMG = path.join(DIR, fs.readdirSync(DIR).find(f => f.endsWith(".webp")));
   ck(await p.isVisible(".pph-my") && /čeká/.test(await p.textContent(".pph-my")), "your photo shows as waiting for approval");
   await p.click("#pph-del"); await p.waitForTimeout(400);
   ck(calls.some(x => x.path === "/v1/photos/del" && JSON.parse(x.body).id === "mine00000001") && !(await p.$(".pph-my")), "you can delete it");
+  // Not a picture: a clear message, nothing sent.
+  const before = calls.filter(x => x.m === "POST" && x.path === "/v1/photos").length;
+  const [fc2] = await Promise.all([p.waitForEvent("filechooser"), p.click("#pph-add")]);
+  await fc2.setFiles(path.join(__dirname, "..", "README.md")); await p.waitForTimeout(800);
+  ck(/nejde použít/.test(await p.textContent("body")) && !(await p.$("#pph-go")) && calls.filter(x => x.m === "POST" && x.path === "/v1/photos").length === before, "a file that isn't a picture says so and sends nothing");
   await p.goto("http://localhost:8765/#/r/smazeny-syr"); await p.waitForTimeout(500);
   ck(/Zatím tu žádná fotka/.test(await p.textContent(".pph") || ""), "a recipe without photos invites you to add one");
   // Switched off.

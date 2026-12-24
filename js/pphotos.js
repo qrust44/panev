@@ -52,13 +52,16 @@ export function votePhoto(id, v) {
   if (pphOn() && navigator.onLine) post("/v1/photos/judge", { w: installId(), id, v }).catch(() => {});
 }
 
-// Picks a picture and makes it ready to send: at most 1000 px, JPEG. Returns the data URL, or null.
+// Picks a picture and makes it ready to send: at most 1000 px, JPEG. Returns the data URL, null if nothing was picked,
+// and throws if the file isn't a picture it can read.
 export async function preparePhoto() {
   const f = await pickImage();
-  if (!f || !/^image\//.test(f.type || "image/")) return null;
+  if (!f) return null;                       // nothing picked
+  if (!/^image\//.test(f.type || "image/")) throw new Error("bad");
   let d = await shrink(f, 1000, 0.8);
   if (d.length > 520000) d = await shrink(f, 800, 0.7);
-  return /^data:image\/jpeg;base64,/.test(d) && d.length < 520000 ? d : null;
+  if (!/^data:image\/jpeg;base64,/.test(d) || d.length > 520000 || d.length < 3000) throw new Error("bad");
+  return d;
 }
 
 // Sends it. Throws "offline", "slow" (too many today) or "fail".

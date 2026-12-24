@@ -23,7 +23,14 @@ const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/6
   await p.click('[data-cat="taste"][data-v="savoury"]'); await p.waitForTimeout(400);
   const sv = await p.$$eval(".rlist .rrow b, .rlist b", e => e.map(x => x.textContent).slice(0, 30).join(" | "));
   ck(/vejce|omelet|shakshuk|toast|burrito|slanin/i.test(sv), "savoury breakfasts look right: " + sv.slice(0, 120));
+  await p.click(".lhead h2"); await p.waitForTimeout(300);
+  ck(!(await p.isVisible("#qcats")) && await p.isVisible(".qsel"), "tapping elsewhere folds them away, the picked ones stay as one small line");
+  ck((await p.$$(".qsel [data-catx]")).length === 2, "the line shows both picks");
+  await p.focus("#q"); await p.waitForTimeout(150);
+  ck(await p.isVisible("#qcats") && !(await p.isVisible(".qsel")), "tapping into search again opens them");
   await p.click('[data-cat="taste"][data-v="savoury"]'); await p.click('[data-cat="when"][data-v="breakfast"]'); await p.waitForTimeout(400);
+  await p.click(".lhead h2"); await p.waitForTimeout(300);
+  ck(!(await p.isVisible("#qcats")) && !(await p.$(".qsel")), "nothing picked and tapped elsewhere: no space taken at all");
   ck(!!(await p.$(".rod")) || !(await p.$('[data-cat][aria-pressed="true"]')), "tapping again clears a category");
   await p.goto("http://localhost:8765/#/settings"); await p.waitForTimeout(300);
   ck(!(await p.$('[data-ft="feel"]')), "the button-feel switch is gone (always on)");

@@ -7,7 +7,7 @@ import { LIB, LIB_BY_ID, prep } from "./recipes.js";
 import * as S from "./store.js";
 import { PHOTOS } from "../data/photos.js";
 
-export const VERSION = "1.18.0";
+export const VERSION = "1.18.1";
 export const $ = s => document.querySelector(s);
 export const app = $("#app");
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -148,7 +148,9 @@ export function cooked() {
 export const pantry = () => S.get("pantry", null) ?? [...STAPLES_DEFAULT];
 import { STAPLES } from "./foods.js";
 const STAPLES_DEFAULT = STAPLES;
-export const ownRaw = () => S.get("own", []);
+// Your recipes as stored, without anything that isn't a recipe (damaged storage must not break the app).
+let ownSrc = null, ownOk = [];
+export const ownRaw = () => { const a = S.get("own", []); if (a !== ownSrc) { ownSrc = a; ownOk = a.filter(r => r && typeof r === "object" && typeof r.id === "string"); } return ownOk; };
 
 let ownCache = null, ownKey = null;
 export function ownList() {

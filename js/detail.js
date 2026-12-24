@@ -95,12 +95,14 @@ function pphBind(r, re) {
   });
   const del = $("#pph-del"); if (del) del.onclick = () => { dropMine(r.id); toast(t("pphDeleted")); re(); };
   $("#pph-add").onclick = async () => {
+    const here = location.hash;
     let img; try { img = await preparePhoto(); } catch (_) { img = null; toast(t("pphBad")); return; }
-    if (!img) return;
+    if (!img || location.hash !== here) return;
     const sh = openSheet(t("pphSendT"), `<img class="pph-big" src="${img}" alt=""><p class="sub">${t("pphSendS")}</p><button class="btn pap" id="pph-go">${IC.check}${t("pphSend")}</button>`);
     sh.querySelector("#pph-go").onclick = async e => {
       e.currentTarget.disabled = true;
-      try { await sendPhoto(r.id, img); closeSheet(); toast(t("pphSent")); re(); }
+      const here = location.hash;
+      try { await sendPhoto(r.id, img); closeSheet(); toast(t("pphSent")); if (location.hash === here) re(); }
       catch (er) { closeSheet(); toast(t(er.message === "offline" ? "pphOffline" : er.message === "slow" ? "pphSlow" : "pphFail")); }
     };
   };

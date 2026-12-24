@@ -33,7 +33,8 @@ export async function load() {
 let lsTimer = 0;
 const flushLS = () => { try { localStorage.setItem("panev", JSON.stringify(Object.fromEntries(mem))); } catch (_) {} };
 
-export const get = (k, d) => mem.has(k) ? mem.get(k) : d;
+// A stored value of the wrong kind (damaged storage, an old bug, hand editing) reads as missing, never as a crash.
+export const get = (k, d) => mem.has(k) && kindOk(k, mem.get(k)) ? mem.get(k) : d;
 export function set(k, v) {
   mem.set(k, v);
   if (db) {
@@ -54,6 +55,13 @@ export function wipe() {
 const OWN = /^(settings|favs|rates|notes|own|shop|pantry|cooked|plan|dinner|ph:u-[\w-]{1,40})$/;
 // What each saved key must look like, so a damaged or hand-edited backup can't break the app.
 const SHAPE = { settings: "object", favs: "array", rates: "object", notes: "object", own: "array", shop: "object", pantry: "array", cooked: "object", plan: "object", dinner: "object" };
+const KIND = { ...SHAPE, comm: "object", cook: "object", ppl: "object", pph: "object", pphm: "object", pphv: "object", pplv: "object", pushmsg: "object", wid: "string" };
+function kindOk(k, v) {
+  const want = KIND[k] || (k.startsWith("ph:") ? "object" : null);
+  if (!want) return true;
+  if (want === "string") return typeof v === "string";
+  return want === "array" ? Array.isArray(v) : !!v && typeof v === "object" && !Array.isArray(v);
+}
 const fits = (k, v) => (SHAPE[k] || "object") === "array" ? Array.isArray(v) : !!v && typeof v === "object" && !Array.isArray(v);
 export function restore(obj) {
   const keep = Object.entries(obj || {}).filter(([k, v]) => OWN.test(k) && fits(k, v));
