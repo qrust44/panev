@@ -185,10 +185,12 @@ const txt = (p, s) => p.$eval(s, e => e.innerText).catch(() => "");
   /* ---------- dinner on time ---------- */
   await go(p, "r/svickova", 500);
   await p.click("#more"); await p.waitForTimeout(250); await p.click("#m-dinner"); await p.waitForTimeout(300);
-  await p.fill("#dn-t", "23:59"); await p.dispatchEvent("#dn-t", "change"); await p.waitForTimeout(200);
+  // Late in the evening 23:59 today is too close for a long dish, so then aim at 05:00 tomorrow.
+  const eat = await p.evaluate(() => new Date().getHours() < 20 ? "23:59" : "05:00");
+  await p.fill("#dn-t", eat); await p.dispatchEvent("#dn-t", "change"); await p.waitForTimeout(200);
   const tl = await p.$$eval(".tline li", l => l.map(x => x.innerText));
   const steps = await p.evaluate(async () => (await import("/js/core.js")).byId("svickova").steps.length);
-  ok(tl.length === steps + 1 && /23:59/.test(tl.at(-1)), `a timeline with every step and the time to eat (${tl.length} rows)`);
+  ok(tl.length === steps + 1 && tl.at(-1).includes(eat), `a timeline with every step and the time to eat (${tl.length} rows)`);
   const times = tl.map(x => x.slice(0, 5));
   ok(times.every((x, i) => !i || x >= times[i - 1] || times[i - 1] > "20:00" && x < "04:00"), "steps come in time order");
   const sch = await p.evaluate(async () => { const d = await import("/js/dinner.js"), r = (await import("/js/core.js")).byId("svickova"); const T = Date.now() + 864e5; const e = d.schedule([{ id: "svickova" }], T); return { mins: (T - e[0].at) / 60000, t: r.t }; });
