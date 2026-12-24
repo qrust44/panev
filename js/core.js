@@ -6,7 +6,7 @@ import { FOODS, norm, DIET_KINDS, dietAllowsFood } from "./foods.js";
 import { LIB, LIB_BY_ID, prep } from "./recipes.js";
 import * as S from "./store.js";
 
-export const VERSION = "1.10.1";
+export const VERSION = "1.11.0";
 export const $ = s => document.querySelector(s);
 export const app = $("#app");
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -109,7 +109,7 @@ const UNIT_SYS = ["metric", "uk", "us"];
 const guessUnits = () => { const l = (navigator.languages || [navigator.language || ""]).join(","); return /en-US/i.test(l) ? "us" : /en-GB/i.test(l) ? "uk" : "metric"; };
 // Features that can be switched off one by one in Settings → Features. Voice commands start off:
 // in some browsers (Chrome) the speech is recognised on Google's servers.
-export const FEATS = ["plan", "dinner", "voice", "voiceAuto", "voiceCmd", "paste", "pan", "listShare", "photos", "season", "print"];
+export const FEATS = ["plan", "planFind", "dinner", "voice", "voiceAuto", "voiceCmd", "paste", "pan", "listShare", "photos", "season", "print"];
 const FEAT_OFF = ["voiceAuto", "voiceCmd"];
 export const DEF = { lang: null, units: null, diet: "omni", avoid: [], avoidFoods: [], cuisines: [], maxTime: 0, skill: 2, serv: 2, goals: [], hot: false, share: true, community: true, sousto: false, push: false, pushAsked: false, look: "system", font: "panev", feat: Object.fromEntries(FEATS.map(f => [f, !FEAT_OFF.includes(f)])), onboarded: false };
 export let ST = loadST();

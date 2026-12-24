@@ -4,6 +4,8 @@ import { $, app, esc, IC, t, getLang, S, ST, byId, name, allRecipes, fitsMe, sco
 import { dayKey } from "./store.js";
 import { addToShop } from "./shop.js";
 import { matchQ } from "./home.js";
+import { findRecipes } from "./find.js";
+import { FOODS } from "./foods.js";
 
 const obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
 // Only well-formed days and entries count, so a damaged backup can't break the plan.
@@ -35,14 +37,14 @@ export function addToPlan(day, id, serv) {
 }
 
 // "Put on the plan": the next seven days, today first.
-export function pickDay(id, serv) {
+export function pickDay(id, serv, after) {
   const r = byId(id); if (!r) return;
   const p = planData(), days = [...Array(7)].map((_, i) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + i); return d; });
   const sh = openSheet(t("toPlan"), `<p class="sub" style="margin:-4px 0 0">${esc(name(r))} · ${serv} ${t("servShort")}</p>
     <div class="menu">${days.map((d, i) => { const k = dayKey(d), n = (p[k] || []).length; return `<button class="mrow" data-day="${k}">${IC.cal}<span><b>${i === 0 ? t("today") : i === 1 ? t("tomorrow") : esc(dayName(d))}</b><small>${esc(dayShort(d))}${n ? " · " + t("planN", { n }) : ""}</small></span></button>`; }).join("")}</div>`);
   sh.querySelectorAll("[data-day]").forEach(b => b.onclick = () => {
-    const undo = addToPlan(b.dataset.day, id, serv); closeSheet();
-    toast(t("planAdded", { d: b.querySelector("b").textContent.toLowerCase() }), undo);
+    const undo = addToPlan(b.dataset.day, id, serv); closeSheet(); after?.();
+    toast(t("planAdded", { d: b.querySelector("b").textContent.toLowerCase() }), () => { undo(); after?.(); });
   });
 }
 
@@ -55,6 +57,7 @@ export function renderPlan(navHTML) {
     <header class="top"><h1>${t("nav_plan")}</h1>${feat("print") && week.length ? `<button class="icon" id="pl-print" aria-label="${t("printPlan")}">${IC.print}</button>` : ""}</header>
     <div class="wknav"><button class="icon" id="wk-p" aria-label="${t("weekPrev")}">${IC.back}</button><b>${wk === 0 ? t("thisWeek") : wk === 1 ? t("nextWeek") : wk === -1 ? t("lastWeek") : ""} <small>${esc(label)}</small></b><button class="icon" id="wk-n" aria-label="${t("weekNext")}">${IC.right}</button></div>
     ${week.length ? `<div class="row2"><button class="btn" id="pl-shop">${IC.cart}${t("planShop")}</button></div>` : `<p class="small">${t("planEmpty")}</p>`}
+    ${feat("planFind") ? `<button class="btn ghost small" id="pl-find">${IC.search}${t("planFindB")}</button>` : ""}
     <button class="btn ghost small" id="pl-fill">${IC.sparkle}${t("planFill")}</button>
     ${days.map(d => { const k = dayKey(d), l = p[k] || [], past = k < today;
       return `<section class="pday ${k === today ? "today" : ""} ${past ? "past" : ""}"><div class="pdh"><h2>${esc(dayName(d))} <small>${esc(dayShort(d))}</small></h2>
@@ -82,6 +85,7 @@ export function renderPlan(navHTML) {
     toast(t("planShopped", { n: week.length }), () => undos.reverse().forEach(u => u()));
   };
   $("#pl-fill").onclick = () => { const n = fillWeek(days); re(); toast(n ? t("planFilled", { n }) : t("planFull")); };
+  const pf = $("#pl-find"); if (pf) pf.onclick = () => addSheet(null, re);
   const pp = $("#pl-print"); if (pp) pp.onclick = () => printPlan(days);
 }
 
@@ -107,17 +111,31 @@ function fillWeek(days) {
   return n;
 }
 
+// Add a dish to a day (or, with no day, pick the day after). With "by ingredients" on, the search
+// understands words like "žampiony" or "moučník jablka" and shows which of your ingredients a dish uses.
 function addSheet(day, after) {
-  const sh = openSheet(t("planAddT"), `<label class="search sm">${IC.search}<input id="pa-q" type="search" placeholder="${t("searchPh")}" autocomplete="off" aria-label="${t("search")}"></label><ul class="rlist" id="pa-l"></ul>`);
+  const smart = feat("planFind");
+  const sh = openSheet(day ? t("planAddT") : t("planFindT"), `${smart ? `<p class="sub" style="margin:-4px 0 0">${t("planFindS")}</p>` : ""}<label class="search sm">${IC.search}<input id="pa-q" type="search" placeholder="${smart ? t("planFindPh") : t("searchPh")}" autocomplete="off" aria-label="${t("search")}"></label><p class="small" id="pa-n" aria-live="polite"></p><ul class="rlist" id="pa-l"></ul>`);
   const day0 = todayNum();
   const draw = () => {
     const q = sh.querySelector("#pa-q").value.trim();
-    let list = allRecipes().filter(r => fitsMe(r) || isFav(r.id));
-    if (q) list = list.filter(r => matchQ(r, q) || norm(name(r)).includes(norm(q)));
-    else list = [...list.filter(r => isFav(r.id)), ...list.filter(r => !isFav(r.id) && ["main", "soup"].includes(r.m)).sort((a, b) => score(b, day0) - score(a, day0))];
+    const pool = allRecipes().filter(r => fitsMe(r) || isFav(r.id));
+    let list, note = "", hits = new Map();
+    if (q && smart) {
+      const o = findRecipes(pool, q, r => score(r, day0) / 10 + (isFav(r.id) ? 1 : 0));
+      // Words it couldn't read as food or a kind of dish still work as a plain search.
+      list = o.list.length ? o.list.map(x => { hits.set(x.r.id, x.hit); return x.r; }) : pool.filter(r => matchQ(r, q) || norm(name(r)).includes(norm(q)));
+      note = o.partial ? t("planFindPart") : list.length ? t("planFindN", { n: list.length }) : "";
+    } else if (q) list = pool.filter(r => matchQ(r, q) || norm(name(r)).includes(norm(q)));
+    else list = [...pool.filter(r => isFav(r.id)), ...pool.filter(r => !isFav(r.id) && ["main", "soup"].includes(r.m)).sort((a, b) => score(b, day0) - score(a, day0))];
     list = list.slice(0, 30);
-    sh.querySelector("#pa-l").innerHTML = list.length ? list.map(r => `<li class="rrow"><button class="rpick" data-pick="${esc(r.id)}">${tile(r)}<span class="rt"><b>${esc(name(r))}</b><small>${fmtTime(r.t)} · ${nf(r.per.kcal)} kcal${isFav(r.id) ? " · ♥" : ""}</small></span>${IC.plus}</button></li>`).join("") : `<li class="small">${t("noneT")}</li>`;
-    sh.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => { addToPlan(day, b.dataset.pick, ST.serv || 2); closeSheet(); after(); toast(t("planAddedShort")); });
+    const used = r => { const h = hits.get(r.id); return h?.length ? [...new Set(h)].map(f => FOODS[f] ? (getLang() === "cs" ? FOODS[f].cs : FOODS[f].en) : "").filter(Boolean).join(", ") + " · " : ""; };
+    sh.querySelector("#pa-n").textContent = note;
+    sh.querySelector("#pa-l").innerHTML = list.length ? list.map(r => `<li class="rrow"><button class="rpick" data-pick="${esc(r.id)}">${tile(r)}<span class="rt"><b>${esc(name(r))}</b><small>${esc(used(r))}${fmtTime(r.t)} · ${nf(r.per.kcal)} kcal${isFav(r.id) ? " · ♥" : ""}</small></span>${IC.plus}</button></li>`).join("") : `<li class="small">${t(q && smart ? "planFindNone" : "noneT")}</li>`;
+    sh.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => {
+      if (!day) { pickDay(b.dataset.pick, ST.serv || 2, after); return; }
+      addToPlan(day, b.dataset.pick, ST.serv || 2); closeSheet(); after(); toast(t("planAddedShort"));
+    });
   };
   let qt = 0;
   sh.querySelector("#pa-q").oninput = () => { clearTimeout(qt); qt = setTimeout(draw, 150); };

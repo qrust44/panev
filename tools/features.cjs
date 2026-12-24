@@ -121,6 +121,36 @@ const txt = (p, s) => p.$eval(s, e => e.innerText).catch(() => "");
   await p.click("#wk-p"); await p.waitForTimeout(200);
   await p.click("#pl-print"); await p.waitForTimeout(300);
   ok(/Svíčková/.test(await p.evaluate(() => window.__printed)), "the week prints");
+  // Search by ingredients: "žampiony", "moučník jablka".
+  await p.click("#wk-n"); await p.waitForTimeout(200);
+  await p.click(".pday:nth-of-type(3) [data-add]"); await p.waitForTimeout(300);
+  await p.fill("#pa-q", "žampiony"); await p.waitForTimeout(350);
+  { const l = await p.$$eval("#pa-l .rt", l => l.map(x => x.textContent)); ok(l.length >= 5 && l.slice(0, 5).every(x => /Žampiony|houb/i.test(x)), `“žampiony” finds mushroom dishes and says so (${l.length}: ${l[0]?.slice(0, 60)})`); }
+  await p.fill("#pa-q", "moučník jablka"); await p.waitForTimeout(350);
+  { const n = await p.$$eval("#pa-l .rt b", l => l.map(x => x.textContent));
+    const ms = await p.evaluate(async ns => { const c = await import("/js/core.js"); return ns.map(n => c.allRecipes().find(r => c.name(r) === n)).map(r => r.m + ":" + r.ings.some(g => g.f === "apple")); }, n);
+    ok(n.length >= 4 && ms.every(x => /^(dessert|baking):true$/.test(x)), `“moučník jablka” gives only apple desserts and cakes (${n.slice(0, 4).join(", ")})`); }
+  await p.fill("#pa-q", "Rychlá polévka"); await p.waitForTimeout(350);
+  { const ms = await p.evaluate(async ns => { const c = await import("/js/core.js"); return ns.map(n => c.allRecipes().find(r => c.name(r) === n)).every(r => r.m === "soup" && r.t <= 30); }, await p.$$eval("#pa-l .rt b", l => l.map(x => x.textContent))); ok(ms, "“rychlá polévka” gives quick soups"); }
+  await p.fill("#pa-q", "jahody lilek"); await p.waitForTimeout(350);
+  ok(/aspoň s něčím/.test(await txt(p, "#pa-n")), "nothing with all of it: says so and shows dishes with some of it");
+  await p.fill("#pa-q", "<img src=x onerror=alert(1)> xyzzy"); await p.waitForTimeout(350);
+  ok(/Nic jsem nenašel/.test(await txt(p, "#pa-l")) && p.errs.length === 0, "nonsense finds nothing, with a message, no errors");
+  await p.fill("#pa-q", "moučník jablka"); await p.waitForTimeout(350);
+  await p.click("[data-pick]"); await p.waitForTimeout(300);
+  ok(/jabl|apple|crumble/i.test(await txt(p, ".pday:nth-of-type(3) .plist")), "the found dish lands on that day");
+  await p.click("#pl-find"); await p.waitForTimeout(300);
+  ok(/Co uvařit z/.test(await txt(p, ".sheet")), "“What can I make with…” has its own button on the plan");
+  await p.fill("#pa-q", "dýně"); await p.waitForTimeout(350);
+  await p.click("[data-pick]"); await p.waitForTimeout(300);
+  await p.click("[data-day]"); await p.waitForTimeout(300);
+  ok(Object.values(await p.evaluate(async () => (await import("/js/plan.js")).planData())).flat().some(x => /dyn|pumpkin|hokkaido/.test(x.id)), "…and asks which day");
+  await setFeat(p, "planFind", false); await go(p, "plan");
+  ok(!(await p.$("#pl-find")), "search by ingredients off: no button");
+  await p.click("[data-add]"); await p.waitForTimeout(300);
+  await p.fill("#pa-q", "moučník jablka"); await p.waitForTimeout(350);
+  ok(!(await p.$("#pa-l [data-pick]")), "…and the add search is the plain one again");
+  await p.keyboard.press("Escape"); await setFeat(p, "planFind", true); await p.click("#wk-p").catch(() => {}); await go(p, "plan");
   // A broken plan from a backup doesn't break the screen.
   await p.evaluate(async () => (await import("/js/store.js")).set("plan", { "2026-12-23": [{ id: "<img src=x onerror=alert(1)>", serv: "x" }, null, { id: "svickova", serv: 1e9 }], "nonsense": 5, "2026-12-24": "x" }));
   await go(p, "plan");

@@ -74,7 +74,7 @@ function editPref(k, after) {
 
 /* ---------- features: each can be switched off ---------- */
 // Grouped as they show up in the app. Voice: reading aloud, then (under it) reading every step by itself and spoken commands.
-const FEAT_ROWS = [["plan", "cal"], ["dinner", "clock"], ["voice", "speak", ["voiceAuto", "voiceCmd"]], ["paste", "paste"], ["pan", "pan"], ["listShare", "qr"], ["photos", "cam"], ["season", "leaf"], ["print", "print"]];
+const FEAT_ROWS = [["plan", "cal", ["planFind"]], ["dinner", "clock"], ["voice", "speak", ["voiceAuto", "voiceCmd"]], ["paste", "paste"], ["pan", "pan"], ["listShare", "qr"], ["photos", "cam"], ["season", "leaf"], ["print", "print"]];
 function featRows() {
   const tg = (f, sub) => {
     const na = (f === "voice" || f === "voiceAuto") && !canSpeak() ? "voiceNo" : f === "voiceCmd" && !canListen() ? "voiceCmdNo" : "";
