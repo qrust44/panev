@@ -22,7 +22,7 @@ const usesIds = (r, test) => r.ings.some(g => g.f && !g.opt && FOODS[g.f] && tes
 // Kinds of dish. Several of them widen each other ("polévka nebo salát"). [words, meals, label]
 const MEALS = [
   [["moucnik", "dezert", "dessert", "zakusek", "zakusk", "cukrar", "mlsan", "mlsk", "laskot", "dobrot", "sladkost", "sweets", "treat", "pudding", "pudink"], SWEET_M, "meal_dessert"],
-  [["polevk", "polivk", "polivec", "soup", "vyvar", "broth", "kulajd", "chowder"], ["soup"], "meal_soup"],
+  [["polevk", "polivk", "polivec", "soup", "vyvar", "broth", "chowder"], ["soup"], "meal_soup"],
   [["salat", "salad"], ["salad"], "meal_salad"],
   [["snidan", "breakfast", "brunch", "rano", "ranni"], ["breakfast"], "meal_breakfast"],
   [["obed", "obid", "lunch", "poledn"], ["main", "soup", "salad"], "fx_lunch"],
@@ -243,7 +243,9 @@ function vocab() {
   for (const T of [MEALS, DISHES, CUISINES, WISHES, METHODS, GROUPS]) for (const [l] of T) for (const x of l) if (!x.includes(" ") && x.length >= 5) pre.add(x);
   for (const f of Object.values(FOODS)) for (const x of norm(f.cs + " " + f.en).split(/[^a-z]+/)) if (x.length >= 5) set.add(x);
   for (const x of Object.keys(SYN)) if (x.length >= 5) set.add(x);
-  return (VOCAB = [...[...pre].map(x => [x, true]), ...[...set].filter(x => !pre.has(x)).map(x => [x, false])]);
+  // Words from recipe names come last, so "gzapacho" finds gazpacho and "kuajda" kulajda.
+  const names = new Set(LIB.flatMap(r => r.nameHay.split(/[^a-z]+/)).filter(x => x.length >= 5 && !pre.has(x) && !set.has(x)));
+  return (VOCAB = [...[...pre].map(x => [x, true, false]), ...[...set].filter(x => !pre.has(x)).map(x => [x, false, false]), ...[...names].map(x => [x, false, true])]);
 }
 const tmemo = new Map();
 let NAMEW = null;
@@ -255,11 +257,12 @@ function fixTypo(w) {
   if (tmemo.has(w)) return tmemo.get(w);
   const lim = w.length >= 9 ? 2 : 1;
   let best = null, bd = 99;
-  for (const [x, pre] of vocab()) {
+  let bn = false;
+  for (const [x, pre, nm] of vocab()) {
     if (x[0] !== w[0] && x[1] !== w[1]) continue;
     let d = near(w, x);
     if (pre && w.length > x.length) { const dp = Math.min(near(w.slice(0, x.length), x), near(w.slice(0, x.length + 1), x)); if (dp <= 1) d = Math.min(d, dp); }
-    if (d < bd || (d === bd && best && x.length > best.length)) { bd = d; best = x; }
+    if (d < bd || (d === bd && best && (bn && !nm || (bn === nm && x.length > best.length)))) { bd = d; best = x; bn = nm; }
   }
   const out = bd <= lim && bd > 0 ? best : null;
   tmemo.set(w, out);
@@ -417,7 +420,8 @@ export function parseFind(q) {
   for (const d of P.dishes) if (d.meals && !salty) { d.meals.forEach(x => P.sweet.add(x)); if (d.meals === SWEET_M) P.mustSweet = true; }
   // Every word also counts a little when it's in a dish's name ("svíčková" is Svíčková first).
   P.words = ws.map(stem).filter(x => x.length >= 3);
-  P.phrase = mapped;
+  // The phrase for whole-name matches, with typos in name words fixed ("gzapacho", "shephred pie").
+  P.phrase = mapped.split(" ").map(t => { const fx = t.length >= 5 && fixTypo(t); return fx && NAMEW?.has(fx) ? fx : t; }).join(" ");
   P.salty = salty;
   P.asked = !!(P.meals.size || P.sweet.size || P.dishes.length || P.cuisines.size || P.wishes.length || P.methods.length || P.terms.length || P.not.length || P.maxT || P.maxK || P.minP || P.sort);
   return P;
@@ -429,18 +433,32 @@ const inWord = (hay, st) => { const i = hay.indexOf(st); return i === 0 || (i > 
 const NW = new WeakMap();
 const nameWords = r => { let x = NW.get(r); if (!x) NW.set(r, (x = new Set(r.nameHay.split(/[^a-z0-9]+/)))); return x; };
 
+// The whole query is a dish's name: its start ("vepřo knedlo zelo"), all its words ("shepherd pie" for
+// Shepherd's pie, "buchtičky šodó") or one unusual word of it that isn't a food ("tartiflette").
+function isNamed(r, P) {
+  const ph = P.phrase, pw = ph.split(" ").filter(Boolean);
+  // Loose matches only when no word was read as a kind, cuisine or wish ("polévka" stays soups only).
+  const loose = !P.meals.size && !P.cuisines.size && !P.wishes.length && !P.methods.length && !P.not.length;
+  if (pw.length >= 2) return (ph.length >= 8 || (ph.length >= 7 && pw.every(w => w.length >= 3))) && (r.nameHay.includes(ph) || (loose && pw.every(w => w.length >= 3 && nameWords(r).has(w))));
+  return loose && pw.length === 1 && pw[0].length >= 6 && nameWords(r).has(pw[0]) && !foodOf(pw[0]);
+}
+
 // How a recipe answers the words: null when it doesn't, else { s, hits, hit: [food ids it uses] }.
 function judge(r, P, o, soft) {
+  // Asked for a dish by its name ("vepřo knedlo zelo", "bramborový salát", "keto pizza"): that's an answer,
+  // whatever the words parse to, even when the name reads like a kind or a wish. "bez …" still counts.
+  const named = isNamed(r, P);
   const kinds = new Set([...P.meals, ...P.sweet]);
-  if (kinds.size && !kinds.has(r.m)) return null;
-  // A sweet kind with no meal asked for alongside it is sweet: no focaccia for "dort".
-  if (P.mustSweet && !P.meals.size && !isSweet(r)) return null;
-  if (P.cuisines.size && !P.cuisines.has(r.c)) return null;
-  if (!P.wishes.every(w => (soft && SOFT.has(w.k)) || w.fn(r, o)) || !P.methods.every(fn => fn(r)) || !P.not.every(fn => fn(r))) return null;
+  if (!named) {
+    if (kinds.size && !kinds.has(r.m)) return null;
+    // A sweet kind with no meal asked for alongside it is sweet: no focaccia for "dort".
+    if (P.mustSweet && !P.meals.size && !isSweet(r)) return null;
+    if (P.cuisines.size && !P.cuisines.has(r.c)) return null;
+    if (!P.wishes.every(w => (soft && SOFT.has(w.k)) || w.fn(r, o)) || !P.methods.every(fn => fn(r))) return null;
+  }
+  if (!P.not.every(fn => fn(r))) return null;
   if ((P.maxT && r.t > P.maxT) || (P.maxK && r.per.kcal > P.maxK) || (P.minP && r.per.p < P.minP)) return null;
   let hits = 0, s = 0; const hit = [];
-  // Asked for a dish by its name ("vepřo knedlo zelo"): that's an answer, whatever the words parse to.
-  const named = P.phrase.includes(" ") && (P.phrase.length >= 8 || (P.phrase.length >= 7 && P.phrase.split(" ").every(w => w.length >= 3))) && r.nameHay.includes(P.phrase);
   const total = r.ings.reduce((a, g) => a + grams(g), 0) || 1;
   for (const T of P.terms) {
     const used = r.ings.filter(g => g.f && T.ids.has(g.f) && !g.opt);
@@ -468,6 +486,8 @@ function judge(r, P, o, soft) {
   if (named) s += 30;
   for (const d of P.dishes) if (inWord(r.nameHay, d.stem)) s += 12;
   if (P.bakeSweet && r.m === "baking") s += 4;
+  // "Večeře" or "oběd" means a main dish first, then soups and salads.
+  if (P.meals.size > 1 && P.meals.has("main") && r.m === "main") s += 3;
   if (o.season?.size) s += Math.min(2, r.ings.filter(g => o.season.has(g.f)).length * 0.5);
   return { s, hits, hit };
 }

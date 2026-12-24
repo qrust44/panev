@@ -76,7 +76,7 @@ const C = [
   // Situations.
   ["po tréninku", or(tag("hp"), r => r.per.p >= 28), 20], ["na hubnutí", or(tag("light"), r => r.per.kcal <= 450), 30], ["na kocovinu", meal("soup", "main"), 10], ["když jsem nemocný", meal("soup", "drink"), 10], ["na nachlazení", meal("soup", "drink"), 10], ["na piknik", r => true, 15], ["na výlet", r => true, 15], ["k filmu", meal("snack", "dessert"), 10], ["nedělní oběd", meal("main"), 10], ["romantická večeře", meal("main", "soup", "salad"), 5], ["málo práce", r => r.d <= 1, 20], ["hodně zeleniny", r => r.fvp >= 0.5 || r.vegp >= 0.5, 20], ["málo tuku", r => r.per.f <= 15, 20], ["málo cukru", r => r.per.sug <= 8, 30], ["něco na zahřátí", meal("soup", "main"), 30], ["na léto", r => true, 20], ["grilovačka", r => true, 3], ["na party", meal("snack"), 10], ["brunch", meal("breakfast"), 20], ["do školy", meal("snack", "salad", "baking"), 10],
   // Context, harder.
-  ["slaný koláč", not(meal("dessert")), 1], ["slaná snídaně bez vajec", and(meal("breakfast"), not(flag("E"))), 2], ["sladké bez cukru", r => r.per.sug <= 8, 1], ["dort k narozeninám", meal("dessert", "baking"), 3], ["moučník z jablek a skořice", and(meal("dessert", "baking"), uses("apple")), 2], ["česká klasika k obědu", and(cz("cz"), tag("classic"), meal("main", "soup", "salad")), 15], ["něco italského s houbami", and(cz("it"), flag("H")), 1], ["indické bez masa", and(cz("in"), r => r.fits.veg), 4], ["asijská polévka s nudlemi", and(meal("soup"), r => ["th", "jp", "cn", "kr", "vn", "in"].includes(r.c)), 2], ["pečené kuře s bramborami", and(usesKind("poultry"), uses(/potato/)), 1], ["smažený sýr", r => true, 1, [name(/smaz/), 1]], ["vepřo knedlo zelo", r => true, 1, [name(/vepro knedlo/), 1]], ["kuře na paprice", r => true, 1, [name(/kure na paprice/), 1]], ["mrkvový salát", meal("salad"), 1, [uses("carrot"), 1]], ["bramborová polévka", meal("soup"), 1, [uses(/potato/), 1]], ["rybí polévka", and(meal("soup"), usesKind("fish")), 1], ["houbová omáčka", flag("H"), 1], ["jablečný štrúdl", meal("dessert", "baking"), 1, [name(/zavin|strud/), 1]],
+  ["slaný koláč", not(meal("dessert")), 1], ["slaná snídaně bez vajec", and(meal("breakfast"), not(flag("E"))), 2], ["sladké bez cukru", r => r.per.sug <= 8, 1], ["dort k narozeninám", meal("dessert", "baking"), 3], ["moučník z jablek a skořice", and(meal("dessert", "baking"), uses("apple")), 2], ["česká klasika k obědu", and(cz("cz"), tag("classic"), meal("main", "soup", "salad")), 15], ["něco italského s houbami", and(cz("it"), flag("H")), 1], ["indické bez masa", and(cz("in"), r => r.fits.veg), 4], ["asijská polévka s nudlemi", and(meal("soup"), r => ["th", "jp", "cn", "kr", "vn", "in"].includes(r.c)), 2], ["pečené kuře s bramborami", and(usesKind("poultry"), uses(/potato/)), 1], ["smažený sýr", r => true, 1, [name(/smaz/), 1]], ["vepřo knedlo zelo", r => true, 1, [name(/vepro knedlo/), 1]], ["kuře na paprice", r => true, 1, [name(/kure na paprice/), 1]], ["mrkvový salát", or(meal("salad"), name(/mrkvovy salat/)), 1, [uses("carrot"), 1]], ["bramborová polévka", meal("soup"), 1, [uses(/potato/), 1]], ["rybí polévka", and(meal("soup"), usesKind("fish")), 1], ["houbová omáčka", flag("H"), 1], ["jablečný štrúdl", meal("dessert", "baking"), 1, [name(/zavin|strud/), 1]],
   // English, harder.
   ["something quick without meat", and(r => r.t <= 30, r => r.fits.veg), 20], ["healthy breakfast", meal("breakfast"), 5], ["chocolate dessert", and(meal("dessert", "baking"), uses(/chocolate|cocoa/)), 5], ["spicy noodles", flag("X"), 2], ["fish for dinner", and(usesKind("fish"), meal("main", "soup", "salad")), 5], ["gluten free cake", and(not(flag("G")), meal("dessert", "baking")), 1], ["fastest lunch", meal("main", "soup", "salad"), 10, [(r) => r.t <= 15, 3]],
   // Synonyms, slang and English, with typos.
@@ -101,7 +101,8 @@ const C = [
   ["chimney cake", name(/kurtos/), 1], ["trdlo", name(/kurtos/), 1], ["chipsy", name(/chips|hranol|fries/), 3], ["kale chips", name(/kaderav|kale/), 1], ["zapékané zelí", uses(/cabbage|sauerkraut/), 1], ["bun cha", r => true, 1, [name(/bun cha/), 1]],
   ["com tam", r => true, 1, [name(/com tam/), 1]], ["vánoční kapr", uses("carp"), 2], ["rumové kuličky", r => true, 1, [name(/rumove kulicky/), 1]], ["kešu kuře", and(uses("cashews"), usesKind("poultry")), 1], ["tažín", name(/tagin|tazin/), 1],
   ["hlíva", uses("oyster_mushrooms"), 2], ["višňová polévka", meal("soup"), 1], ["kachna kari", uses("duck"), 1], ["fish cakes", r => true, 1, [name(/tod man/), 1]], ["mug cake", r => true, 1, [name(/mug cake|hrnk/), 1]],
-  ["švestkové knedlíky", uses("plums"), 1, [name(/svestk/), 1]], ["makový koláč", uses("poppy"), 2], ["korejská žebra", cz("kr"), 1], ["knedlíčky čínské", cz("cn"), 1], ["samgyetang", name(/samgyetang/), 1], ["polenta", uses("cornmeal"), 2],
+  ["švestkové knedlíky", uses("plums"), 1, [name(/svestk/), 1]], ["makový koláč", uses("poppy"), 2], ["korejská žebra", cz("kr"), 1], ["bramborový salát", r => true, 1, [name(/bramborovy salat/), 1]], ["smoothie bowl", r => true, 1, [name(/smoothie bowl/), 1]], ["quiche lorraine", r => true, 1, [name(/quiche/), 1]], ["keto pizza", r => true, 1, [name(/keto pizza/), 1]],
+  ["gzapacho", name(/gazpacho/), 1], ["mxnestrone", name(/minestrone/), 1], ["kuajda", meal("soup"), 1, [name(/kulajda/), 2]], ["vepor knedlo", r => true, 1, [name(/vepro knedlo/), 1]], ["kulajda bez hub", not(flag("H")), 0], ["knedlíčky čínské", cz("cn"), 1], ["samgyetang", name(/samgyetang/), 1], ["polenta", uses("cornmeal"), 2],
 ];
 // Trying to break it: garbage, huge input, odd characters. Nothing may throw, and each query must be fast.
 const BREAK = ["", " ", "   ,,, ;;; ", "🍕🍔🌮", "∑∂ƒ©˙∆˚¬", "a".repeat(5000), "bez ".repeat(200), "kuře ".repeat(300), "<script>alert(1)</script>", "${7*7}", "{{constructor}}", "__proto__", "constructor", "toString",
@@ -180,5 +181,28 @@ shown.forEach(x => console.log(x));
 console.log(`${combos} random combinations in ${Date.now() - t0} ms: ${combos - empty} with answers (${partials} partial), ${empty} with none, ${cfail} broke a rule`);
 n++; if (cfail) fail++;
 n++; if (BRK[0] || BRK[1] > 300) { fail++; console.log(`✗ break: ${BRK[0]} threw, slowest ${BRK[1]} ms`); } else console.log(`${BREAK.length} attempts to break it: none threw, slowest ${BRK[1]} ms`);
+// Every recipe by the first two words of its name, in both languages, as written and with one typo
+// (a letter dropped, two swapped or one wrong): the recipe must be in the first ten.
+{
+  const nrm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  let seed = 7; const rnd = k => (seed = (seed * 1103515245 + 12345) % 2147483648) % k;
+  const typo = w => { if (w.length < 5) return w; const i = 1 + rnd(w.length - 2), k = rnd(3);
+    return k === 0 ? w.slice(0, i) + w.slice(i + 1) : k === 1 ? w.slice(0, i) + w[i + 1] + w[i] + w.slice(i + 2) : w.slice(0, i) + "x" + w.slice(i + 1); };
+  let all = 0, ok = 0, okT = 0; const miss = [];
+  for (const r of LIB) for (const lang of [0, 1]) {
+    const words = nrm(r.n[lang]).replace(/\(.*$/, "").split(/[^a-z]+/).filter(w => w.length > 2).slice(0, 2);
+    if (!words.length) continue;
+    all++;
+    const top = q => findRecipes(LIB, q).list.slice(0, 10).some(x => x.r.id === r.id);
+    if (top(words.join(" "))) ok++; else miss.push(words.join(" ") + " → " + r.id);
+    const qt = [typo(words[0]), ...words.slice(1)].join(" ");
+    if (top(qt)) okT++; else if (V) miss.push(qt + " → " + r.id);
+  }
+  // Generic two-word starts ("hot and", "oven baked") can't all win, so the bar is a share.
+  const pass = ok / all >= 0.98 && okT / all >= 0.93;
+  n++; if (!pass) fail++;
+  console.log(`${pass ? "" : "✗ "}names: ${ok} of ${all} found as written, ${okT} with a typo`);
+  if (V || !pass) miss.slice(0, 40).forEach(x => console.log("  ✗", x));
+}
 console.log(fail ? `${fail} of ${n} FAILED` : `ALL OK (${n} queries)`);
 process.exit(fail ? 1 : 0);
