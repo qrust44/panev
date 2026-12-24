@@ -727,3 +727,48 @@ body.feel .tgl i{transition:transform .22s cubic-bezier(.2,1.5,.4,1),background-
 .spalt{display:flex;align-items:center;gap:6px;margin:-4px 0 10px 34px;font-size:14px;color:var(--mut);background:none;border:1px dashed var(--rule);padding:6px 10px;text-align:left}
 .spalt svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;flex:none}
 .spalt[aria-pressed=true]{background:var(--ink);color:var(--bg);border-style:solid}.spalt[aria-pressed=true] svg{transform:rotate(45deg)}
+
+/* Clearer screens (1.16): three kinds of surface instead of two (ground, cast-iron panels, flour-paper pages),
+   one bright main button per screen, section titles underlined in paprika, the open tab as a filled block. */
+.sech h2,.stepsec>h2,.card.mine>h2,.setgrp>h2{display:inline-block;padding-bottom:3px;border-bottom:3px solid var(--mark);justify-self:start}
+.nav a svg{width:52px;height:28px;padding:3px 15px;transition:background-color .18s,color .18s}
+.steps .n{color:var(--markt)}
+.ings .am,.ing .am{font-weight:600}
+:root[data-look=dark] .detail section.ingsec,:root[data-look=dark] .detail section.stepsec,:root[data-look=dark] .shop .sgrp{--ink:#1F1A17;--mut:#4F4741;--faint:#6E625A;--line:#E2D5C3;--rule:#1F1A17;--soft:#EFE4D3;--btn:#1F1A17;--btnt:#F7F1E8;--mark:#E4572E;--markt:#B5401C;--hot:#E4572E;--hott:#1F1A17;--hole:#F7F1E8;--bg:#F7F1E8;background:#F7F1E8;color:#1F1A17;padding:16px}
+:root[data-look=dark] .detail .ingsec .chk,:root[data-look=dark] .detail .stepsec .chk{border-color:#1F1A17}
+:root[data-look=dark] .btn.pap{background:#FFF8EC;border-color:#FFF8EC;color:#1F1A17}
+:root[data-look=dark] .detail section.tip:not(.hot) p,:root[data-look=dark] .detail section.tip:not(.hot) b{color:#1F1A17}
+:root[data-look=dark] .detail section.tip:not(.hot){background:#E4572E;color:#1F1A17;border-left:0;--mut:#1F1A17;--markt:#1F1A17;--ink:#1F1A17}
+:root[data-look=dark] .hcard{background:#F7F1E8;color:#1F1A17;padding-bottom:10px;--mut:#4F4741}
+:root[data-look=dark] .hcard>b,:root[data-look=dark] .hcard>small{padding:0 10px}
+:root[data-look=dark] .hcard .tile.big{--mut:#D8CEC4}
+:root[data-look=dark] .hcard .tile.big b{color:#F7F1E8}
+:root[data-look=dark] .nav a.on svg{background:#F7F1E8;color:#1F1A17}
+@media(prefers-color-scheme:dark){
+:root:not([data-look=light]) .detail section.ingsec,:root:not([data-look=light]) .detail section.stepsec,:root:not([data-look=light]) .shop .sgrp{--ink:#1F1A17;--mut:#4F4741;--faint:#6E625A;--line:#E2D5C3;--rule:#1F1A17;--soft:#EFE4D3;--btn:#1F1A17;--btnt:#F7F1E8;--mark:#E4572E;--markt:#B5401C;--hot:#E4572E;--hott:#1F1A17;--hole:#F7F1E8;--bg:#F7F1E8;background:#F7F1E8;color:#1F1A17;padding:16px}
+:root:not([data-look=light]) .detail .ingsec .chk,:root:not([data-look=light]) .detail .stepsec .chk{border-color:#1F1A17}
+:root:not([data-look=light]) .btn.pap{background:#FFF8EC;border-color:#FFF8EC;color:#1F1A17}
+:root:not([data-look=light]) .detail section.tip:not(.hot) p,:root:not([data-look=light]) .detail section.tip:not(.hot) b{color:#1F1A17}
+:root:not([data-look=light]) .detail section.tip:not(.hot){background:#E4572E;color:#1F1A17;border-left:0;--mut:#1F1A17;--markt:#1F1A17;--ink:#1F1A17}
+:root:not([data-look=light]) .hcard{background:#F7F1E8;color:#1F1A17;padding-bottom:10px;--mut:#4F4741}
+:root:not([data-look=light]) .hcard>b,:root:not([data-look=light]) .hcard>small{padding:0 10px}
+:root:not([data-look=light]) .hcard .tile.big{--mut:#D8CEC4}
+:root:not([data-look=light]) .hcard .tile.big b{color:#F7F1E8}
+:root:not([data-look=light]) .nav a.on svg{background:#F7F1E8;color:#1F1A17}
+}
+:root[data-look=light] .card.nut,:root[data-look=light] .detail section.tip,:root[data-look=light] .detail .card.mine,:root[data-look=light] .setgrp{background:#F7F1E8;border:0;padding:16px;--line:#E2D5C3;--soft:#EFE4D3}
+:root[data-look=light] .detail section.tip{border-left:3px solid #E4572E}
+:root[data-look=light] .nav a.on svg{background:#1F1A17;color:#FFFFFF}
+:root[data-look=light] .hcard .tile.big{background:#1F1A17}
+:root[data-look=light] .hcard .tile.big b{color:#F7F1E8}
+:root[data-look=light] .hcard .tile.big i{color:#D8CEC4}
+:root[data-look=light] .hcard .tile.big::after{--pan:#E4572E}
+@media(prefers-color-scheme:light){
+:root:not([data-look=dark]) .card.nut,:root:not([data-look=dark]) .detail section.tip,:root:not([data-look=dark]) .detail .card.mine,:root:not([data-look=dark]) .setgrp{background:#F7F1E8;border:0;padding:16px;--line:#E2D5C3;--soft:#EFE4D3}
+:root:not([data-look=dark]) .detail section.tip{border-left:3px solid #E4572E}
+:root:not([data-look=dark]) .nav a.on svg{background:#1F1A17;color:#FFFFFF}
+:root:not([data-look=dark]) .hcard .tile.big{background:#1F1A17}
+:root:not([data-look=dark]) .hcard .tile.big b{color:#F7F1E8}
+:root:not([data-look=dark]) .hcard .tile.big i{color:#D8CEC4}
+:root:not([data-look=dark]) .hcard .tile.big::after{--pan:#E4572E}
+}

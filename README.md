@@ -299,11 +299,20 @@ Dva vzhledy (proměnné v `app.css`, `:root` a `[data-look=dark]`):
 
 Režim vaření je vždycky Litina se žlutou minutkou.
 
+**Tři druhy ploch, ať nic nesplývá** (od 1.16.0). Každá obrazovka má podklad, plochy a stránky, a každá z nich jinou barvu:
+- **tmavý vzhled:** podklad je tmavá Paprika. Na Litině leží výživa, hodnocení, nastavení, hledání a Recept dne. **Suroviny a postup receptu** a nákupní seznam jsou světlé „stránky z kuchařky“ v barvě Mouka s textem Litina a paprikovými čísly kroků. Tip je jasná Paprika s textem Litina. Kartičky receptů na úvodní stránce mají číslo na Litině a název na Mouce.
+- **světlý vzhled:** podklad je bílý. Výživa, tip, hodnocení a skupiny nastavení jsou na Mouce (tip s paprikovou čárou vlevo). Kartičky receptů mají číslo na Litině.
+- **Jedno hlavní tlačítko na obrazovce:** „Začít vařit“ je ve světlém vzhledu Paprika, ve tmavém Bílek. Ostatní tlačítka jsou jen obrys.
+- **Nadpisy sekcí** (Suroviny, Postup, Tvoje hodnocení, skupiny v Nastavení) mají pod sebou krátkou paprikovou čáru, množství surovin jsou tučně.
+- **Otevřená karta ve spodní liště** má ikonu v plném obdélníku (Mouka na Litině, ve světlém Litina na bílé), ne jen proužek nad ní.
+
+Pravidla jsou na konci `app.css` pod komentářem „Clearer screens“.
+
 Design jako **tištěná kuchařka**: ostré rohy, tenké linky místo stínů, čísla receptů „No. 001“, kurzívní číslice kroků, jediné písmo Fraunces na všechno (nadpisy, text, tlačítka, čísla), s malými písmeny jako v knize, popisky kurzívou a množství se stejně širokými číslicemi (`tabular-nums`). Žádné drobné verzálky ani strojopis. Písmo je v `fonts/`. Proměnná `--mono` v `app.css` zůstala jen jako název role (čísla a množství) a ukazuje taky na Fraunces. Záměrně jiný jazyk než Sousto, aby obě aplikace nevypadaly jako ze stejné dílny.
 
 Žádná zelená. Tón: kamarád v kuchyni.
 
-**Logo** je slovo **„panev“**, ve kterém je **„p“ pánev při pohledu shora**: kruh je okraj litinové pánve, nožička „p“ je rukojeť (skloněná jako kurzíva, s dírkou na pověšení) a v pánvi je volské oko (bílek barvy písma, žloutek `#FFC23A`). Za ním „anev“ kurzívou Fraunces (tučná, opsz 144, SOFT 50, WONK 1), převedené na křivky, takže nezávisí na písmu. V aplikaci má logo barvu podle vzhledu (`--logo`), žloutek je vždycky `#FFC23A`. Ikona aplikace je krémová pánev-„p“ s volským okem na Litině (zaoblený čtverec; maskovatelná verze je menší, aby se vešla do kruhu). Zdroj je `brand/logo.json` (část `pan`: rukojeť, okraj, bílek, žloutek). Z něj vychází `node tools/make-icons.cjs` (všechny ikony a `brand/*.svg`), `LOGO()` a `PANMARK()` v `js/core.js` i úvodní animace v `index.html`.
+**Logo** je slovo **„panev“**, ve kterém je **„p“ pánev při pohledu shora**: kruh je okraj litinové pánve, nožička „p“ je rukojeť (skloněná jako kurzíva, s dírkou na pověšení; okraj i rukojeť jsou od 1.16.0 silnější, okraj 165 a rukojeť 168 jednotek, aby pánev vedle tučných „anev“ nevypadala hubeně) a v pánvi je volské oko (bílek barvy písma, žloutek `#FFC23A`). Za ním „anev“ kurzívou Fraunces (tučná, opsz 144, SOFT 50, WONK 1), převedené na křivky, takže nezávisí na písmu. V aplikaci má logo barvu podle vzhledu (`--logo`), žloutek je vždycky `#FFC23A`. Ikona aplikace je krémová pánev-„p“ s volským okem na Litině (zaoblený čtverec; maskovatelná verze je menší, aby se vešla do kruhu). Zdroj je `brand/logo.json` (část `pan`: rukojeť, okraj, bílek, žloutek). Z něj vychází `node tools/make-icons.cjs` (všechny ikony a `brand/*.svg`), `LOGO()` a `PANMARK()` v `js/core.js` i úvodní animace v `index.html`.
 
 ## Vývoj a testy
 
