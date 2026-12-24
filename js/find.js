@@ -35,7 +35,7 @@ const MEALS = [
 ];
 // Dishes by name. [words, name pattern, kind of dish when nothing savoury is asked for, label]
 const DISHES = [
-  [["dort", "torta", "torte", "cake", "cheesecake", "brownie", "medovnik", "sachr", "pavlov"], /dort|cake|brownie|torte|torta|sachr|medovnik|pavlov|bublanin|babovk/, SWEET_M, "fx_cake"],
+  [["dort", "torta", "torte", "cake", "cheesecake", "brownie", "medovnik", "sachr", "pavlov", "muffin", "cupcake", "mufin"], /dort|cake|brownie|torte|torta|sachr|medovnik|pavlov|bublanin|babovk|muffin/, SWEET_M, "fx_cake"],
   [["kolac", "pie", "tart", "frgal", "quiche", "crumble", "strudl", "zavin", "clafout"], /kolac|pie|tart|frgal|quiche|crumble|strudl|zavin|clafout|galett|tatin/, SWEET_M, "fx_pie"],
   [["buchty", "buchet", "buchtic", "buchta", "kynut", "koblih", "donut", "vanock", "babovk", "bublanin"], /buch|kynut|koblih|donut|vanock|babovk|bublanin|skolek|kolac/, SWEET_M, "fx_bun"],
   [["susenk", "cookie", "cukrov", "rohlick", "pernik", "linecke", "kokosk", "biscuit"], /susenk|cookie|cukrov|rohlick|pernik|linec|kokosk|biscuit|shortbread|makron/, SWEET_M, "fx_cookie"],
@@ -43,7 +43,8 @@ const DISHES = [
   [["kase", "kasi", "porridge", "oatmeal", "ovesn", "granol", "musli", "muesli", "overnight"], /kase|porridge|oat|ovesn|granol|musli|muesli|chia/, null, "fx_porridge"],
   [["knedl", "dumpling", "gyoz", "pierog", "halusk", "noky", "gnocch", "ravioli", "tascic", "pelmen", "wonton"], /knedl|dumpling|gyoz|pierog|halusk|noky|gnocch|raviol|tascic|pelmen|wonton/, null, "fx_dumpling"],
   [["pizz", "focacc", "flatbread", "placka", "placky", "langos", "lahmacun"], /pizz|focacc|plack|langos|lahmacun|flatbread|naan|pita/, null, "fx_flatbread"],
-  [["burger", "hamburger", "sendvic", "sandwich", "toast", "bageta", "baget", "chlebic", "wrap", "obloz"], /burger|sendvic|sandwich|toast|baget|chlebic|wrap|bocadill|banh mi/, null, "fx_sandwich"],
+  [["burger", "hamburg", "cheeseburg"], /burger/, null, "fx_burger"],
+  [["sendvic", "sandwich", "toast", "bageta", "baget", "chlebic", "wrap", "obloz"], /burger|sendvic|sandwich|toast|baget|chlebic|wrap|bocadill|banh mi|cheesesteak|sloppy/, null, "fx_sandwich"],
   [["taco", "tacos", "burrito", "quesadill", "tortill", "nacho", "enchilad", "fajit"], /taco|burrito|quesadill|tortill|nacho|enchilad|fajit/, null, "fx_taco"],
   [["rizot", "risott", "pilaf", "pilav", "paell", "biryan"], /rizot|risott|pilaf|pilav|paell|biryan|arroz|jambalaya/, null, "fx_risotto"],
   [["kari", "curry", "dhal", "masala", "korma", "vindaloo", "tikka"], /kari|curry|dal |dal$|dhal|masala|korma|vindaloo|tikka|rendang|massaman/, null, "fx_curry"],
@@ -52,13 +53,18 @@ const DISHES = [
   [["naky", "zapek", "zapecen", "gratin", "lasagn", "musak", "moussak", "casserole", "pastitsio", "shepherd", "zemlovk", "fleck"], /naky|zapek|zapec|gratin|lasagn|musak|moussak|casserol|pastitsio|shepherd|zemlovk|fleck|cannellon|parmigian/, null, "fx_bake"],
   [["rizek", "rizk", "schnitzel", "smazak", "cordon", "kiev", "milanese", "tonkats", "katsu"], /rizek|schnitzel|smaz|cordon|kiev|milanes|tonkats|katsu|parizsk/, null, "fx_schnitzel"],
   [["steak", "biftek", "roastbeef", "pecinka", "bucek", "koleno", "zebra", "zebirk", "ribs"], /steak|biftek|roastbeef|pecen|pecink|roast|bucek|koleno|zebr|ribs/, null, "fx_roast"],
-  [["karbanat", "fasirk", "meatball", "kofta", "kofte", "kotlet", "polpett", "cevap", "sekan", "meatloaf", "kebab"], /karban|fasirk|meatball|kofta|kofte|kotlet|polpett|cevap|sekan|meatloaf|kebab|keft/, null, "fx_meatball"],
+  [["karbanat", "fasirk", "meatball", "kofta", "kofte", "kotlet", "polpett", "cevap", "sekan", "meatloaf"], /karban|fasirk|meatball|kofta|kofte|kotlet|polpett|cevap|sekan|meatloaf|keft/, null, "fx_meatball"],
   [["chleb", "chleba", "bread", "peciv", "bagel", "rohlik", "houska", "bulk", "brioch", "loaf"], /chleb|bread|peciv|bagel|rohlik|housk|bulk|brioch|loaf|focacc|vanock|scone|pagac/, ["baking"], "fx_bread"],
   [["hummus", "guacamol", "salsa", "tzatzik", "pesto", "dresink", "dressing"], /hummus|guacamol|salsa|tzatzik|baba gan|pesto|dresink|dressing|aioli|mutabal/, null, "fx_dip"],
   [["wok", "stirfry", "chow", "yakisob"], /wok|stir|pad |chow mein|lo mein|yakisob|kung pao|japchae/, null, "fx_wok"],
-  [["ramen", "pho", "udon", "soba", "laksa"], /ramen|pho |pho$|udon|soba|laksa|noodle soup|tom yum|tom kha/, null, "fx_ramen"],
+  [["ramen", "pho", "udon", "soba", "laksa"], /ramen|pho |pho$|(^| )udon|soba|laksa|noodle soup|tom yum|tom kha|bun bo|nudlova polevka/, null, "fx_ramen"],
   [["bowl", "poke", "buddha", "bibimbap"], /bowl|poke|buddha|bibimbap|misa/, null, "fx_bowl"],
-  [["omelet", "michan", "hemenex", "shakshuk", "frittat", "benedikt", "benedict", "scrambled"], /vejce|vajic|omelet|michan|hemenex|shakshuk|frittat|benedi|scrambl|huevos/, null, "fx_eggs"],
+  [["kebab", "gyros", "doner", "shawarm", "souvlak", "adana", "suvlak"], /kebab|gyros|doner|shawarm|souvlak|adana|kofta/, null, "fx_kebab"],
+  [["sushi", "suši", "maki", "onigiri", "gimbap", "kimbap"], /sushi|onigiri|poke|gimbap|maki/, null, "fx_sushi"],
+  [["caj", "caje", "caji", "cajik", "cajicek", "tea", "teas", "chai"], /caj|tea|chai|matcha|sujeong/, ["drink"], "fx_tea"],
+  [["hranolk", "hranolek", "fries", "frites", "hranulky", "chips", "chipsy", "cipsy", "crisps"], /hranol|fries|frites|chips|chipsy|crisps/, null, "fx_fries"],
+  [["zavitk", "zavitek", "springroll", "rolky", "rolka"], /zavit|cuon|cha gio|gimbap|rolk/, null, "fx_rolls"],
+  [["omelet", "omelette", "omlet", "michan", "hemenex", "shakshuk", "frittat", "benedikt", "benedict", "scrambled"], /vejce|vajic|omelet|michan|hemenex|shakshuk|frittat|benedi|scrambl|huevos/, null, "fx_eggs"],
   [["krem", "kremov", "creamy"], /krem|cream/, null, "fx_cream"],
   [["zmrzlin", "sorbet", "nanuk", "parfait", "semifredd"], /zmrzlin|ice cream|sorbet|nanuk|parfait|semifredd|granit/, SWEET_M, "fx_ice"],
   [["mousse", "panna", "brule", "flan", "tiramis", "trifle", "posset"], /pena|mousse|panna|brul|flan|tiramis|trifle|posset|pudink|pudding/, SWEET_M, "fx_mousse"],
@@ -70,7 +76,7 @@ const CUISINES = [
   [["cinsk", "chinese"], ["cn"], "c_cn"], [["korejsk", "korean"], ["kr"], "c_kr"], [["vietnam"], ["vn"], "c_vn"], [["reck", "greek"], ["gr"], "c_gr"],
   [["spanel", "spanish"], ["es"], "c_es"], [["madar", "hungar", "uhersk"], ["hu"], "c_hu"], [["britsk", "anglick", "english", "british", "skotsk", "irsk"], ["uk"], "c_uk"],
   [["americk", "american", "usa"], ["us"], "c_us"], [["asijsk", "asian", "orient"], ["th", "jp", "cn", "kr", "vn", "in"], "fx_asian"],
-  [["stredomor", "mediterr"], ["it", "gr", "es", "me", "fr"], "fx_med"], [["arabsk", "libanon", "turec", "turk", "marock", "izrael", "persk", "iran", "blizkovychod", "levant"], ["me"], "c_me"],
+  [["stredomor", "mediterr"], ["it", "gr", "es", "me", "fr"], "fx_med"], [["arabsk", "libanon", "turec", "turkis", "turkey cuisine", "marock", "izrael", "persk", "iran", "blizkovychod", "levant"], ["me"], "c_me"],
   [["svetov", "international", "exotick", "exotic"], ["int", "th", "jp", "cn", "kr", "vn", "in", "mx", "me"], "fx_world"],
 ];
 // Wishes: what a dish must be. [words, test, label]
@@ -167,7 +173,7 @@ const stem = w => w.length > 5 ? w.slice(0, w.length - 2) : w.length > 3 ? w.sli
 const GROUPS = [
   [["houb", "mushroom", "hrib", "hrib"], f => f.flags.includes("H"), true],
   [["ryb", "fish"], f => f.kind === "fish", true],
-  [["morsk", "seafood", "plody"], f => f.kind === "sea" || f.flags.includes("C"), true],
+  [["morsk", "seafood", "plody"], f => f.kind === "sea", true],
   [["maso", "masa", "masem", "masu", "meat", "masit"], f => MEAT.includes(f.kind), true],
   [["drub", "poultry"], f => f.kind === "poultry", true],
   [["ovoce", "ovocn", "fruit"], f => f.kind === "fruit", false],
@@ -176,6 +182,7 @@ const GROUPS = [
   [["syr", "cheese"], f => /syr|cheese|parmaz|mozzar|eidam|cheddar|feta|hermelin|gorgonz|ricott|mascarp|halloum|niva|gouda|brie|camembert|pecorin|grana|emental|tvaruz/.test(norm(f.cs + " " + f.en)), true],
   [["kure", "kuret", "kurec", "chicken"], f => /^chicken/.test(f.id) && !/stock/.test(f.id), true],
   [["vepr", "pork"], f => f.kind === "pork", true],
+  [["zeli", "zelim", "zelny", "zelne", "cabbage"], f => /cabbage|sauerkraut/.test(f.id), true],
   [["hovez", "beef"], f => f.kind === "beef" && !/stock|bones/.test(f.id), true],
   [["jehn", "lamb", "skopov", "mutton"], f => f.kind === "lamb", true],
   [["testovin", "pasta", "spaget", "nudl", "noodle"], f => /pasta|spaghetti|noodle|tagliat|penne|lasagn|macaroni|gnocchi|udon|soba|ramen/.test(f.id), true],
@@ -199,6 +206,8 @@ function foodOf(w) {
   const tries = [];
   if (SYN[w]) tries.push(SYN[w]);
   tries.push(w);
+  // English: "lentil" for lentils, "tomatoes" for tomato.
+  if (/^[a-z]+$/.test(w) && w.length >= 4) tries.push(w + "s", w.replace(/(es|s)$/, ""));
   let b = w.replace(/(oveho|ovych|ovymi|ovym|ovou|ovem|ovy|ova|ove|ovi)$/, "");
   if (b !== w && b.length >= 2) tries.push(b, b + "y", b + "a", b + "e", b + "i", b.replace(/(.)$/, "e$1"), b.replace(/c$/, "k") + "a");
   b = w.replace(/(ecneho|ecnych|ecnou|ecnym|ecny|ecna|ecne)$/, "");
@@ -257,6 +266,29 @@ function fixTypo(w) {
   return out;
 }
 
+// Everyday words, slang and other languages for words Panev knows another way. Whole phrases first.
+const PHRASES = [
+  [/ katsu ?don /g, " katsudon "], [/ (tt?[eo]{1,2}k ?b[oa]kk?i|topokki|toppokki) /g, " tteokbokki "], [/ chimney cakes? /g, " trdlo "], [/ trdelnik /g, " trdlo "],
+  [/ (sladke|sladkych|sladkymi) (brambory|brambor|bramborami) /g, " bataty "], [/ sweet potato(es)? /g, " bataty "],
+  [/ (kysele|kyselym|kyseleho) zeli /g, " kysane zeli "], [/ (mlete|mleteho|mletym|mletou) (maso|masa|masem) /g, " mlete "],
+  [/ (ground|minced) (meat|beef|pork) /g, (m, a, b) => b === "meat" ? " mlete " : " mlete " + (b === "beef" ? "hovezi" : "veprove") + " "],
+  [/ hot chocolate /g, " horka cokolada piti "], [/ (horka|horkou|teplou|tepla) (cokolada|cokoladu|cokolady) /g, " cokolada piti "], [/ hot dogs? /g, " parky "], [/ iced tea /g, " ledovy caj "], [/ spring rolls? /g, " zavitky "],
+  [/ fish (and|n) chips /g, " fish chips hranolky "], [/ mac (and|n) cheese /g, " mac cheese "], [/ ice cream /g, " zmrzlina "],
+  [/ pork chops? /g, " veprovy steak "], [/ lamb chops? /g, " jehneci kotlety "], [/ (vepr\w*|veprov\w*) kotlet\w* /g, " veprovy steak "], [/ ohnivy /g, " palive "],
+];
+const WORDS = {
+  hamburgery: "hamburger", hamburgeru: "hamburger", smazak: "smazeny syr", smazaka: "smazeny syr", smazaky: "smazeny syr", soop: "soup", sup: "soup", supe: "soup", soupe: "soup",
+  eggplant: "lilek", eggplants: "lilek", garbanzo: "cizrna", garbanzos: "cizrna", arugula: "rukola", cukina: "cuketa", cukiny: "cuketa",
+  strawberry: "jahody", stawberry: "jahody", strawbery: "jahody", limca: "limonada", limco: "limonadu", limonadka: "limonada", milkshake: "shake",
+  prsicka: "prsa", prsicko: "prsa", stehynka: "stehna", stehynko: "stehna", kridylka: "kridla", kridylko: "kridla",
+  sausages: "sausage", nuggets: "rizek", nugety: "rizek", nugetky: "rizek", chops: "steak", chop: "steak",
+  dal: "cocka", daal: "cocka", dhal: "cocka", lentil: "lentils", yoghurt: "jogurt", yogurt: "jogurt", turkey: "kruti", krocan: "kruti", krocana: "kruti", morka: "kruti",
+  squid: "morske", calamari: "morske", kalamar: "morske", kalamary: "morske", chobotnice: "morske", octopus: "morske", krab: "morske", kraby: "morske", crab: "morske", humr: "morske", lobster: "morske", ustrice: "morske", oysters: "morske",
+  tempeh: "tofu", seitan: "tofu", tofuu: "tofu",
+  hot: "palive", spicy: "palive", ostre: "palive", ostry: "palive", ostra: "palive", ostreho: "palive", pikantni: "palive", pikant: "palive",
+  mnam: "", mnamka: "", dobrota: "", dobrotu: "", dobroty: "", fajn: "", super: "", vyborne: "", vyborny: "", chutne: "", chutny: "", tasty: "", yummy: "", delicious: "",
+};
+
 // Numbers written as words, for "za dvacet minut", "do půl hodiny".
 const NUMW = { peti: 5, deseti: 10, patnacti: 15, dvaceti: 20, triceti: 30, ctyriceti: 40, padesati: 50, sedesati: 60, pet: 5, deset: 10, patnact: 15, dvacet: 20, petadvacet: 25, tricet: 30, ctyricet: 40, padesat: 50, sedesat: 60, devadesat: 90, ten: 10, fifteen: 15, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60 };
 const NEG = /^(bez|without|nechci|nechces|nejim|nejime|nesmim|nesnasim|nemuzu|krome|except|zadne|zadny|zadna|zadnou|ani|nemam rad|nemam rada|alergie na|alergicky na|alergicka na|no|not)$/;
@@ -291,6 +323,9 @@ function kin(f, w) {
 // What the words ask for, and what Panev understood ("said": [[label key, params]]).
 export function parseFind(q) {
   let s = " " + norm(String(q || "").slice(0, 300).replace(/[,;+&]/g, " zz ")).replace(/[^\p{L}\d ]+/gu, " ").replace(/\s+/g, " ").trim() + " ";
+  for (const [re, to] of PHRASES) s = s.replace(re, to);
+  s = " " + s.trim().split(" ").map(w => WORDS[w] ?? w).filter(Boolean).join(" ") + " ";
+  const mapped = s.replace(/ zz /g, " ").trim();
   const P = { meals: new Set(), sweet: new Set(), dishes: [], cuisines: new Set(), wishes: [], methods: [], terms: [], not: [], maxT: 0, maxK: 0, minP: 0, said: [], sort: "" };
   const say = (k, o) => { if (!P.said.some(([a, b]) => a === k && JSON.stringify(b) === JSON.stringify(o))) P.said.push([k, o]); };
   const wish = (fn, k) => { P.wishes.push({ fn, k }); say(k); };
@@ -370,7 +405,7 @@ export function parseFind(q) {
       // Nothing known: a small typo of something known gets a second go.
       if (!f && !g && pass === 0) { const fx = fixTypo(w); if (fx) { w = fx; continue; } }
       if (useTwo) i++;
-      const ids = g ? new Set(Object.values(FOODS).filter(g[1]).map(x => x.id)) : f ? kin(f, w) : new Set();
+      const ids = g ? new Set(Object.values(FOODS).filter(g[1]).map(x => x.id)) : f ? (useTwo ? new Set([f.id]) : kin(f, w)) : new Set();
       P.terms.push({ w, ids, group: !!g, stem: useTwo ? "\u0000" : stem(w), savoury: g ? g[2] : !!f && savoury(f) });
       say(f || g ? "fx_food" : "fx_word", { x: f ? f.id : w });
       break;
@@ -382,7 +417,7 @@ export function parseFind(q) {
   for (const d of P.dishes) if (d.meals && !salty) { d.meals.forEach(x => P.sweet.add(x)); if (d.meals === SWEET_M) P.mustSweet = true; }
   // Every word also counts a little when it's in a dish's name ("svíčková" is Svíčková first).
   P.words = ws.map(stem).filter(x => x.length >= 3);
-  P.phrase = norm(String(q || "")).replace(/[^\p{L}\d ]+/gu, " ").replace(/\s+/g, " ").trim();
+  P.phrase = mapped;
   P.salty = salty;
   P.asked = !!(P.meals.size || P.sweet.size || P.dishes.length || P.cuisines.size || P.wishes.length || P.methods.length || P.terms.length || P.not.length || P.maxT || P.maxK || P.minP || P.sort);
   return P;
@@ -390,6 +425,9 @@ export function parseFind(q) {
 
 // A stem at the start of a word ("kur" in "kuřecí", not in "kukuřičný").
 const inWord = (hay, st) => { const i = hay.indexOf(st); return i === 0 || (i > 0 && (hay.indexOf(" " + st) >= 0 || hay.indexOf("(" + st) >= 0)); };
+
+const NW = new WeakMap();
+const nameWords = r => { let x = NW.get(r); if (!x) NW.set(r, (x = new Set(r.nameHay.split(/[^a-z0-9]+/)))); return x; };
 
 // How a recipe answers the words: null when it doesn't, else { s, hits, hit: [food ids it uses] }.
 function judge(r, P, o, soft) {
@@ -402,7 +440,7 @@ function judge(r, P, o, soft) {
   if ((P.maxT && r.t > P.maxT) || (P.maxK && r.per.kcal > P.maxK) || (P.minP && r.per.p < P.minP)) return null;
   let hits = 0, s = 0; const hit = [];
   // Asked for a dish by its name ("vepřo knedlo zelo"): that's an answer, whatever the words parse to.
-  const named = P.phrase.includes(" ") && P.phrase.length >= 8 && r.nameHay.includes(P.phrase);
+  const named = P.phrase.includes(" ") && (P.phrase.length >= 8 || (P.phrase.length >= 7 && P.phrase.split(" ").every(w => w.length >= 3))) && r.nameHay.includes(P.phrase);
   const total = r.ings.reduce((a, g) => a + grams(g), 0) || 1;
   for (const T of P.terms) {
     const used = r.ings.filter(g => g.f && T.ids.has(g.f) && !g.opt);
@@ -413,7 +451,8 @@ function judge(r, P, o, soft) {
       s += 10 + Math.min(4, share * 12);
     // A food Panev knows counts in a dish's name too ("rajčatová rýže" made with passata); an unknown word
     // anywhere in the recipe. Groups ("kuřecí") never by name: "chicken" isn't "chickpeas".
-    } else if (!T.group && ((T.ids.size ? T.stem.length >= 5 && inWord(r.nameHay, T.stem) : T.stem.length >= 4 && inWord(r.hay, T.stem)) || (!T.ids.size && T.stem.length >= 5 && inWord(steps(r), T.stem)))) { hits++; s += T.ids.size ? 7 : 6; }
+    } else if (!T.group && !T.ids.size && T.w.length >= 3 && nameWords(r).has(T.w)) { hits++; s += 9; }
+    else if (!T.group && ((T.ids.size ? T.stem.length >= 5 && inWord(r.nameHay, T.stem) : T.stem.length >= 4 && inWord(r.hay, T.stem)) || (!T.ids.size && T.stem.length >= 5 && inWord(steps(r), T.stem)))) { hits++; s += T.ids.size ? 7 : 6; }
     else continue;
     if (inWord(r.nameHay, T.stem)) s += 4;
   }
