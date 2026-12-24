@@ -5,7 +5,7 @@
 // kuře" means the oven; "sladká snídaně" is breakfast that's sweet, not breakfast or dessert.
 import { FOODS, norm } from "./foods.js";
 import { matchFood } from "./match.js";
-import { grams } from "./recipes.js";
+import { grams, LIB } from "./recipes.js";
 
 const SWEET_M = ["dessert", "baking"];
 const SWEETS = /sugar|honey|maple|syrup|jam|chocolate|cocoa|nutella|banana|raisin|date|vanilla|condensed|caramel|marmalade|povidl/;
@@ -92,12 +92,30 @@ const WISHES = [
   [["jeden hrnec", "jednom hrnci", "jednom hrnc", "onepot", "one pot", "jeden plech", "jednom plechu", "one pan", "malo nadobi"], r => r.tags.includes("onepot"), "fx_onepot"],
   [["nevaren", "studena kuchyne", "no cook", "nocook", "syrov", "raw"], r => r.tags.includes("nocook"), "fx_nocook"],
   [["meal prep", "mealprep", "do krabicky", "krabick", "na vic dni", "dopredu", "predem", "do prace", "make ahead"], r => r.tags.includes("mealprep"), "fx_prep"],
-  [["vanoc", "christmas", "xmas", "svatek", "svatecn", "slavnost", "oslav", "hosty", "navstev", "narozenin", "festive", "silvestr", "velikonoc", "easter", "nedeln", "sunday", "romant", "rande"], r => r.tags.includes("festive"), "fx_festive"],
+  [["vanoc", "christmas", "xmas", "svatek", "svatecn", "slavnost", "oslav", "hosty", "navstev", "narozenin", "festive", "silvestr", "velikonoc", "easter"], r => r.tags.includes("festive"), "fx_festive"],
   [["klasik", "klasick", "tradicn", "classic", "traditional", "osvedcen", "poctiv"], r => r.tags.includes("classic"), "fx_classic"],
   [["paliv", "ostr", "spicy", "chilli", "pikant"], r => r.flags.includes("X"), "fx_hot"],
   [["jemn", "mild", "nepaliv"], r => !r.flags.includes("X"), "fx_mild"],
   [["sladk", "sweet", "na mlsani", "na zub"], isSweet, "fx_sweet"],
-  [["slan", "savory", "savoury"], r => !isSweet(r) && r.m !== "drink", "fx_savory"],
+  [["slany", "slana", "slane", "slaneho", "slanou", "slanych", "slanem", "savory", "savoury"], r => !isSweet(r) && r.m !== "drink", "fx_savory"],
+  [["bezlepk", "glutenfree", "gluten free"], r => !r.flags.includes("G"), "fx_nogluten"],
+  [["bezlakt", "lactosefree", "dairy free", "dairyfree", "lactose free"], r => !r.flags.includes("M"), "fx_nodairy"],
+  [["nizkotucn", "low fat", "lowfat", "malo tuku", "libov", "lean"], r => r.per.f <= 15, "fx_lowfat"],
+  [["malo soli", "low salt", "bez soli", "neslan"], r => r.per.salt <= 1, "fx_lowsalt"],
+  [["malo cukru", "low sugar", "nizkocukr"], r => r.per.sug <= 8, "fx_nosugar"],
+  [["hodne zeleniny", "plne zeleniny", "zeleninov", "veggie packed", "lots of veg"], r => r.fvp >= 0.5 || r.vegp >= 0.5, "fx_veggy"],
+  [["po treninku", "po cviceni", "pred treninkem", "na svaly", "na objem", "post workout", "after the gym"], r => r.tags.includes("hp") || r.per.p >= 28, "fx_protein"],
+  [["na hubnuti", "kdyz hubnu", "na dietu", "na diete", "dieta", "for weight loss"], r => r.tags.includes("light") || r.per.kcal <= 450, "fx_light"],
+  [["na kocovinu", "kocovin", "po flamu", "po party", "hangover", "kocour"], r => r.m === "soup" || (r.m === "main" && r.per.kcal >= 550), "fx_hangover"],
+  [["kdyz jsem nemocn", "na nachlazeni", "nachlazen", "pri nemoci", "nemocn", "chripk", "rymu", "when ill", "a cold"], r => r.m === "soup" || (r.m === "drink" && /caj|tea|zazvor|ginger/.test(r.nameHay)), "fx_sick"],
+  [["na piknik", "piknik", "na vylet", "na cestu", "na turu", "do vlaku", "do batohu", "picnic"], r => r.tags.includes("nocook") || r.tags.includes("mealprep") || ["snack", "baking", "salad"].includes(r.m), "fx_picnic"],
+  [["k filmu", "na film", "k televizi", "na gauc", "k serialu", "movie night"], r => r.m === "snack" || (r.m === "dessert" && r.t <= 30), "fx_movie"],
+  [["nedelni", "na nedeli", "nedele", "sunday lunch", "sunday roast"], r => r.m === "main" && (r.tags.includes("classic") || r.tags.includes("festive")), "fx_sunday"],
+  [["romanticka", "romanticky", "na rande", "rande", "valentyn", "date night"], r => r.tags.includes("festive") || r.d >= 2, "fx_festive"],
+  [["malo prace", "bez prace", "skoro bez prace", "lenivy", "liny", "bez namahy", "no effort", "low effort"], r => r.d <= 1 && r.ings.length <= 9, "fx_easy"],
+  [["neco noveho", "nove", "noveho", "nevyzkousen", "co jsem nevaril", "jeste jsem nevaril", "nevaril", "neco jineho", "something new", "new to me"], (r, o) => !o.cooked?.has(r.id), "fx_new"],
+  [["oblibene", "oblibenych", "moje oblib", "favorit", "favourite", "favorite"], (r, o) => !o.favs || o.favs.has(r.id), "fx_fav"],
+  [["co mam doma", "z toho co mam", "ze spajzu", "doma mam", "what i have", "from my pantry"], (r, o) => !o.have || r.ings.filter(g => g.f && !g.opt && FOODS[g.f] && !["spice", "basic", "water", "oil"].includes(FOODS[g.f].kind)).every(g => o.have.has(g.f)), "fx_pantry"],
   [["tepl", "zahrat", "zahreje", "zimn", "zima", "mraz", "comfort", "hrejiv", "warm"], r => ["soup", "main"].includes(r.m) && !r.tags.includes("nocook"), "fx_warm"],
   [["osvez", "leto", "letn", "vedro", "horko", "chladn", "refresh", "summer", "studen"], r => r.tags.includes("nocook") || ["salad", "drink"].includes(r.m) || /gazpach|salmorej|zmrzlin|sorbet|ceviche/.test(r.nameHay), "fx_cool"],
   [["nealko", "virgin", "mocktail"], r => !r.flags.includes("A"), "fx_noalc"],
@@ -120,16 +138,17 @@ const METHODS = [
 const WITHOUT = [
   [["mas", "meat"], r => r.fits.veg, "fx_veg"], [["lepk", "gluten"], r => !r.flags.includes("G"), "fx_nogluten"],
   [["laktoz", "mlek", "mlecn", "dairy", "milk", "lactose"], r => !r.flags.includes("M"), "fx_nodairy"], [["vajec", "vejc", "vajic", "egg"], r => !r.flags.includes("E"), "fx_noegg"],
-  [["orech", "orisk", "nut", "arasid", "peanut"], r => !anyFlag(r, ["N", "P"]), "fx_nonuts"], [["houb", "mushroom"], r => !r.flags.includes("H"), "fx_nomush"],
+  [["orech", "orisk", "nut", "arasid", "peanut"], r => !anyFlag(r, ["N", "P"]), "fx_nonuts"], [["houb", "hub", "mushroom"], r => !r.flags.includes("H"), "fx_nomush"],
   [["ryb", "fish", "morsk", "seafood", "kreve", "shellfish"], r => !anyFlag(r, ["F", "C"]), "fx_nofish"], [["alkohol", "alcohol", "vina", "piva"], r => !r.flags.includes("A"), "fx_noalc"],
   [["koriandr", "cilantro", "coriander"], r => !r.flags.includes("K"), "fx_nocori"], [["paliv", "chilli", "chili", "ostr", "spicy", "spice"], r => !r.flags.includes("X"), "fx_mild"],
   [["soj", "soy"], r => !r.flags.includes("S"), "fx_nosoy"], [["sezam", "sesame"], r => !r.flags.includes("Z"), "fx_nosesame"],
-  [["cukr", "sugar", "slazen"], r => r.per.sug <= 8, "fx_nosugar"], [["vepr", "pork"], r => !usesIds(r, f => /pork|bacon|ham|sausage|lard|frankfurt|chorizo|salami|prosciut|pancett/.test(f.id)), "fx_nopork"],
+  [["cukr", "sugar", "slazen"], r => r.per.sug <= 8, "fx_nosugar"], [["vepr", "pork"], r => !usesIds(r, f => f.kind === "pork"), "fx_nopork"],
   [["troub", "oven", "peceni"], r => !r.tags.includes("oven"), "fx_nooven"], [["vareni", "cooking"], r => r.tags.includes("nocook"), "fx_nocook"],
 ];
 const STOP = new Set(("a i s se z ze na do od pro nebo neco nejake nejaky nejakou nejakej nejakeho chci chtel chtela chteli bych mam mame mit dat dam si mi me mne nam jsem je jak co kde ted dneska dnes zitra " +
   "recept recepty receptu jidlo jidla jidel jidlem uvarit uvarim uvaril varit udelat udelam pripravit chut chuti chutna dobre dobry dobrou dobra dobreho nejlepsi treba prosim please nejak tak uz jeste taky take " +
   "aby kdyz ktery ktera ktere ale jen jenom hlavne spis mozna doma zbylo zbyl zbyla zbyly zbytek zbytky lednici lednice spajz ty to ten ta the and or with from some something anything recipe recipes dish dishes " +
+  "kuchyne kuchyni kuchyn cuisine food foods styl style stylu jidlicka chci si dat chtela chteli bychom mohl mohla muzu muzes dej ukaz najdi hledam hledej poradte porad doporuc nejake " +
   "make cook want for of in on to my have using use idea ideas napad napady inspirace tip tipy papu papat ke ku ve po pri za kus trochu hodne moc malo vsechno cokoli cokoliv jakoukoli nejakym nejakymi neceho").split(" "));
 // Everyday words and spellings that Panev's food names don't use.
 const SYN = { jabka: "jablka", jabko: "jablko", zemaky: "brambory", zemiaky: "brambory", erteple: "brambory", krumple: "brambory", paradajky: "rajcata", paradajka: "rajcata", rajcicka: "rajcata",
@@ -140,32 +159,36 @@ const SYN = { jabka: "jablka", jabko: "jablko", zemaky: "brambory", zemiaky: "br
   cibulka: "cibule", cibulku: "cibule", majolka: "majoneza", jahudky: "jahody", cucoriedky: "boruvky", makarony: "testoviny", spirale: "testoviny", kolinka: "testoviny", vretena: "testoviny",
   ryza: "ryze", ryzou: "ryze", ryzi: "ryze", banany: "banan", bananu: "banan" };
 
-const starts = (w, list) => list.some(x => !x.includes(" ") && (w.startsWith(x) || (x.length > 4 && x.startsWith(w) && w.length >= 5)));
+// A word starts with one of the list's, or (part = a half-written word) is the start of one: "mouční" → "moučník".
+const starts = (w, list, part = true) => list.some(x => !x.includes(" ") && (w.startsWith(x) || (part && x.length > 4 && x.startsWith(w) && w.length >= 5)));
 // The stem a Czech word keeps in all its forms, roughly: "jablka", "jablko", "jablek" → "jabl".
 const stem = w => w.length > 5 ? w.slice(0, w.length - 2) : w.length > 3 ? w.slice(0, w.length - 1) : w;
 // Words for a whole group of foods. [words, test, savoury]
 const GROUPS = [
   [["houb", "mushroom", "hrib", "hrib"], f => f.flags.includes("H"), true],
-  [["ryb", "fish"], f => f.kind === "fish" || f.flags.includes("F"), true],
-  [["morsk", "seafood", "plody"], f => f.flags.includes("C") || /shrimp|prawn|squid|mussel|octop|clam|scallop|crab/.test(f.id), true],
-  [["maso", "masa", "masem", "masu", "meat", "masit"], f => ["meat", "poultry"].includes(f.kind), true],
+  [["ryb", "fish"], f => f.kind === "fish", true],
+  [["morsk", "seafood", "plody"], f => f.kind === "sea" || f.flags.includes("C"), true],
+  [["maso", "masa", "masem", "masu", "meat", "masit"], f => MEAT.includes(f.kind), true],
   [["drub", "poultry"], f => f.kind === "poultry", true],
   [["ovoce", "ovocn", "fruit"], f => f.kind === "fruit", false],
   [["zelenin", "vegetable", "veggies"], f => ["veg", "vfruit"].includes(f.kind) && !/stock/.test(f.id), true],
-  [["lusten", "legume", "pulses"], f => /lentil|bean|chickpea|split_pea|edamame/.test(f.id), true],
+  [["lusten", "legume", "pulses"], f => f.kind === "legume", true],
   [["syr", "cheese"], f => /syr|cheese|parmaz|mozzar|eidam|cheddar|feta|hermelin|gorgonz|ricott|mascarp|halloum|niva|gouda|brie|camembert|pecorin|grana|emental|tvaruz/.test(norm(f.cs + " " + f.en)), true],
   [["kure", "kuret", "kurec", "chicken"], f => /^chicken/.test(f.id) && !/stock/.test(f.id), true],
-  [["vepr", "pork"], f => /^pork|bacon|^ham|lard/.test(f.id), true],
-  [["hovez", "beef"], f => /beef/.test(f.id) && !/stock|bones/.test(f.id), true],
+  [["vepr", "pork"], f => f.kind === "pork", true],
+  [["hovez", "beef"], f => f.kind === "beef" && !/stock|bones/.test(f.id), true],
+  [["jehn", "lamb", "skopov", "mutton"], f => f.kind === "lamb", true],
   [["testovin", "pasta", "spaget", "nudl", "noodle"], f => /pasta|spaghetti|noodle|tagliat|penne|lasagn|macaroni|gnocchi|udon|soba|ramen/.test(f.id), true],
-  [["orech", "orisk", "nuts"], f => f.flags.includes("N") || f.flags.includes("P"), false],
-  [["bylin", "bylink", "herb"], f => /basil|parsley|dill|chive|mint|thyme|rosemary|oregano|sage|coriander|tarragon|herbs/.test(f.id) && !/root/.test(f.id), true],
+  [["orech", "orisk", "nuts"], f => f.kind === "nut" || f.flags.includes("N") || f.flags.includes("P"), false],
+  [["semin", "seed"], f => f.kind === "seed", false],
+  [["bylin", "bylink", "herb"], f => f.kind === "herb", true],
   [["bobul", "berr", "lesni"], f => /berr|raspb|strawb|blueb|blackb|currant|cranb/.test(f.id), false],
   [["smetan", "slehack", "slehac", "cream"], f => /cream/.test(f.id) && !/ice_cream|cream_cheese/.test(f.id), false],
   [["citrus"], f => /lemon|lime|orange|grapefruit|mandarin|clementine/.test(f.id), false],
 ];
 // Foods that turn a dish savoury: then "koláč" can be a quiche and "upéct" means the oven.
-const savoury = f => ["meat", "poultry", "fish"].includes(f.kind) || f.flags.includes("F") || f.flags.includes("C") || f.flags.includes("H") ||
+const MEAT = ["poultry", "beef", "pork", "lamb"];
+const savoury = f => [...MEAT, "fish", "sea"].includes(f.kind) || f.flags.includes("F") || f.flags.includes("C") || f.flags.includes("H") ||
   (f.kind === "veg" && !/carrot|pumpkin|beet|zucchini|sweet_potato|rhubarb|poppy/.test(f.id)) || /cheese|feta|edam|parmesan|cheddar|mozzarella|halloumi|onion|garlic|bacon|ham|sausage/.test(f.id);
 
 // The food a word means, trying everyday spellings and Czech word forms: adjectives ("jahodový",
@@ -191,67 +214,177 @@ function foodOf(w) {
   return f;
 }
 
+// Small typos: "brokolyce", "polefka", "spagetty". Words of 5+ letters within one edit (two for 9+).
+function near(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 99;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  return d[a.length][b.length];
+}
+let VOCAB = null;
+function vocab() {
+  if (VOCAB) return VOCAB;
+  const set = new Set();
+  // Words of the lists are beginnings ("polevk"), so a typo is compared with as much of the word.
+  const pre = new Set();
+  for (const T of [MEALS, DISHES, CUISINES, WISHES, METHODS, GROUPS]) for (const [l] of T) for (const x of l) if (!x.includes(" ") && x.length >= 5) pre.add(x);
+  for (const f of Object.values(FOODS)) for (const x of norm(f.cs + " " + f.en).split(/[^a-z]+/)) if (x.length >= 5) set.add(x);
+  for (const x of Object.keys(SYN)) if (x.length >= 5) set.add(x);
+  return (VOCAB = [...[...pre].map(x => [x, true]), ...[...set].filter(x => !pre.has(x)).map(x => [x, false])]);
+}
+const tmemo = new Map();
+let NAMEW = null;
+function fixTypo(w) {
+  if (w.length < 5 || /\d/.test(w)) return null;
+  // A word that's in a recipe's name is no typo ("carbonara").
+  NAMEW ||= new Set(LIB.flatMap(r => r.nameHay.split(/[^a-z]+/)).filter(x => x.length >= 5));
+  if (NAMEW.has(w)) return null;
+  if (tmemo.has(w)) return tmemo.get(w);
+  const lim = w.length >= 9 ? 2 : 1;
+  let best = null, bd = 99;
+  for (const [x, pre] of vocab()) {
+    if (x[0] !== w[0] && x[1] !== w[1]) continue;
+    let d = near(w, x);
+    if (pre && w.length > x.length) { const dp = Math.min(near(w.slice(0, x.length), x), near(w.slice(0, x.length + 1), x)); if (dp <= 1) d = Math.min(d, dp); }
+    if (d < bd || (d === bd && best && x.length > best.length)) { bd = d; best = x; }
+  }
+  const out = bd <= lim && bd > 0 ? best : null;
+  tmemo.set(w, out);
+  return out;
+}
+
+// Numbers written as words, for "za dvacet minut", "do půl hodiny".
+const NUMW = { peti: 5, deseti: 10, patnacti: 15, dvaceti: 20, triceti: 30, ctyriceti: 40, padesati: 50, sedesati: 60, pet: 5, deset: 10, patnact: 15, dvacet: 20, petadvacet: 25, tricet: 30, ctyricet: 40, padesat: 50, sedesat: 60, devadesat: 90, ten: 10, fifteen: 15, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60 };
+const NEG = /^(bez|without|nechci|nechces|nejim|nejime|nesmim|nesnasim|nemuzu|krome|except|zadne|zadny|zadna|zadnou|ani|nemam rad|nemam rada|alergie na|alergicky na|alergicka na|no|not)$/;
+// Words in the form "bez" asks for ("bez česneku", "bez vajec"), so they can follow without a second "bez".
+const GEN = /^(lepku|laktozy|mleka|mlecnych|vajec|vajicek|orechu|orisku|arasidu|masa|ryb|hub|houb|cukru|soli|alkoholu|cesneku|soje|sezamu|koriandru|korysu|smetany|syra|syru|papriky|chilli|lusten\w*|morskych|plodu)$/;
+function isGen(w) {
+  if (GEN.test(w)) return true;
+  // Not the food's own name as it stands ("kuře", "vejce", "cibule" are asked for, not left out).
+  const f = foodOf(w);
+  if (SYN[w] || /(y|ky|ce)$/.test(w)) return false;
+  return !!f && !norm(FOODS[f.id].cs + " " + FOODS[f.id].en).split(/[^a-z]+/).includes(w);
+}
+const CONJ = new Set(["zz", "a", "ani", "nebo", "ci", "and", "or", "nor", "i"]);
+// Words that order the results: "nejrychlejší", "nejméně kalorií", "nejvíc bílkovin".
+const SORTS = [
+  [/^(nejrychlej|nejkratsi|fastest|quickest)/, "t", "fx_s_fast"], [/^(nejlehc|nejdietn|lowest|nejmene kalori)/, "kcal", "fx_s_light"],
+  [/^(nejvic bilkovin|nejproteinov|most protein|nejbilkovinov)/, "p", "fx_s_protein"], [/^(nejsytn|nejvydatn|most filling)/, "kcalDown", "fx_s_hearty"],
+  [/^(nejlevn|cheapest)/, "cheap", "fx_s_cheap"], [/^(nejjednodus|nejsnadn|easiest)/, "easy", "fx_s_easy"],
+];
+// Wishes that may be let go of when nothing answers everything (a "light chicken salad" that isn't quite light).
+const SOFT = new Set(["fx_light", "fx_healthy", "fx_hearty", "fx_easy", "fx_classic", "fx_festive", "fx_budget", "fx_kids", "fx_warm", "fx_cool", "fx_season", "fx_hangover", "fx_sick", "fx_picnic", "fx_movie", "fx_sunday", "fx_veggy", "fx_lowfat", "fx_lowsalt", "fx_fiber", "fx_prep"]);
+// One food stands for its close kin too: "cibule" for red onion and spring onions, "rajčata" for cherry tomatoes.
+function kin(f, w) {
+  const st = w.length > 6 ? w.slice(0, w.length - 2) : w.slice(0, w.length - 1);
+  const ids = new Set([f.id]);
+  if (st.length < 4) return ids;
+  const hot = f.flags.includes("X");
+  for (const g of Object.values(FOODS)) if (g.kind === f.kind && g.flags.includes("X") === hot && norm(g.cs + " " + g.en).split(/[^a-z]+/).some(x => x.startsWith(st))) ids.add(g.id);
+  return ids;
+}
+
 // What the words ask for, and what Panev understood ("said": [[label key, params]]).
 export function parseFind(q) {
-  let s = " " + norm(q).replace(/[^\p{L}\d ]+/gu, " ").replace(/\s+/g, " ").trim() + " ";
-  const P = { meals: new Set(), sweet: new Set(), dishes: [], cuisines: new Set(), wishes: [], methods: [], terms: [], not: [], maxT: 0, maxK: 0, minP: 0, said: [] };
+  let s = " " + norm(String(q || "").slice(0, 300).replace(/[,;+&]/g, " zz ")).replace(/[^\p{L}\d ]+/gu, " ").replace(/\s+/g, " ").trim() + " ";
+  const P = { meals: new Set(), sweet: new Set(), dishes: [], cuisines: new Set(), wishes: [], methods: [], terms: [], not: [], maxT: 0, maxK: 0, minP: 0, said: [], sort: "" };
   const say = (k, o) => { if (!P.said.some(([a, b]) => a === k && JSON.stringify(b) === JSON.stringify(o))) P.said.push([k, o]); };
-  // Numbers: "do 20 minut", "za 15 min", "pod 500 kcal", "aspoň 30 g bílkovin".
-  s = s.replace(/ (?:do|za|pod|max|maximalne|under|within|in|nejvys)? ?(\d{1,3}) ?(?:min|minut|minuty|minutach|mins|minutes) /g, (_, n) => { P.maxT = +n; say("fx_minutes", { n: +n }); return " "; });
-  s = s.replace(/ (?:do|za|within|in|under) (?:hodiny|hodinu|hodku|hour|an hour) /g, () => { P.maxT = 60; say("fx_minutes", { n: 60 }); return " "; });
-  s = s.replace(/ (?:do|pod|max|maximalne|under|nejvys)? ?(\d{2,4}) ?(?:kcal|kalori\w*|cal|calories) /g, (_, n) => { P.maxK = +n; say("fx_kcal", { n: +n }); return " "; });
-  s = s.replace(/ (?:aspon|alespon|min|minimalne|nad|over|at least)? ?(\d{1,3}) ?(?:g|gramu)? ?(?:bilkovin\w*|protein\w*) /g, (_, n) => { P.minP = +n; say("fx_minp", { n: +n }); return " "; });
-  s = s.replace(/ (?:pro|for) \d+ ?(?:lidi|osob|osoby|people|persons)? /g, " ");
+  const wish = (fn, k) => { P.wishes.push({ fn, k }); say(k); };
+  // Numbers: "do 20 minut", "za dvacet minut", "do půl hodiny", "pod 500 kcal", "aspoň 30 g bílkovin".
+  s = s.replace(/ (\p{L}+) (?=min|minut|minuty|minutes)/gu, (m, w) => NUMW[w] ? " " + NUMW[w] + " " : m);
+  const time = n => { P.maxT = n; say("fx_minutes", { n }); return " "; };
+  s = s.replace(/ (?:do|za|pod|max|maximalne|under|within|in|nejvys|nanejvys|mene nez|less than)? ?(\d{1,3}) ?(?:min|minut|minuty|minutach|mins|minutes) /g, (_, n) => time(+n));
+  s = s.replace(/ (?:do|za|within|in|under|max) (?:pul|half an?) (?:hodiny|hodinu|hodky|hour) /g, () => time(30));
+  s = s.replace(/ (?:do|za|within|in|under|max) (?:ctvrt|ctvrthodiny|a quarter of an?) ?(?:hodiny|hodinu|hour)? /g, () => time(15));
+  s = s.replace(/ (?:do|za|within|in|under|max) (?:hodiny|hodinu|hodku|hour|an hour|jedne hodiny) /g, () => time(60));
+  s = s.replace(/ (?:do|za|within|in|under|max) (?:dvou|dve|two|2) (?:hodin|hodiny|hours) /g, () => time(120));
+  s = s.replace(/ (?:do|pod|max|maximalne|under|nejvys|mene nez|less than)? ?(\d{2,4}) ?(?:kcal|kalori\w*|cal|calories) /g, (_, n) => { P.maxK = +n; say("fx_kcal", { n: +n }); return " "; });
+  s = s.replace(/ (?:aspon|alespon|min|minimalne|nad|over|at least|vic nez|more than)? ?(\d{1,3}) ?(?:g|gramu)? ?(?:bilkovin\w*|protein\w*) /g, (_, n) => { P.minP = +n; say("fx_minp", { n: +n }); return " "; });
+  s = s.replace(/ (?:pro|for) (?:\d+|jednoho|jednu|dva|dve|dvou|tri|ctyri|pet|sest|one|two|three|four|six) ?(?:lidi|osob|osoby|osobu|people|persons|deti)? /g, " ");
+  // Orderings.
+  for (const [re, k, l] of SORTS) { const m = s.match(new RegExp(" (" + re.source.slice(2, -1) + ")\\p{L}*( bilkovin\\p{L}*| kalori\\p{L}*)? ", "u")); if (m) { P.sort = k; say(l); s = s.replace(m[0], " "); } }
   // Phrases of two or more words.
   const PH = [
-    [["k pivu", "k vinu", "na party", "na oslavu", "na chlebicky"], ["snack"], "meal_snack"], [["ke kave", "ke kafi", "ke caji", "k caji", "with coffee"], SWEET_M, "fx_coffee"],
-    [["k masu", "k rybe", "ke steaku", "jako priloh", "on the side"], ["side"], "meal_side"], [["na chleba", "na chleb", "na pecivo", "na toast", "on bread"], ["snack"], "fx_spread"],
-    [["k snidani", "na snidani", "for breakfast"], ["breakfast"], "meal_breakfast"], [["k obedu", "na obed", "for lunch"], ["main", "soup", "salad"], "fx_lunch"],
-    [["k veceri", "na veceri", "for dinner"], ["main", "soup", "salad"], "fx_dinner"],
+    [["k pivu", "k vinu", "na party", "na oslavu", "na chlebicky", "na mejdan"], ["snack"], "meal_snack"], [["ke kave", "ke kafi", "ke caji", "k caji", "with coffee", "with tea"], SWEET_M, "fx_coffee"],
+    [["k masu", "k rybe", "ke steaku", "jako priloh", "on the side", "k rizku", "ke kureti"], ["side"], "meal_side"], [["na chleba", "na chleb", "na pecivo", "na toast", "na rohlik", "on bread"], ["snack"], "fx_spread"],
+    [["k snidani", "na snidani", "for breakfast", "rano"], ["breakfast"], "meal_breakfast"], [["k obedu", "na obed", "for lunch"], ["main", "soup", "salad"], "fx_lunch"],
+    [["k veceri", "na veceri", "for dinner", "vecer"], ["main", "soup", "salad"], "fx_dinner"], [["do skoly", "svacina do"], ["snack", "salad", "baking"], "fx_box"],
   ];
   for (const [l, m, k] of PH) for (const x of l) if (s.includes(" " + x + " ")) { s = s.replace(" " + x + " ", " "); m.forEach(y => P.meals.add(y)); say(k); }
-  for (const [l, fn, k] of [...WISHES, ...METHODS.map(m => [...m, "method"])]) for (const x of l.filter(x => x.includes(" "))) if (s.includes(" " + x + " ")) { s = s.replace(" " + x + " ", " "); (METHODS.some(m => m[1] === fn) ? P.methods : P.wishes).push(fn); say(k); }
-  // "bez X", "without X", "no X".
-  s = s.replace(/ (?:bez|without|no|zadne|zadny|ani) (\p{L}+)/gu, (_, w) => {
-    const x = WITHOUT.find(([l]) => starts(w, l));
-    if (x) { P.not.push(x[1]); say(x[2]); return " "; }
-    const g = GROUPS.find(([l]) => starts(w, l)), f = g ? null : foodOf(w);
-    const ids = new Set(g ? Object.values(FOODS).filter(g[1]).map(y => y.id) : f ? [f.id] : []);
-    if (ids.size) { P.not.push(r => !r.ings.some(i => i.f && !i.opt && ids.has(i.f))); say("fx_without", { x: f ? f.id : w }); }
-    return " ";
-  });
-  const ws = s.split(" ").filter(w => w.length > 1 && !STOP.has(w));
+  for (const [l, fn, k] of WISHES) for (const x of l.filter(x => x.includes(" "))) if (s.includes(" " + x + " ")) { s = s.replace(" " + x + " ", " "); wish(fn, k); }
+  for (const [l, fn, k] of METHODS) for (const x of l.filter(x => x.includes(" "))) if (s.includes(" " + x + " ")) { s = s.replace(" " + x + " ", " "); P.methods.push(fn); say(k); }
+  for (const x of ["nemam rad", "nemam rada", "alergie na", "alergicky na", "alergicka na", "free of"]) s = s.split(" " + x + " ").join(" bez ");
+  // "bez X", "nechci X", "bez lepku a laktózy", "no nuts or eggs".
+  const raw = s.split(" ").filter(Boolean), keep = [];
+  const without = w => {
+    const x = WITHOUT.find(([l]) => starts(w, l, false));
+    if (x) { P.not.push(x[1]); say(x[2]); return true; }
+    const g = GROUPS.find(([l]) => starts(w, l, false)), f = g ? null : foodOf(w) || (fixTypo(w) && foodOf(fixTypo(w)));
+    const ids = g ? new Set(Object.values(FOODS).filter(g[1]).map(y => y.id)) : f ? kin(f, w) : new Set();
+    if (!ids.size) return false;
+    P.not.push(r => !r.ings.some(i => i.f && !i.opt && ids.has(i.f))); say("fx_without", { x: f ? f.id : w }); return true;
+  };
+  for (let i = 0; i < raw.length; i++) {
+    if (!NEG.test(raw[i]) || i + 1 >= raw.length) { keep.push(raw[i]); continue; }
+    let j = i + 1;
+    while (j < raw.length && STOP.has(raw[j]) && !CONJ.has(raw[j])) j++;
+    if (j >= raw.length || !without(raw[j])) { keep.push(raw[i]); continue; }
+    // "a laktózy", "ani ořechů", "nebo vajec": more of the same, until "s"/"se"/"with" or a word that isn't one.
+    // More of the same: "bez lepku a laktózy", "bez lepku laktózy", "nechci houby ani cibuli", "no nuts or eggs".
+    // After "a"/"and" only a word in the "bez" form goes on: "bez ryb, vejce" asks for eggs, "bez ryb a vajec" not.
+    const en = /^(without|no|not|except)$/.test(raw[i]);
+    // A comma only goes on with a word plainly in that form ("bez lepku, laktózy"), not "bez vaření, kuře".
+    const more = (c, w) => c === "zz" ? GEN.test(w) || (en && !!WITHOUT.find(([l]) => starts(w, l, false))) : /^(ani|nebo|ci|or|nor)$/.test(c) || en || !/^(bez|krome)$/.test(raw[i]) || isGen(w);
+    for (;;) {
+      if (j + 2 < raw.length && CONJ.has(raw[j + 1]) && more(raw[j + 1], raw[j + 2]) && without(raw[j + 2])) { j += 2; continue; }
+      if (j + 1 < raw.length && /^(bez|krome)$/.test(raw[i]) && GEN.test(raw[j + 1]) && without(raw[j + 1])) { j += 1; continue; }
+      break;
+    }
+    i = j;
+  }
+  const ws = keep.filter(w => w !== "zz" && w.length > 1 && !STOP.has(w));
   let bake = false;
   for (let i = 0; i < ws.length; i++) {
-    const w = ws[i];
-    const m = MEALS.find(([l]) => starts(w, l)); if (m) { m[1].forEach(x => P.meals.add(x)); say(m[2]); continue; }
-    const d = DISHES.find(([l]) => starts(w, l)); if (d) { P.dishes.push({ re: d[1], meals: d[2], stem: stem(w) }); say(d[3]); continue; }
-    const c = CUISINES.find(([l]) => starts(w, l)); if (c) { c[1].forEach(x => P.cuisines.add(x)); say(c[2]); continue; }
-    // "upéct", "péct", "pečení", "bake" are baking, unless the oven is for something savoury (decided below).
-    if (/^(upect|upec|pect|peceni|pecem|pecu|napect|bake|baking)/.test(w)) { bake = true; continue; }
-    const h = WISHES.find(([l]) => starts(w, l)); if (h) { P.wishes.push(h[1]); say(h[2]); continue; }
-    const me = METHODS.find(([l]) => starts(w, l)); if (me) { P.methods.push(me[1]); say(me[2]); continue; }
-    // Two words that make one food ("kokosové mléko", "red lentils") before one.
-    const g = GROUPS.find(([l]) => starts(w, l));
-    const one = g ? null : foodOf(w);
-    let two = !g && i + 1 < ws.length ? matchFood(w + " " + ws[i + 1]) : null;
-    if (two && !FOODS[two.id]) two = null;
-    const useTwo = !!two && two.id !== one?.id && two.id !== foodOf(ws[i + 1])?.id && !/stock/.test(two.id);
-    const f = useTwo ? two : one;
-    if (useTwo) i++;
-    const ids = new Set(g ? Object.values(FOODS).filter(g[1]).map(x => x.id) : []);
-    if (f) ids.add(f.id);
-    P.terms.push({ w, ids, stem: useTwo ? "\u0000" : stem(w), savoury: g ? g[2] : !!f && savoury(f) });
-    say(f || g ? "fx_food" : "fx_word", { x: f ? f.id : w });
+    let w = ws[i];
+    for (let pass = 0; pass < 2; pass++) {
+      // A known food is never read as half of another word ("paprika" isn't "paprikáš", "kokos" isn't "kokosky").
+      const part = !foodOf(w);
+      const m = MEALS.find(([l]) => starts(w, l, part)); if (m) { m[1].forEach(x => P.meals.add(x)); say(m[2]); break; }
+      const d = DISHES.find(([l]) => starts(w, l, part)); if (d) { P.dishes.push({ re: d[1], meals: d[2], stem: stem(w) }); say(d[3]); break; }
+      const c = CUISINES.find(([l]) => starts(w, l, part)); if (c) { c[1].forEach(x => P.cuisines.add(x)); say(c[2]); break; }
+      // "upéct", "péct", "pečení", "bake" are baking, unless the oven is for something savoury (decided below).
+      if (/^(upect|upec|pect|peceni|pecem|pecu|napect|bake|baking)/.test(w)) { bake = true; break; }
+      const h = WISHES.find(([l]) => starts(w, l, part)); if (h) { wish(h[1], h[2]); break; }
+      const me = METHODS.find(([l]) => starts(w, l, part)); if (me) { P.methods.push(me[1]); say(me[2]); break; }
+      // Two words that make one food ("kokosové mléko", "red lentils") before one.
+      const g = GROUPS.find(([l]) => starts(w, l, part));
+      const one = g ? null : foodOf(w);
+      let two = !g && i + 1 < ws.length ? matchFood(w + " " + ws[i + 1]) : null;
+      if (two && !FOODS[two.id]) two = null;
+      const useTwo = !!two && two.id !== one?.id && two.id !== foodOf(ws[i + 1])?.id && !/stock/.test(two.id);
+      const f = useTwo ? two : one;
+      // Nothing known: a small typo of something known gets a second go.
+      if (!f && !g && pass === 0) { const fx = fixTypo(w); if (fx) { w = fx; continue; } }
+      if (useTwo) i++;
+      const ids = g ? new Set(Object.values(FOODS).filter(g[1]).map(x => x.id)) : f ? kin(f, w) : new Set();
+      P.terms.push({ w, ids, group: !!g, stem: useTwo ? "\u0000" : stem(w), savoury: g ? g[2] : !!f && savoury(f) });
+      say(f || g ? "fx_food" : "fx_word", { x: f ? f.id : w });
+      break;
+    }
   }
-  const salty = P.terms.some(t => t.savoury) || [...P.meals].some(m => ["main", "soup", "side", "salad"].includes(m));
+  const salty = P.terms.some(t => t.savoury) || [...P.meals].some(m => ["main", "soup", "side", "salad"].includes(m)) || P.said.some(([k]) => k === "fx_savory");
   if (bake) { if (salty) { P.methods.push(METHODS[0][1]); say("fx_oven"); } else { SWEET_M.forEach(x => P.sweet.add(x)); P.mustSweet = P.bakeSweet = true; say("fx_baking"); } }
   // A sweet dish name keeps its kind only when nothing savoury is asked for with it ("koláč se špenátem").
   for (const d of P.dishes) if (d.meals && !salty) { d.meals.forEach(x => P.sweet.add(x)); if (d.meals === SWEET_M) P.mustSweet = true; }
   // Every word also counts a little when it's in a dish's name ("svíčková" is Svíčková first).
   P.words = ws.map(stem).filter(x => x.length >= 3);
+  P.phrase = norm(String(q || "")).replace(/[^\p{L}\d ]+/gu, " ").replace(/\s+/g, " ").trim();
   P.salty = salty;
-  P.asked = !!(P.meals.size || P.sweet.size || P.dishes.length || P.cuisines.size || P.wishes.length || P.methods.length || P.terms.length || P.not.length || P.maxT || P.maxK || P.minP);
+  P.asked = !!(P.meals.size || P.sweet.size || P.dishes.length || P.cuisines.size || P.wishes.length || P.methods.length || P.terms.length || P.not.length || P.maxT || P.maxK || P.minP || P.sort);
   return P;
 }
 
@@ -259,16 +392,17 @@ export function parseFind(q) {
 const inWord = (hay, st) => { const i = hay.indexOf(st); return i === 0 || (i > 0 && (hay.indexOf(" " + st) >= 0 || hay.indexOf("(" + st) >= 0)); };
 
 // How a recipe answers the words: null when it doesn't, else { s, hits, hit: [food ids it uses] }.
-function judge(r, P, o) {
+function judge(r, P, o, soft) {
   const kinds = new Set([...P.meals, ...P.sweet]);
   if (kinds.size && !kinds.has(r.m)) return null;
   // A sweet kind with no meal asked for alongside it is sweet: no focaccia for "dort".
   if (P.mustSweet && !P.meals.size && !isSweet(r)) return null;
-  // Asked for a meal and a sweet dish name ("dort k snídani")? Then the sweet one has to fit too.
   if (P.cuisines.size && !P.cuisines.has(r.c)) return null;
-  if (!P.wishes.every(fn => fn(r, o)) || !P.methods.every(fn => fn(r)) || !P.not.every(fn => fn(r))) return null;
+  if (!P.wishes.every(w => (soft && SOFT.has(w.k)) || w.fn(r, o)) || !P.methods.every(fn => fn(r)) || !P.not.every(fn => fn(r))) return null;
   if ((P.maxT && r.t > P.maxT) || (P.maxK && r.per.kcal > P.maxK) || (P.minP && r.per.p < P.minP)) return null;
   let hits = 0, s = 0; const hit = [];
+  // Asked for a dish by its name ("vepřo knedlo zelo"): that's an answer, whatever the words parse to.
+  const named = P.phrase.includes(" ") && P.phrase.length >= 8 && r.nameHay.includes(P.phrase);
   const total = r.ings.reduce((a, g) => a + grams(g), 0) || 1;
   for (const T of P.terms) {
     const used = r.ings.filter(g => g.f && T.ids.has(g.f) && !g.opt);
@@ -277,32 +411,42 @@ function judge(r, P, o) {
       // A main ingredient counts for more than a garnish.
       const share = used.reduce((a, g) => a + grams(g), 0) / total;
       s += 10 + Math.min(4, share * 12);
-    // A word Panev knows as a food only counts in the name; an unknown one anywhere in the recipe.
-    } else if ((T.stem.length >= 4 && inWord(T.ids.size ? r.nameHay : r.hay, T.stem)) || (!T.ids.size && T.stem.length >= 4 && inWord(steps(r), T.stem))) { hits++; s += T.ids.size ? 7 : 6; }
+    // A food Panev knows counts in a dish's name too ("rajčatová rýže" made with passata); an unknown word
+    // anywhere in the recipe. Groups ("kuřecí") never by name: "chicken" isn't "chickpeas".
+    } else if (!T.group && ((T.ids.size ? T.stem.length >= 5 && inWord(r.nameHay, T.stem) : T.stem.length >= 4 && inWord(r.hay, T.stem)) || (!T.ids.size && T.stem.length >= 5 && inWord(steps(r), T.stem)))) { hits++; s += T.ids.size ? 7 : 6; }
     else continue;
     if (inWord(r.nameHay, T.stem)) s += 4;
   }
+  if (named) hits = P.terms.length;
   if (P.terms.length && !hits) return null;
   // Dish names: a cake asked for is a cake first; a savoury "koláč" must really be one.
   let dish = 0;
   for (const d of P.dishes) if (d.re.test(r.nameHay)) dish++;
-  if (P.dishes.length && !dish && (P.salty || P.dishes.every(d => !d.meals))) return null;
+  if (P.dishes.length && !dish && !named && (P.salty || P.dishes.every(d => !d.meals))) return null;
   s += dish * 9;
   for (const w of P.words) if (inWord(r.nameHay, w)) s += 3;
+  // The whole query is a dish's name, or the start of it ("vepřo knedlo zelo", "kuře na paprice").
+  if (named) s += 30;
   for (const d of P.dishes) if (inWord(r.nameHay, d.stem)) s += 12;
   if (P.bakeSweet && r.m === "baking") s += 4;
   if (o.season?.size) s += Math.min(2, r.ings.filter(g => o.season.has(g.f)).length * 0.5);
   return { s, hits, hit };
 }
+const SORTKEY = { t: r => r.t, kcal: r => r.per.kcal, p: r => -r.per.p, kcalDown: r => -r.per.kcal, cheap: r => (r.tags.includes("budget") ? 0 : 1) * 1000 + r.ings.length, easy: r => r.d * 100 + r.t };
 
 // Recipes for the words, best first. All ingredient words must fit when any recipe manages that;
-// otherwise those that use the most of them ("partial"). opts.season: foods in season.
+// otherwise those that use the most of them ("partial"). When nothing answers every wish, the softer
+// ones ("lehký", "pro děti") are let go of and that's "partial" too.
+// opts: season (food ids in season), cooked (recipe ids cooked), favs (favourite ids), have (food ids at home).
 export function findRecipes(list, q, extra = () => 0, opts = {}) {
   const P = parseFind(q);
   if (!P.asked) return { list: [], P, partial: false };
-  const all = list.map(r => [r, judge(r, P, opts)]).filter(([, j]) => j);
+  let partial = false, all = list.map(r => [r, judge(r, P, opts, false)]).filter(([, j]) => j);
+  if (!all.length && P.wishes.some(w => SOFT.has(w.k))) { all = list.map(r => [r, judge(r, P, opts, true)]).filter(([, j]) => j); partial = all.length > 0; }
   const full = all.filter(([, j]) => j.hits === P.terms.length);
   const use = full.length ? full : all.filter(([, j]) => j.hits > 0);
-  use.sort((a, b) => b[1].s - a[1].s || extra(b[0]) - extra(a[0]));
-  return { list: use.map(([r, j]) => ({ r, hit: j.hit })), P, partial: !full.length && use.length > 0 };
+  if (!full.length && use.length) partial = true;
+  const key = SORTKEY[P.sort];
+  use.sort((a, b) => (key ? key(a[0]) - key(b[0]) : 0) || b[1].s - a[1].s || extra(b[0]) - extra(a[0]));
+  return { list: use.map(([r, j]) => ({ r, hit: j.hit })), P, partial };
 }

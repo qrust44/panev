@@ -76,8 +76,13 @@ Název je vždy **Panev** / panev / PANEV, nikdy „Pánev“. Česky se nesklo�
     - **Kuchyně**: česká (i „domácí“, „od babičky“), italská, francouzská, mexická, indická, thajská, japonská, čínská, korejská, vietnamská, řecká, španělská, maďarská, britská, americká, blízkovýchodní (turecká, arabská, marocká…), a souhrnně asijská, středomořská, ze světa.
     - **Přání**: vegan, bez masa, pescetariánské, rychlé, snadné, náročné, lehké, zdravé, sytné, hodně bílkovin, hodně vlákniny, málo sacharidů, keto, paleo, levné, pro děti, v jednom hrnci, bez vaření, na víc dní (do krabičky), na slavnost (Vánoce, návštěva, narozeniny, rande), klasika, pálivé, nepálivé, sladké, slané, zahřeje (na zimu), osvěží (na léto), sezónní, s alkoholem a bez.
     - **Způsob přípravy**: v troubě, na grilu, smažené, dušené, vařené nebo v páře, na pánvi, v mikrovlnce.
-    - **Čísla**: „do 20 minut“, „za hodinu“, „pod 500 kcal“, „aspoň 30 g bílkovin“.
-    - **„bez …“**: bez masa, lepku, laktózy (mléka), vajec, ořechů, hub, ryb, alkoholu, koriandru, pálivého, sóji, sezamu, cukru, vepřového, trouby, vaření, a bez jakékoli suroviny („bez smetany“, „bez cibule“). Nepovinná surovina, kterou jde vynechat, nevadí.
+    - **Čísla**: „do 20 minut“, „za dvacet minut“, „do čtvrt hodiny“, „za půl hodiny“, „za hodinu“, „do dvou hodin“, „pod 500 kcal“, „méně než 300 kcal“, „aspoň 30 g bílkovin“, „víc než 40 g bílkovin“, „pro 4 lidi“ (nevadí).
+    - **Situace**: po tréninku, na hubnutí, na kocovinu, když jsem nemocný / na nachlazení, na piknik / na výlet / do vlaku, k filmu, nedělní oběd, romantická večeře / rande, málo práce / pro lenochy, hodně zeleniny, málo tuku, málo soli, málo cukru, do školy / do krabičky, bezlepkové, bezlaktózové.
+    - **Osobní**: „něco nového“ (co jsi ještě nevařil), „oblíbené“ (jen z oblíbených), „co mám doma“ (jen ze surovin ve spíži, koření a sůl se nepočítají).
+    - **Řazení**: „nejrychlejší“, „nejlehčí“, „nejvíc bílkovin“, „nejsytnější“, „nejlevnější“, „nejjednodušší“ seřadí výsledky podle toho.
+    - **Překlepy**: slovo, které Panev nezná, porovná se slovníkem a s jedním překlepem (u dlouhých slov se dvěma) se opraví: „brokolyce“, „polefka“, „moucnyk“, „vegeteriánské“, „italksé“. Slovo z názvu receptu („carbonara“) se neopravuje.
+    - **Celý název jídla** („vepřo knedlo zelo“, „kuře na paprice“, „smažený sýr“) dá to jídlo na první místo.
+    - **„bez …“** (i „nechci“, „nejím“, „nemám rád“, „alergie na“, „kromě“, „žádné“, „no“, „without“, a víc najednou: „bez lepku, laktózy a vajec“, „nechci houby ani cibuli“, „no nuts or eggs“; „bez ryb, vejce“ ale vejce chce): bez masa, lepku, laktózy (mléka), vajec, ořechů, hub, ryb, alkoholu, koriandru, pálivého, sóji, sezamu, cukru, vepřového, trouby, vaření, a bez jakékoli suroviny („bez smetany“, „bez cibule“). Nepovinná surovina, kterou jde vynechat, nevadí.
     - **Spojení**: „k pivu“ (chuťovky), „ke kávě“ (sladké), „k masu“ (příloha), „na chleba“ (pomazánky), „k snídani“, „k obědu“, „k večeři“.
     - **Kontext**: „koláč“ sám je sladký, „koláč se špenátem“ je slaný (spanakopita); „upéct“ samo je pečení moučníků, „upéct kuře“ je kuře v troubě; „sladká snídaně“ je snídaně, která je sladká; „dort“ nedá focaccii ani chleba; „vegan dort“ je veganský a sladký.
     - **Řazení**: kolik zadaných surovin jídlo má, jestli je surovina hlavní (podíl na váze) nebo jen na ozdobu, jestli je slovo v názvu, trochu i sezóna, a pak to, co ti sedí (oblíbená, tvoje strava a cíle). Když nic nemá všechno najednou, ukáže jídla aspoň s něčím a řekne to; když nic nenajde, řekne to taky. U každého jídla je vidět, kterou ze surovin obsahuje. Respektuje stravu a vynechávky z Nastavení. Hledá v telefonu, offline, nejpomalejší dotaz trvá desítky milisekund.
@@ -322,6 +327,10 @@ node tools/match.cjs
 node tools/features.cjs
 ```
 
+```bash
+node tools/find-eval.mjs
+```
+
 - `e2e.cjs` (telefon, česky) projde:
   - průvodce, hledání, filtry, řazení a spíž;
   - detail, porce, nákupní seznam se sčítáním, minutky, konec vaření;
@@ -333,6 +342,7 @@ node tools/features.cjs
 - `push.cjs` (plný Chromium, starý headless režim upozornění neumí): dotaz pod běžící minutkou, co přesně jde na server minutek při zapnutí, +1 min, pauze, druhé minutce a konci vaření (jen `id` a čas), texty uložené v telefonu, upozornění ze service workeru po doručení push zprávy (přes DevTools), „Teď ne“, vypnutí v Nastavení a iPhone v Safari. Push služba i server jsou tu jen náhražky, nic neodchází.
 - `node tools/push-live.mjs` je zkouška naostro proti nasazenému serveru: přihlásí se ke skutečné push službě Mozilly jako prohlížeč, naplánuje pokusné minutky (náhodná id) a ověří, že push dorazí včas (obvykle 0,1 s po čase), dá se rozšifrovat, zrušená minutka nezazvoní, posunutá zazvoní jednou a server odmítne cizí weby i nesmyslná data. Za proxy potřebuje `npm i undici`. Do běžných kontrol před commitem nepatří.
 
+- `find-eval.mjs` (bez prohlížeče, jen Node): 368 dotazů na „Co uvařit z…“, u každého pravidlo, které musí splnit všechny výsledky (a u některých první místa), dotazy, které nesmí nic najít, a 4 000 náhodných kombinací surovin, druhů jídla, kuchyní, „bez …“, čísel a přání, zamíchaných, velkými písmeny i bez diakritiky. Každá zadaná podmínka musí platit pro každý výsledek. `-v` vypíše všechny dotazy.
 - `features.cjs` (121 kontrol): všechny funkce z verze 1.10 a jejich vypnutí v Nastavení. Plán (přidání, hledání podle surovin a kontextu: „žampiony“, „moučník jablka“, „mouční“, „čokoládový dort“, „koláč se špenátem“, „upéct kuře“ proti „upéct“, „rychlá večeře bez masa“, „bez lepku a bez laktózy“, „italské těstoviny do 20 minut“, „pod 400 kcal“, „zbylo mi kuře a rýže“, „zemáky“, „k pivu“, „houby bez smetany“, řádek „Hledám:“, částečná shoda, nesmysl, výběr dne, vypnutí; výživa u každého jídla: výchozí vypnutí, přepínač, hlavní obrazovka, plán, hledání, seznamy s čísly receptu, nic nepřetéká; návrh týdne bez opakování, porce, celý týden do nákupu, odebrání a Vrátit, příští týden, tisk, poškozená data), večeře na čas (časová osa, pořadí, začátek o čas receptu dřív, připomínka, která zazvoní, rozbité připomínky), čtení nahlas a povely (s podvrženou řečí prohlížeče: čte jednotky slovy, sám další krok, „další“/„zpět“/„znovu“/„suroviny“, nic jiného, konec poslouchání), čtení textu (14 druhů řádků surovin, český a anglický recept, editor, výživa, prázdný a obří text, schránka), forma (×1,36 pro 28 místo 24 cm, krok, vaření, hranatá, recepty bez formy), seznam (QR, odkaz, druhý telefon, podvržený a rozbitý odkaz, HTML jako text), fotky (zmenšení, náhled, podvržená fotka v záloze, smazání a Vrátit), sezóna (každé roční období), tisk, písmo a angličtina.
 
 Testy potřebují Playwright s Chromiem. Druhý argument je složka na screenshoty.

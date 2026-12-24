@@ -1,6 +1,6 @@
 // The week's meals: recipes put on days, the whole week to the shopping list in one tap, a suggestion for
 // the empty days, dinner on time for a day, and the plan printed. Kept on this phone ("plan": {day: [{id, serv}]}).
-import { $, app, esc, IC, t, getLang, S, ST, byId, name, allRecipes, fitsMe, score, todayNum, cooked, isFav, toast, openSheet, closeSheet, tile, nf, fmtTime, feat, norm, macroHTML } from "./core.js";
+import { $, app, esc, IC, t, getLang, S, ST, byId, name, allRecipes, fitsMe, score, todayNum, cooked, isFav, favs, pantry, toast, openSheet, closeSheet, tile, nf, fmtTime, feat, norm, macroHTML } from "./core.js";
 import { dayKey } from "./store.js";
 import { addToShop } from "./shop.js";
 import { matchQ } from "./home.js";
@@ -123,7 +123,7 @@ function addSheet(day, after) {
     const pool = allRecipes().filter(r => fitsMe(r) || isFav(r.id));
     let list, note = "", seen = [], hits = new Map();
     if (q && smart) {
-      const o = findRecipes(pool, q, r => score(r, day0) / 10 + (isFav(r.id) ? 1 : 0), { season: new Set(inSeason()) });
+      const o = findRecipes(pool, q, r => score(r, day0) / 10 + (isFav(r.id) ? 1 : 0), { season: new Set(inSeason()), cooked: new Set(Object.keys(cooked())), favs: new Set(favs()), have: new Set(pantry()) });
       // Words it couldn't read as food or a kind of dish still work as a plain search.
       list = o.list.length ? o.list.map(x => { hits.set(x.r.id, x.hit); return x.r; }) : pool.filter(r => matchQ(r, q) || norm(name(r)).includes(norm(q)));
       const fname = x => FOODS[x] ? (getLang() === "cs" ? FOODS[x].cs : FOODS[x].en).toLowerCase() : x;
