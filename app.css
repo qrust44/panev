@@ -679,3 +679,8 @@ body.deskmode #app{max-width:none}
   #printout.plan h2{text-transform:capitalize;margin-top:10pt}
 }
 .ver .st{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:5px;vertical-align:1px;opacity:.75}.ver a{color:inherit}
+.seen{display:block;margin-bottom:4px;line-height:1.5}.seen b{color:var(--markt);font-weight:600}
+/* Nutrition under every dish (Settings → Features) */
+.mac{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:3px;font-size:13px;line-height:1.35;color:var(--mut);font-style:normal}
+.mac i{font-style:normal;white-space:nowrap;display:inline}.hcard .mac b,.rt .mac b,.mac b{display:inline;color:var(--ink);font-weight:600;font-style:normal;line-height:inherit;font-size:inherit}
+.hcard .mac{gap:0 8px;font-size:12.5px}

@@ -132,6 +132,22 @@ const txt = (p, s) => p.$eval(s, e => e.innerText).catch(() => "");
     ok(n.length >= 4 && ms.every(x => /^(dessert|baking):true$/.test(x)), `“moučník jablka” gives only apple desserts and cakes (${n.slice(0, 4).join(", ")})`); }
   await p.fill("#pa-q", "Rychlá polévka"); await p.waitForTimeout(350);
   { const ms = await p.evaluate(async ns => { const c = await import("/js/core.js"); return ns.map(n => c.allRecipes().find(r => c.name(r) === n)).every(r => r.m === "soup" && r.t <= 30); }, await p.$$eval("#pa-l .rt b", l => l.map(x => x.textContent))); ok(ms, "“rychlá polévka” gives quick soups"); }
+  // Context and many ways of saying things.
+  const pick = async q => { await p.fill("#pa-q", q); await p.waitForTimeout(350); return p.evaluate(async ns => { const c = await import("/js/core.js"); return ns.map(n => c.allRecipes().find(r => c.name(r) === n)).filter(Boolean).map(r => ({ id: r.id, m: r.m, t: r.t, c: r.c, veg: r.fits.veg, fl: r.flags, ings: r.ings.filter(g => !g.opt).map(g => g.f), tags: r.tags, kcal: r.per.kcal })); }, await p.$$eval("#pa-l .rt b", l => l.map(x => x.textContent))); };
+  { const l = await pick("mouční"); ok(l.length >= 10 && l.every(r => ["dessert", "baking"].includes(r.m)), `a half-written “mouční” still means desserts and cakes (${l.length})`); }
+  { const l = await pick("čokoládový dort"); ok(l.length >= 3 && l.slice(0, 3).every(r => r.ings.includes("chocolate") || r.ings.includes("cocoa")) && l.every(r => ["dessert", "baking"].includes(r.m)), `“čokoládový dort”: chocolate cakes first (${l.slice(0, 3).map(r => r.id).join(", ")})`); }
+  { const l = await pick("koláč se špenátem"); ok(l.length >= 1 && l.every(r => !["dessert"].includes(r.m) && r.ings.includes("spinach")), `context: “koláč se špenátem” is a savoury pie (${l.map(r => r.id).join(", ")})`); }
+  { const l = await pick("upéct kuře"); ok(l.length >= 3 && l.every(r => r.ings.some(f => /^chicken/.test(f)) && r.m !== "dessert"), `context: “upéct kuře” is chicken in the oven, not a cake (${l.length})`); }
+  { const l = await pick("upéct"); ok(l.length >= 5 && l.every(r => ["dessert", "baking"].includes(r.m)), "…and “upéct” alone is baking"); }
+  { const l = await pick("rychlá večeře bez masa"); ok(l.length >= 5 && l.every(r => r.veg && r.t <= 30 && ["main", "soup", "salad"].includes(r.m)), `“rychlá večeře bez masa”: quick, meatless, a dinner (${l.length})`); }
+  { const l = await pick("dezert bez lepku a bez laktózy"); ok(l.length >= 3 && l.every(r => !r.fl.includes("G") && !r.fl.includes("M")), `“bez lepku a bez laktózy” rules both out (${l.length})`); }
+  { const l = await pick("italské těstoviny do 20 minut"); ok(l.length >= 2 && l.every(r => r.c === "it" && r.t <= 20), `cuisine, food and a time: “italské těstoviny do 20 minut” (${l.length})`); }
+  { const l = await pick("něco lehkého pod 400 kcal"); ok(l.length >= 5 && l.every(r => r.kcal <= 400), "“pod 400 kcal” keeps to it"); }
+  { const l = await pick("zbylo mi kuře a rýže"); ok(l.length >= 3 && l.slice(0, 3).every(r => r.ings.includes("rice") && r.ings.some(f => /^chicken/.test(f))), "a sentence: “zbylo mi kuře a rýže”"); }
+  { const l = await pick("zemáky"); ok(l.length >= 10 && l.slice(0, 10).every(r => r.ings.some(f => /potato/.test(f))), "dialect: “zemáky” are potatoes"); }
+  { const l = await pick("něco k pivu"); ok(l.length >= 5 && l.every(r => r.m === "snack"), "“něco k pivu” gives snacks"); }
+  { const l = await pick("houby bez smetany"); ok(l.length >= 3 && l.every(r => r.fl.includes("H") && !r.ings.some(f => /cream/.test(f) && f !== "cream_cheese")), "“houby bez smetany”: no cream at all"); }
+  { await pick("sladká snídaně bez lepku do 15 minut"); const sn = await txt(p, "#pa-n"); ok(/Hledám:/.test(sn) && /sladké/.test(sn) && /bez lepku/.test(sn) && /do 15 min/.test(sn), `it says what it understood: ${sn.replace(/\s+/g, " ").slice(0, 90)}`); }
   await p.fill("#pa-q", "jahody lilek"); await p.waitForTimeout(350);
   ok(/aspoň s něčím/.test(await txt(p, "#pa-n")), "nothing with all of it: says so and shows dishes with some of it");
   await p.fill("#pa-q", "<img src=x onerror=alert(1)> xyzzy"); await p.waitForTimeout(350);
@@ -338,6 +354,27 @@ const txt = (p, s) => p.$eval(s, e => e.innerText).catch(() => "");
   ok(fonts.includes("loaded"), "Fraunces loads from the smaller files (" + fonts.join(",") + ")");
   const czech = await p.evaluate(async () => { await document.fonts.load('400 20px Fraunces', "ěščřžýáíéůú"); return document.fonts.check('400 20px Fraunces', "ěščřžýáíéůúďťň"); });
   ok(czech, "Czech letters are in the font");
+
+  /* ---------- nutrition under every dish ---------- */
+  await go(p, "");
+  ok(!(await p.$(".mac")) && (await p.evaluate(async () => (await import("/js/core.js")).ST.feat.macros)) === false, "nutrition under dishes starts off");
+  await go(p, "settings");
+  ok(!!(await p.$('[data-ft="macros"]')), "…with its own switch in Settings → Features");
+  await p.click('[data-ft="macros"]'); await p.waitForTimeout(200); await go(p, "");
+  { const m = await p.$$eval(".hcard .mac", l => l.map(x => x.textContent)); ok(m.length >= 5 && /Bílkoviny \d/.test(m[0]) && /Sacharidy/.test(m[0]) && /Tuky/.test(m[0]) && /Cukry/.test(m[0]) && /Vláknina/.test(m[0]) && /Sůl/.test(m[0]), `on: every dish on Home shows its nutrition (${m.length}: ${m[0]})`); }
+  await go(p, "plan");
+  ok((await p.$$(".plist .mac")).length >= 1, "…and in the plan");
+  await p.click(".pday [data-add]"); await p.waitForTimeout(300); await p.fill("#pa-q", "žampiony"); await p.waitForTimeout(350);
+  ok((await p.$$("#pa-l .mac")).length >= 5, "…and in search results"); await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+  await go(p, "mine"); await p.waitForTimeout(200);
+  { const pp = await p.evaluate(async () => (await import("/js/core.js")).byId("svickova").per.p);
+    await p.evaluate(async () => { const c = await import("/js/core.js"); if (!c.isFav("svickova")) c.toggleFav("svickova"); });
+    await go(p, "mine"); await p.click('[data-mt="fav"]').catch(() => {}); await p.waitForTimeout(200);
+    const row = await p.$$eval(".rrow .mac", l => l.map(x => x.textContent));
+    ok(row.length >= 1 && row.some(x => x.includes(String(Math.round(pp)))), `…and in lists, with the recipe’s own numbers (${row[0] || "none"})`); }
+  await go(p, "");
+  ok(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0, "nothing sticks out sideways with it on");
+  await setFeat(p, "macros", false); await go(p, ""); ok(!(await p.$(".mac")), "off again: gone");
 
   /* ---------- English ---------- */
   const e = await start(b, "en");

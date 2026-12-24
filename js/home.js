@@ -1,7 +1,7 @@
 // Home ("What are you cooking today?"), search and filters, what I have at home, and My recipes.
 import {
   $, app, esc, IC, t, getLang, S, FOODS, norm, ST, saveST, allRecipes, byId, name, fitsMe, dietOK, avoidedIngs, score, todayNum, hash,
-  isFav, toggleFav, rates, cooked, pantry, ownList, tile, LOGO, nf, fmtTime, fmtClock, openSheet, closeSheet, toast, go, MEALS, CUISINES, L2, onSheetClose, foodInDiet, feat
+  isFav, toggleFav, rates, cooked, pantry, ownList, tile, LOGO, nf, fmtTime, fmtClock, openSheet, closeSheet, toast, go, MEALS, CUISINES, L2, onSheetClose, foodInDiet, feat, macroHTML
 } from "./core.js";
 import { seasonHTML } from "./season.js";
 import { AISLES, STAPLES } from "./foods.js";
@@ -80,7 +80,7 @@ export const metaLine = r => {
 };
 export function rowHTML(r, extra = "") {
   const fav = isFav(r.id);
-  return `<li class="rrow"><a href="#/r/${esc(r.id)}">${tile(r)}<span class="rt"><b>${esc(name(r))}</b><small>${extra || esc(metaLine(r))}</small></span></a>
+  return `<li class="rrow"><a href="#/r/${esc(r.id)}">${tile(r)}<span class="rt"><b>${esc(name(r))}</b><small>${extra || esc(metaLine(r))}</small>${macroHTML(r)}</span></a>
     <button class="fav ${fav ? "on" : ""}" data-fav="${esc(r.id)}" aria-pressed="${fav}" aria-label="${t(fav ? "favOff" : "favOn")}">${fav ? IC.heartOn : IC.heart}</button></li>`;
 }
 export function bindFavs(root, after) {
@@ -123,7 +123,7 @@ export function renderHome(nav) {
   if (browse) {
     const fit = list;
     const quick = fit.filter(r => r.t <= 20 && r.m !== "drink").slice(0, 10), classic = fit.filter(r => r.tags.includes("classic")).slice(0, 10);
-    const card = r => `<a class="hcard" href="#/r/${esc(r.id)}">${tile(r, "big")}<b>${esc(name(r))}</b><small>${fmtTime(r.t)} · ${nf(r.per.kcal)} kcal</small></a>`;
+    const card = r => `<a class="hcard" href="#/r/${esc(r.id)}">${tile(r, "big")}<b>${esc(name(r))}</b><small>${fmtTime(r.t)} · ${nf(r.per.kcal)} kcal</small>${macroHTML(r)}</a>`;
     body = `${rod ? `<a class="rod" href="#/r/${esc(rod.id)}"><span class="egg" aria-hidden="true"><i></i><i></i><i></i></span>
         <span class="k">${t("rodT")}</span><b>${esc(name(rod))}</b><span class="m">${fmtTime(rod.t)} · ${rod.s} ${t("servShort")} · ${t("diff_" + rod.d)}</span><span class="go">${t("rodOpen")} ${IC.right}</span></a>` : ""}
       ${feat("season") ? seasonHTML(fit, card) : ""}

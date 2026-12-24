@@ -6,7 +6,7 @@ import { FOODS, norm, DIET_KINDS, dietAllowsFood } from "./foods.js";
 import { LIB, LIB_BY_ID, prep } from "./recipes.js";
 import * as S from "./store.js";
 
-export const VERSION = "1.11.0";
+export const VERSION = "1.12.0";
 export const $ = s => document.querySelector(s);
 export const app = $("#app");
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -56,6 +56,7 @@ export const IC = {
   phone: P('<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/>'),
   lock: P('<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>'),
   globe: P('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.5 5.4 3.5 8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.4-3.5-8.5s1-5.9 3.5-8.5z"/>'),
+  chart: P('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
   leaf: P('<path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14z"/><path d="M5 19 13 11"/>'),
   sparkle: P('<path d="M12 3.5 13.8 10l6.7 2-6.7 2L12 20.5 10.2 14 3.5 12l6.7-2z"/>'),
   note: P('<path d="M5 4.5h14v10l-5 5H5z"/><path d="M14 19.5v-5h5"/>'),
@@ -109,8 +110,8 @@ const UNIT_SYS = ["metric", "uk", "us"];
 const guessUnits = () => { const l = (navigator.languages || [navigator.language || ""]).join(","); return /en-US/i.test(l) ? "us" : /en-GB/i.test(l) ? "uk" : "metric"; };
 // Features that can be switched off one by one in Settings → Features. Voice commands start off:
 // in some browsers (Chrome) the speech is recognised on Google's servers.
-export const FEATS = ["plan", "planFind", "dinner", "voice", "voiceAuto", "voiceCmd", "paste", "pan", "listShare", "photos", "season", "print"];
-const FEAT_OFF = ["voiceAuto", "voiceCmd"];
+export const FEATS = ["macros", "plan", "planFind", "dinner", "voice", "voiceAuto", "voiceCmd", "paste", "pan", "listShare", "photos", "season", "print"];
+const FEAT_OFF = ["voiceAuto", "voiceCmd", "macros"];
 export const DEF = { lang: null, units: null, diet: "omni", avoid: [], avoidFoods: [], cuisines: [], maxTime: 0, skill: 2, serv: 2, goals: [], hot: false, share: true, community: true, sousto: false, push: false, pushAsked: false, look: "system", font: "panev", feat: Object.fromEntries(FEATS.map(f => [f, !FEAT_OFF.includes(f)])), onboarded: false };
 export let ST = loadST();
 export function loadST() {
@@ -214,6 +215,8 @@ export const fmtClock = s => { s = Math.max(0, Math.round(s)); const h = Math.fl
 export const MEALS = ["breakfast", "soup", "main", "salad", "side", "snack", "dessert", "baking", "drink"];
 export const CUISINES = ["cz", "it", "fr", "es", "gr", "me", "in", "th", "cn", "jp", "kr", "vn", "mx", "us", "uk", "hu", "int"];
 // A recipe's mark: its number in the book ("No. 042"), or the first letter of your own recipe.
+// Protein, carbs, fat, sugar, fibre and salt a serving, under every dish in lists (Settings → Features, off by default).
+export const macroHTML = r => !ST.feat?.macros || !r?.per ? "" : `<span class="mac" aria-label="${esc(t("macA"))}">${[["p", "macP"], ["c", "macC"], ["f", "macF"], ["sug", "macS"], ["fib", "macFib"], ["salt", "macSalt"]].map(([k, l]) => `<i>${t(l)} <b>${nf(r.per[k] || 0, r.per[k] < 10 ? 1 : 0)} g</b></i>`).join("")}</span>`;
 export function tile(r, cls = "") {
   const ph = r.own && ST.feat?.photos ? photoOf(r.id) : null;
   if (ph) return `<span class="tile ph ${cls}" aria-hidden="true"><img src="${cls === "hero" ? ph.big : ph.thumb}" alt="" loading="lazy" decoding="async"></span>`;
