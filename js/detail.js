@@ -3,7 +3,7 @@
 import {
   $, app, esc, IC, t, getLang, S, FOODS, ST, saveST, byId, name, tile, nf, fmtTime, toast, openSheet, closeSheet, go, isFav, toggleFav,
   rates, setRate, notes, cooked, avoidedIngs, dietOK, heatable, L2, clamp, ownRaw, goBack, isIOS, isAndroid, standalone, feat, pantry,
-  libPhoto,
+  libPhoto, libPhotos, photoTurn,
 } from "./core.js";
 import { PANS, panOf, panRatio, panStep, panNote, panLabel } from "./pan.js";
 import { qty, stepText } from "./units.js";
@@ -75,6 +75,26 @@ function pplNote(r) {
   return `<div class="pplbox" role="note"><p><b>${t("pplT")}</b>${t("pplS")}${base ? ` ${t("pplFrom")} <a href="#/r/${encodeURIComponent(base.id)}">${esc(name(base))}</a>.` : ""}</p>
     ${r.ppl.up + r.ppl.dn ? `<p class="small">${t("pplVotes", { up: r.ppl.up, dn: r.ppl.dn })}</p>` : ""}
     <div class="row2"><button class="btn ghost small${v === 1 ? " on" : ""}" id="pp-ok" aria-pressed="${v === 1}">${IC.check}${t(v === 1 ? "pplOkDone" : "pplOk")}</button><button class="btn ghost small danger" id="pp-no">${IC.x}${t("pplNo")}</button></div></div>`;
+}
+
+// Every photo of a recipe: the Commons ones and the approved ones from people. They take turns at the top (a different
+// one each day); "All photos" shows them all.
+function allPhotos(r) {
+  const lib = libPhotos(r).map(p => ({ ...p, k: "lib" }));
+  const ppl = pphOn() && !r.own && !r.ppl ? photosFor(r.id).ok.map(p => ({ big: imgURL(p.id), k: "ppl", id: p.id })) : [];
+  return [...lib, ...ppl];
+}
+const credit = p => p.k === "lib" ? `${t("phBy")} <a href="${esc(p.page)}" target="_blank" rel="noopener">${esc(p.by)}</a>, ${esc(p.lic)}, Wikimedia Commons` : t("pphOpen");
+function heroPhoto(r) {
+  const all = allPhotos(r); if (!all.length) return "";
+  const p = all[photoTurn(r.id, all.length)];
+  return `<figure class="rphoto"><button class="rph-open" id="rph-open" aria-label="${t("phAll", { n: all.length })}"><img src="${p.big}" alt="${esc(name(r))}" width="600" height="400" decoding="async" onerror="this.closest('figure').nextElementSibling?.classList.remove('withph');this.closest('figure').remove()">${all.length > 1 ? `<span class="rph-n" aria-hidden="true">${IC.cam}${all.length}</span>` : ""}</button>
+    <figcaption>${credit(p)}</figcaption></figure>`;
+}
+const heroHas = r => allPhotos(r).length > 0;
+function openGallery(r) {
+  const all = allPhotos(r);
+  openSheet(t("phAllT"), `<div class="rgal">${all.map(p => `<figure><img src="${p.big}" alt="${esc(name(r))}" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>${credit(p)}</figcaption></figure>`).join("")}</div>`);
 }
 
 // Photos from people (js/pphotos.js): approved ones in a row, one new one asking "fits?", yours with a way to delete it.
@@ -157,8 +177,8 @@ export function renderDetail(id) {
       ${feat("plan") ? `<button class="icon" id="toplan" aria-label="${t("toPlan")}">${IC.cal}</button>` : ""}
       <button class="icon" id="share" aria-label="${t("share")}">${IC.share}</button>
       <button class="icon" id="more" aria-label="${t("more")}">${IC.dots}</button></header>
-    ${(lp => lp ? `<figure class="rphoto"><img src="${lp.big}" alt="${esc(name(r))}" width="600" height="400" decoding="async" onerror="this.closest('figure').remove()"><figcaption>${t("phBy")} <a href="${esc(lp.page)}" target="_blank" rel="noopener">${esc(lp.by)}</a>, ${esc(lp.lic)}, Wikimedia Commons</figcaption></figure>` : "")(libPhoto(r))}
-    <div class="hero">${tile(r, "hero")}<div><h1>${esc(name(r))}</h1>
+    ${heroPhoto(r)}
+    <div class="hero${heroHas(r) ? " withph" : ""}">${tile(r, "hero")}<div><h1>${esc(name(r))}</h1>
       <p class="meta"><span>${IC.clock}${fmtTime(r.t)}</span><span>${IC.flame}${t("diff_" + r.d)}</span>${r.c ? `<span>${IC.globe}${t("c_" + r.c)}</span>` : ""}${feat("macros") ? "" : `<span class="kc">${nf(N.kcal)} kcal</span>`}</p></div></div>
     ${r.ppl ? pplNote(r) : r.own && r.sid && feat("people") ? `<p class="pplown${r.gone ? " gone" : ""}">${IC.users}<span>${t(r.gone ? "pplGone" : "pplShared")}</span></p>` : ""}
     ${badges.length ? `<div class="badges">${badges.map(b => `<span class="badge-d">${t("p_" + b)}</span>`).join("")}</div>` : ""}
@@ -191,6 +211,7 @@ export function renderDetail(id) {
     $("#pp-no").onclick = () => { judge(pid, -1); toast(t("pplHidden"), () => { judge(pid, 0); go("r/" + id); }); goBack(""); };
   }
   if ($("#pph-add")) pphBind(r, re);
+  if ($("#rph-open")) $("#rph-open").onclick = () => openGallery(r);
   $("#back").onclick = () => goBack("");
   $("#fav").onclick = () => { const on = toggleFav(r.id); toast(t(on ? "favAdded" : "favRemoved")); re(); if (on) $("#fav")?.classList.add("pop"); };
   $("#s-minus").onclick = () => { serv[r.id] = clamp(n - 1, 1, 40); re(); };

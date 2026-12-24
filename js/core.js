@@ -7,7 +7,7 @@ import { LIB, LIB_BY_ID, prep } from "./recipes.js";
 import * as S from "./store.js";
 import { PHOTOS } from "../data/photos.js";
 
-export const VERSION = "1.18.1";
+export const VERSION = "1.18.2";
 export const $ = s => document.querySelector(s);
 export const app = $("#app");
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -241,11 +241,19 @@ export const CUISINES = ["cz", "it", "fr", "es", "gr", "me", "in", "th", "cn", "
 // Protein, carbs, fat, sugar, fibre and salt a serving, under every dish in lists (Settings → Features, off by default).
 export const macroHTML = r => !ST.feat?.macros || !r?.per ? "" : `<span class="mac" aria-label="${esc(t("macA"))}">${[["p", "macP"], ["c", "macC"], ["f", "macF"], ["sug", "macS"], ["fib", "macFib"], ["salt", "macSalt"]].map(([k, l]) => `<i>${t(l)} <b>${nf(r.per[k] || 0, r.per[k] < 10 ? 1 : 0)} g</b></i>`).join("")}</span>`;
 // A library dish's photo (data/photos.js): {big, thumb, by, lic, page}, or null when there is none or it's turned off.
-export function libPhoto(r) {
+// All Commons photos of a library recipe. PHOTOS[id] is one [author, licence, file] or a list of them; the first is
+// img/r/<id>.webp, the next ones img/r/<id>-2.webp, -3… (thumbs in img/r/t/ with the same names).
+export function libPhotos(r) {
   const p = r && !r.own && !r.ppl && ST.feat?.libPhotos ? PHOTOS[r.id] : null;
-  if (!p || !/^[a-z0-9-]+$/.test(r.id)) return null;
-  return { big: `img/r/${r.id}.webp`, thumb: `img/r/t/${r.id}.webp`, by: p[0], lic: p[1], page: "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(p[2].replace(/^File:/, "").replace(/ /g, "_")) };
+  if (!p || !/^[a-z0-9-]+$/.test(r.id)) return [];
+  return (Array.isArray(p[0]) ? p : [p]).map((x, i) => {
+    const f = r.id + (i ? "-" + (i + 1) : "");
+    return { big: `img/r/${f}.webp`, thumb: `img/r/t/${f}.webp`, by: x[0], lic: x[1], page: "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(x[2].replace(/^File:/, "").replace(/ /g, "_")) };
+  });
 }
+// The one shown today: with more photos they take turns, a different one each day.
+export const photoTurn = (id, n) => n > 1 ? (todayNum() + hash(id)) % n : 0;
+export function libPhoto(r) { const all = libPhotos(r); return all.length ? all[photoTurn(r.id, all.length)] : null; }
 export function tile(r, cls = "") {
   const lp = cls !== "hero" ? libPhoto(r) : null;
   if (lp) return `<span class="tile ph ${cls}" aria-hidden="true"><img src="${lp.thumb}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('noimg')"></span>`;

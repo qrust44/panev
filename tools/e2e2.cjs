@@ -5,7 +5,9 @@ const SHOTS = process.argv[2] || "";
 let fails = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if (!c) fails++; };
 (async () => {
   const b = await chromium.launch(); const errs = [];
-  const watch = p => { p.on("console", m => m.type() === "error" && errs.push(m.text())); p.on("pageerror", e => errs.push("PAGEERROR " + e.message)); };
+  const watch = p => { let imgMiss = 0; p.on("response", r => { if (r.status() >= 500) { if (/\/img\/r\//.test(r.url())) imgMiss++; else errs.push("URL " + r.url()); } });
+    // A dish photo not yet kept on the phone can't load offline (the app hides it and keeps the number): expected, not an error.
+    p.on("console", m => { if (m.type() !== "error") return; if (/status of 503/.test(m.text()) && imgMiss > 0) { imgMiss--; return; } errs.push(m.text()); }); p.on("pageerror", e => errs.push("PAGEERROR " + e.message)); };
 
   // English phone, US units
   const ctx = await b.newContext({ ...devices["iPhone 14"], locale: "en-US" });
