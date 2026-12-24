@@ -53,3 +53,9 @@ tom-yum
 houbova-krem
 hovezi-stroganov
 avgolemono
+kremova-polenta
+pecena-ruzickova-kapusta
+kaderavkovy-salat
+vlassky-salat
+kokosova-ryze
+fazolovy-salat
