@@ -866,3 +866,35 @@ body.feel .tgl i{transition:transform .22s cubic-bezier(.2,1.5,.4,1),background-
 .rgal figcaption a{color:inherit}
 .pph .lnk{border:0;background:none;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .pph .lnk{font:500 13px var(--mono);color:var(--ink)}
+/* 1.19.0: přehlednost. Piktogramy u druhů jídel, rychlých kategorií, štítků stravy a nadpisů. */
+.tile>svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;color:var(--ink)}
+.tile:not(.big):not(.hero)>b{display:none}
+.tile.own:not(.big):not(.hero)>svg,.tile.ppl:not(.big):not(.hero)>svg{display:none}
+.tile.own:not(.big):not(.hero)>b,.tile.ppl:not(.big):not(.hero)>b{display:block}
+.tile.big>svg{position:absolute;left:12px;top:12px;width:34px;height:34px;stroke-width:1.5;color:#F7F1E8}
+.tile.big b{font-size:30px}.tile.big.own b{font-size:30px}
+.tile.hero>svg{width:30px;height:30px}
+.tile.hero b{font-size:20px}
+/* rychlé kategorie: měkký panel pod hledáním, chuť a čas dne jako dvě spojené lišty s obrázky */
+.qcats.open{background:var(--soft);padding:8px;gap:8px;margin-top:-6px}
+.qrow{gap:0}
+.qrow .chip{flex:1 1 auto;height:40px;gap:4px;padding:0 6px;background:var(--paper);border-color:var(--line);margin-left:-1px;font-size:14.5px}
+.qrow .chip:first-child{margin-left:0}
+.qrow .chip svg{width:16px;height:16px;flex:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.qrow .chip span{overflow:hidden;text-overflow:ellipsis}
+.qrow.taste .chip[aria-pressed=true],.qsel .chip.taste{background:var(--mark);border-color:var(--mark);color:var(--markt);position:relative}
+.qrow.when .chip[aria-pressed=true],.qsel .chip.when{background:var(--ink);border-color:var(--ink);color:var(--bg);position:relative}
+.qsel .chip>svg:first-child{width:15px;height:15px;margin:0;stroke-linecap:round;stroke-linejoin:round}
+/* štítky stravy u receptu */
+.badge-d{display:inline-flex;align-items:center;gap:5px;background:var(--soft);border-color:transparent;padding:4px 9px 4px 7px}
+.badge-d svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:var(--markt)}
+/* nadpisy sekcí na úvodní stránce */
+.rowsec>h2>svg{width:19px;height:19px;fill:none;stroke:var(--markt);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-right:7px;vertical-align:-2px}
+[data-look=dark] .qcats.open{background:rgba(31,26,23,.16)}[data-look=dark] .qrow .chip:not([aria-pressed=true]){background:var(--bg);color:var(--ink);border-color:var(--line)}
+@media(prefers-color-scheme:dark){:root:not([data-look=light]) .qcats.open{background:rgba(31,26,23,.16)}:root:not([data-look=light]) .qrow .chip:not([aria-pressed=true]){background:var(--bg);color:var(--ink);border-color:var(--line)}}
+/* filtry a nákupní seznam: obrázky u chodů, vlastností a oddělení obchodu */
+.pill[data-k]>svg{width:16px;height:16px;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;margin-left:-2px}
+.fgrp h3>svg{width:16px;height:16px;fill:none;stroke:var(--markt);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-right:6px;vertical-align:-2px}
+#fbody{display:grid;gap:22px}
+.sgrp>h2>svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-right:6px;vertical-align:-3px}
+.rt small .dg{white-space:nowrap}.rt small .dg svg{width:13px;height:13px;fill:none;stroke:var(--markt);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-right:3px;vertical-align:-1px}

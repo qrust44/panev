@@ -7,7 +7,7 @@ import { LIB, LIB_BY_ID, prep } from "./recipes.js";
 import * as S from "./store.js";
 import { PHOTOS } from "../data/photos.js";
 
-export const VERSION = "1.18.2";
+export const VERSION = "1.19.0";
 export const $ = s => document.querySelector(s);
 export const app = $("#app");
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -74,8 +74,47 @@ export const IC = {
   print: P('<path d="M7 9V3.5h10V9M7 17H4.5V9h15v8H17"/><path d="M7 14h10v6.5H7z"/>'),
   paste: P('<rect x="5" y="4.5" width="14" height="16" rx="1.5"/><path d="M9 4.5V3h6v1.5M8.5 10h7M8.5 13.5h7M8.5 17h4"/>'),
   qr: P('<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2v2"/>'),
-  bowl: P('<path d="M3.5 11h17a8.5 8.5 0 0 1-17 0z"/><path d="M8 20h8M9 7c0-1.5 1-2 1-3.5M13 7c0-1.5 1-2 1-3.5"/>')
+  bowl: P('<path d="M3.5 11h17a8.5 8.5 0 0 1-17 0z"/><path d="M8 20h8M9 7c0-1.5 1-2 1-3.5M13 7c0-1.5 1-2 1-3.5"/>'),
+  // 1.19.0: pictograms for kinds of dish, times of day, taste and diets, so they read at a glance.
+  cup: P('<path d="M4.5 9.5h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M16.5 11h1.5a2.5 2.5 0 0 1 0 5h-1.7M9 3.5c0 1.5-1 2-1 3.5M13 3.5c0 1.5-1 2-1 3.5"/>'),
+  plate: P('<circle cx="13" cy="12.5" r="7"/><circle cx="13" cy="12.5" r="3.5"/><path d="M3 4v5a1.5 1.5 0 0 0 1.5 1.5M6 4v5a1.5 1.5 0 0 1-1.5 1.5m0 0V21"/>'),
+  side: P('<path d="M3.5 13h17a8.5 7 0 0 1-17 0z"/><circle cx="8.5" cy="10" r="1.6"/><circle cx="12.5" cy="8.5" r="1.6"/><circle cx="16" cy="10.3" r="1.6"/>'),
+  snack: P('<path d="M4 18 12 5l8 13z"/><circle cx="11" cy="13" r="1.3"/><circle cx="14.5" cy="15.5" r="1"/><circle cx="9" cy="16.3" r=".9"/>'),
+  salad: P('<path d="M3.5 12.5h17a8.5 7.5 0 0 1-17 0z"/><path d="M7 12.5c-.5-3 1-5 3.5-5.5M12 12.5c0-3.5 2-5.5 5-5.5-.3 2.5-1.6 4.5-3.5 5.5"/>'),
+  cake: P('<path d="M4 20V12l14-5.5V20z"/><path d="M4 15.5h14M14 6.5V4"/><circle cx="14" cy="3" r=".6"/>'),
+  bread: P('<path d="M4 19V11.5a4 4 0 0 1 1.3-7.2C7 3.5 9 4 12 4s5-.5 6.7.3A4 4 0 0 1 20 11.5V19z"/><path d="M9 8.5l1.5 2M13 8l1.5 2"/>'),
+  glass: P('<path d="M6 7h12l-1.5 13.5h-9z"/><path d="M6.6 12h10.8M13 7l2-4.5h3"/>'),
+  sunrise: P('<path d="M3 18h18M6.5 18a5.5 5.5 0 0 1 11 0M12 6v3M5 10.5l1.8 1.3M19 10.5l-1.8 1.3M3.5 21h17"/>'),
+  moon: P('<path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z"/>'),
+  salt: P('<path d="M8 9.5 9.5 4h5L16 9.5V20H8z"/><path d="M8 9.5h8M11 6.3h.01M13 6.3h.01"/>'),
+  carrot: P('<path d="M14.5 9.5 4 20c-.6.6.4 1.6 1 1l10.5-10.5zM14.5 9.5c1.5-1.5 4-1.5 5 .5-2 1-3.5 1.5-5 1"/><path d="M14.5 9.5c1.5-1.5 1.5-4-.5-5-1 2-1.5 3.5-1 5M8.5 15.5l1.5 1.5M11 13l1.3 1.3"/>'),
+  fish: P('<path d="M3 12c3-5 9-6 13-2l4-3v10l-4-3c-4 4-10 3-13-2z"/><circle cx="8" cy="11" r=".9"/>'),
+  wheatX: P('<path d="M12 21V8M12 12c-2 0-3.5-1.5-3.5-3.5 2 0 3.5 1.5 3.5 3.5zm0 0c2 0 3.5-1.5 3.5-3.5-2 0-3.5 1.5-3.5 3.5zm0 4c-2 0-3.5-1.5-3.5-3.5 2 0 3.5 1.5 3.5 3.5zm0 0c2 0 3.5-1.5 3.5-3.5-2 0-3.5 1.5-3.5 3.5zM12 8c-1-1-1-3 0-4.5 1 1.5 1 3.5 0 4.5M4 4l16 16"/>'),
+  milkX: P('<path d="M8 21V9.5L10 6V3h4v3l2 3.5V21z"/><path d="M8 13h8M4 4l16 16"/>'),
+  drop: P('<path d="M12 3.5C9 8 6.5 11 6.5 14.5a5.5 5.5 0 0 0 11 0C17.5 11 15 8 12 3.5z"/>'),
+  bone: P('<path d="M8.5 8.5 15.5 15.5M6.5 4a2.2 2.2 0 0 0-2 3.5 2.2 2.2 0 0 0 1 3.4l3-3A2.2 2.2 0 0 0 6.5 4zM17.5 20a2.2 2.2 0 0 0 2-3.5 2.2 2.2 0 0 0-1-3.4l-3 3a2.2 2.2 0 0 0 2 3.9z"/>'),
+  leg: P('<path d="M14 4a6 6 0 0 1 4 9.5c-1.5 1.5-4 2-5.5 1.5L9 18.5a2 2 0 1 1-3 1 2 2 0 1 1 1-3L10.5 13C10 11.5 10.5 9 12 7.5A6 6 0 0 1 14 4z"/>'),
+  apple: P('<path d="M12 7.5c-2-1.5-7-1.5-7 4.5 0 4 3 8.5 5 8.5 1 0 1.3-.5 2-.5s1 .5 2 .5c2 0 5-4.5 5-8.5 0-6-5-6-7-4.5zM12 7.5c0-2 1-3.5 3-4"/>'),
+  dumbbell: P('<path d="M7 7v10M17 7v10M4 9.5v5M20 9.5v5M7 12h10"/>'),
+  lowcarb: P('<path d="M4 7h16M7 12h10M10 17h4"/>'),
+  feather: P('<path d="M20 4C11 4 6 9 6 18l-2 2M6 18c6 0 11-3 12-9h-5M9 14h6"/>'),
+  coin: P('<circle cx="12" cy="12" r="8.5"/><path d="M14.5 8.5h-3.5a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4H9.5M12 7v1.5M12 16.5V18"/>'),
+  box: P('<path d="M4 8h16v11H4zM4 8l2-3.5h12L20 8M9.5 12h5"/>'),
+  pot: P('<path d="M5 10h14v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zM3 10h18M10 7h4M12 7V5"/>'),
+  smile: P('<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14a4 4 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/>'),
+  flameX: P('<path d="M12 21c-3.6 0-6-2.5-6-5.8 0-3.8 3.4-5.6 4-9.7 2.7 1.7 4 4.2 3.7 6.6 1-.4 1.7-1.3 2-2.4 1.5 1.5 2.3 3.4 2.3 5.5 0 3.3-2.4 5.8-6 5.8zM4 4l16 16"/>'),
+  milk: P('<path d="M8 21V9.5L10 6V3h4v3l2 3.5V21z"/><path d="M8 13h8"/>'),
+  snow: P('<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 6l2.5-1.5M9.5 19.5 12 18l2.5 1.5"/>'),
+  jar: P('<path d="M7 7h10v12a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 19zM8 3.5h8V7H8zM7 11.5h10"/>'),
+  can: P('<ellipse cx="12" cy="5.5" rx="6" ry="2"/><path d="M6 5.5v13c0 1.1 2.7 2 6 2s6-.9 6-2v-13M6 10h12M6 14.5h12"/>'),
+  nut: P('<path d="M12 3.5c3.5 0 6 2.5 6 6 0 5-3 11-6 11s-6-6-6-11c0-3.5 2.5-6 6-6zM12 8v8"/>')
 };
+// The pictogram for each kind of dish (r.m).
+export const COURSE_IC = { breakfast: "cup", soup: "bowl", main: "plate", side: "side", snack: "snack", salad: "salad", dessert: "cake", baking: "bread", drink: "glass" };
+export const courseIcon = r => IC[COURSE_IC[r?.m] || "plate"];
+export const PROP_IC = { light: "feather", budget: "coin", mealprep: "box", onepot: "pot", kids: "smile", nocook: "flameX" };
+export const AISLE_IC = { veg: "carrot", bakery: "bread", meat: "leg", fish: "fish", dairy: "milk", frozen: "snow", dry: "jar", cans: "can", world: "globe", bake: "cake", nuts: "nut", spice: "salt", oil: "drop", drinks: "glass", other: "dots" };
+export const DIET_IC = { vegan: "leaf", veg: "carrot", pesc: "fish", gf: "wheatX", df: "milkX", lowcarb: "lowcarb", keto: "drop", paleo: "bone", carni: "leg", fruit: "apple", hp: "dumbbell" };
 
 /* ---------- logo ---------- */
 // "panev" in Fraunces Italic turned into curves (brand/logo.json); the "p" is drawn as the pan (PAN below).
@@ -260,7 +299,8 @@ export function tile(r, cls = "") {
   const ph = r.own && ST.feat?.photos ? photoOf(r.id) : null;
   if (ph) return `<span class="tile ph ${cls}" aria-hidden="true"><img src="${cls === "hero" ? ph.big : ph.thumb}" alt="" loading="lazy" decoding="async"></span>`;
   const own = !r.no, ch = own ? esc((name(r).match(/[\p{L}\d]/u) || ["?"])[0].toUpperCase()) : String(r.no).padStart(3, "0");
-  return `<span class="tile ${cls}${own ? " own" : ""}${r.ppl ? " ppl" : ""}" aria-hidden="true"><i>${r.ppl ? t("pplShort") : own ? t("mineShort") : "No."}</i><b>${ch}</b></span>`;
+  // Without a photo the tile shows what kind of dish it is; the cookbook number stays small on the big tiles.
+  return `<span class="tile ${cls}${own ? " own" : ""}${r.ppl ? " ppl" : ""}" aria-hidden="true">${courseIcon(r)}<i>${r.ppl ? t("pplShort") : own ? t("mineShort") : "No."}</i><b>${ch}</b></span>`;
 }
 // Photos of your own recipes, kept on this phone as small JPEGs ("ph:<id>" = {big, thumb}). Only a real
 // base64 image gets into a src attribute, so a hand-edited backup can't put anything else there.

@@ -4,6 +4,7 @@ import {
   $, app, esc, IC, t, getLang, S, FOODS, ST, saveST, byId, name, tile, nf, fmtTime, toast, openSheet, closeSheet, go, isFav, toggleFav,
   rates, setRate, notes, cooked, avoidedIngs, dietOK, heatable, L2, clamp, ownRaw, goBack, isIOS, isAndroid, standalone, feat, pantry,
   libPhoto, libPhotos, photoTurn,
+  DIET_IC,
 } from "./core.js";
 import { PANS, panOf, panRatio, panStep, panNote, panLabel } from "./pan.js";
 import { qty, stepText } from "./units.js";
@@ -181,7 +182,7 @@ export function renderDetail(id) {
     <div class="hero${heroHas(r) ? " withph" : ""}">${tile(r, "hero")}<div><h1>${esc(name(r))}</h1>
       <p class="meta"><span>${IC.clock}${fmtTime(r.t)}</span><span>${IC.flame}${t("diff_" + r.d)}</span>${r.c ? `<span>${IC.globe}${t("c_" + r.c)}</span>` : ""}${feat("macros") ? "" : `<span class="kc">${nf(N.kcal)} kcal</span>`}</p></div></div>
     ${r.ppl ? pplNote(r) : r.own && r.sid && feat("people") ? `<p class="pplown${r.gone ? " gone" : ""}">${IC.users}<span>${t(r.gone ? "pplGone" : "pplShared")}</span></p>` : ""}
-    ${badges.length ? `<div class="badges">${badges.map(b => `<span class="badge-d">${t("p_" + b)}</span>`).join("")}</div>` : ""}
+    ${badges.length ? `<div class="badges">${badges.map(b => `<span class="badge-d">${IC[DIET_IC[b]] || ""}${t("p_" + b)}</span>`).join("")}</div>` : ""}
     ${warn.length ? `<div class="msg warn">${warn.map(w => `<span>${esc(w)}</span>`).join("")}</div>` : ""}
     <div class="servrow"><span>${IC.users}<b>${t("servings")}</b></span><div class="step"><button id="s-minus" aria-label="${t("fewer")}">${IC.minus}</button><output id="sv" aria-live="polite">${n}</output><button id="s-plus" aria-label="${t("moreServ")}">${IC.plus}</button></div></div>
     ${pf.from ? `<div class="panrow"><span>${t("panT")}</span><select id="pan" aria-label="${t("panT")}"><option value="">${esc(panLabel(pf.from))} · ${t("panOrig")}</option>${PANS.filter(p => p.k !== pf.from.k).map(p => `<option value="${p.k}" ${pf.to?.k === p.k ? "selected" : ""}>${esc(panLabel(p))}</option>`).join("")}</select></div>${pf.to ? `<p class="msg">${esc(panNote(pf.from, pf.to))}</p>` : ""}` : ""}

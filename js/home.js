@@ -1,7 +1,7 @@
 // Home ("What are you cooking today?"), search and filters, what I have at home, and My recipes.
 import {
   $, app, esc, IC, t, getLang, S, FOODS, norm, ST, saveST, allRecipes, byId, name, fitsMe, dietOK, avoidedIngs, score, todayNum, hash,
-  isFav, toggleFav, rates, cooked, pantry, ownList, tile, LOGO, nf, fmtTime, fmtClock, openSheet, closeSheet, toast, go, MEALS, CUISINES, L2, onSheetClose, foodInDiet, feat, macroHTML
+  isFav, toggleFav, rates, cooked, pantry, ownList, tile, LOGO, nf, fmtTime, fmtClock, openSheet, closeSheet, toast, go, MEALS, CUISINES, L2, onSheetClose, foodInDiet, feat, macroHTML, COURSE_IC, DIET_IC, PROP_IC
 } from "./core.js";
 import { seasonHTML } from "./season.js";
 import { AISLES, STAPLES } from "./foods.js";
@@ -60,13 +60,14 @@ let foldCats = false;
 const catsOn = () => feat("searchCats") && (H.taste || H.when);
 function catsHTML() {
   if (!feat("searchCats")) return "";
-  const b = (k, v, l) => `<button class="chip" data-cat="${k}" data-v="${v}" aria-pressed="${H[k] === v}">${t(l)}</button>`;
+  const QI = { sweet: "cake", savoury: "salt", breakfast: "sunrise", lunch: "sun", dinner: "moon", other: "snack" };
+  const b = (k, v, l) => `<button class="chip" data-cat="${k}" data-v="${v}" aria-pressed="${H[k] === v}">${IC[QI[v]]}<span>${t(l)}</span></button>`;
   // Open only while you're searching; tapping anywhere else folds it away. What you picked stays as one small line.
   const sel = [H.taste && ["taste", "qc_" + H.taste], H.when && ["when", "qc_" + H.when]].filter(Boolean);
   return `<div class="qcats ${H.catsOpen ? "open" : ""}" id="qcats" role="group" aria-label="${t("qcT")}">
-    <div class="qrow">${b("taste", "sweet", "qc_sweet")}${b("taste", "savoury", "qc_savoury")}</div>
-    <div class="qrow">${["breakfast", "lunch", "dinner", "other"].map(v => b("when", v, "qc_" + v)).join("")}</div></div>
-    ${sel.length ? `<div class="qsel">${sel.map(([k, l]) => `<button class="chip" aria-pressed="true" data-catx="${k}" aria-label="${t(l)} ×">${t(l)} ${IC.x}</button>`).join("")}</div>` : ""}`;
+    <div class="qrow taste">${b("taste", "sweet", "qc_sweet")}${b("taste", "savoury", "qc_savoury")}</div>
+    <div class="qrow when">${["breakfast", "lunch", "dinner", "other"].map(v => b("when", v, "qc_" + v)).join("")}</div></div>
+    ${sel.length ? `<div class="qsel">${sel.map(([k, l]) => `<button class="chip ${k}" aria-pressed="true" data-catx="${k}" aria-label="${t(l)} ×">${IC[QI[l.slice(3)]]}${t(l)} ${IC.x}</button>`).join("")}</div>` : ""}`;
 }
 
 function results() {
@@ -117,9 +118,12 @@ export const metaLine = r => {
   const rt = rates()[r.id]; if (rt) bits.push("★ " + rt);
   return bits.join(" · ");
 };
+// The same line for the lists, with the diet as a small pictogram next to its word.
+const metaHTML = r => { const d = r.fits.vegan ? "vegan" : r.fits.veg ? "veg" : null, m = esc(metaLine(r));
+  return d ? m.replace(esc(t("p_" + d)), `<span class="dg">${IC[DIET_IC[d]]}${esc(t("p_" + d))}</span>`) : m; };
 export function rowHTML(r, extra = "") {
   const fav = isFav(r.id);
-  return `<li class="rrow"><a href="#/r/${esc(r.id)}">${tile(r)}<span class="rt"><b>${esc(name(r))}</b><small>${extra || esc(metaLine(r))}</small>${macroHTML(r)}</span></a>
+  return `<li class="rrow"><a href="#/r/${esc(r.id)}">${tile(r)}<span class="rt"><b>${esc(name(r))}</b><small>${extra || metaHTML(r)}</small>${macroHTML(r)}</span></a>
     <button class="fav ${fav ? "on" : ""}" data-fav="${esc(r.id)}" aria-pressed="${fav}" aria-label="${t(fav ? "favOff" : "favOn")}">${fav ? IC.heartOn : IC.heart}</button></li>`;
 }
 export function bindFavs(root, after) {
@@ -167,9 +171,9 @@ export function renderHome(nav) {
     body = `${rod ? `<a class="rod" href="#/r/${esc(rod.id)}"><span class="egg" aria-hidden="true"><i></i><i></i><i></i></span>
         <span class="k">${t("rodT")}</span><b>${esc(name(rod))}</b><span class="m">${fmtTime(rod.t)} · ${rod.s} ${t("servShort")} · ${t("diff_" + rod.d)}</span><span class="go">${t("rodOpen")} ${IC.right}</span></a>` : ""}
       ${feat("season") ? seasonHTML(fit, card) : ""}
-      ${quick.length > 2 ? `<section class="rowsec"><h2>${t("secQuick")}</h2><div class="hscroll">${quick.map(card).join("")}</div></section>` : ""}
-      ${classic.length > 2 ? `<section class="rowsec"><h2>${t("secClassic")}</h2><div class="hscroll">${classic.map(card).join("")}</div></section>` : ""}
-      ${ppl.length ? `<section class="rowsec"><h2>${t("secPpl")}</h2><p class="small rowsub">${t("secPplS")}</p><div class="hscroll">${ppl.map(card).join("")}</div></section>` : ""}
+      ${quick.length > 2 ? `<section class="rowsec"><h2>${IC.clock}${t("secQuick")}</h2><div class="hscroll">${quick.map(card).join("")}</div></section>` : ""}
+      ${classic.length > 2 ? `<section class="rowsec"><h2>${IC.star}${t("secClassic")}</h2><div class="hscroll">${classic.map(card).join("")}</div></section>` : ""}
+      ${ppl.length ? `<section class="rowsec"><h2>${IC.users}${t("secPpl")}</h2><p class="small rowsub">${t("secPplS")}</p><div class="hscroll">${ppl.map(card).join("")}</div></section>` : ""}
       <section><div class="lhead"><h2>${t("secForYou")}</h2>${sortBtn()}</div>
       ${listHTML(list)}</section>`;
   } else {
@@ -268,9 +272,9 @@ function openFilters(re) {
   const foodChips = key => F[key].map(f => `<button class="pill on" data-rmf="${key}" data-v="${f}" aria-label="${t("remove")}">${esc(L2([FOODS[f].cs, FOODS[f].en]))} ${IC.x}</button>`).join("");
   const draw = () => {
     sh.querySelector("#fbody").innerHTML = `
-      <div class="fgrp"><h3>${t("fMeal")}</h3>${pills("meal", MEALS, v => t("meal_" + v))}</div>
+      <div class="fgrp"><h3>${t("fMeal")}</h3>${pills("meal", MEALS, v => (IC[COURSE_IC[v]] || "") + t("meal_" + v))}</div>
       <div class="fgrp"><h3>${t("fTime")}</h3>${one("time", [0, 15, 30, 45, 60, 90], v => v ? t("upTo", { n: v }) : t("any"))}</div>
-      <div class="fgrp"><h3>${t("fProps")}</h3>${pills("props", PROPS, v => t("p_" + v))}</div>
+      <div class="fgrp"><h3>${t("fProps")}</h3>${pills("props", PROPS, v => (IC[DIET_IC[v] || PROP_IC[v]] || "") + t("p_" + v))}</div>
       <div class="fgrp"><h3>${t("fCuisine")}</h3>${pills("cuisine", CUISINES, v => t("c_" + v))}</div>
       <div class="fgrp"><h3>${t("fDiff")}</h3>${one("diff", [0, 1, 2], v => v ? t("diffMax_" + v) : t("any"))}</div>
       <div class="fgrp"><h3>${t("fKcal")}</h3>${one("kcal", [0, 400, 550, 700], v => v ? t("kcalUpTo", { n: v }) : t("any"))}</div>

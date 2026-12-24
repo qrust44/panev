@@ -1,6 +1,6 @@
 // The shopping list. It keeps the recipes (and their servings) and your own items; the rows are worked out
 // from them each time, so the same ingredient from two recipes is one row and changing servings just works.
-import { $, app, esc, uid, IC, t, getLang, S, FOODS, norm, ST, byId, name, pantry, toast, openSheet, closeSheet, L2, nf, feat, go, goBack } from "./core.js";
+import { $, app, esc, uid, IC, t, getLang, S, FOODS, norm, ST, byId, name, pantry, toast, openSheet, closeSheet, L2, nf, feat, go, goBack, AISLE_IC } from "./core.js";
 import { AISLES } from "./foods.js";
 import { qty } from "./units.js";
 import { grams } from "./recipes.js";
@@ -104,7 +104,7 @@ export function renderShop(navHTML) {
     ${d.rs.length ? `<div class="srec">${d.rs.map(x => { const r = byId(x.id); return r ? `<div class="srch"><a href="#/r/${esc(r.id)}">${esc(name(r))}</a><div class="step sm"><button data-sv="${esc(r.id)}" data-d="-1" aria-label="−">${IC.minus}</button><span>${nf(x.serv, 1)} <small>${t("servShort")}</small></span><button data-sv="${esc(r.id)}" data-d="1" aria-label="+">${IC.plus}</button></div><button class="icon sm" data-rmr="${esc(r.id)}" aria-label="${t("remove")}">${IC.x}</button></div>` : ""; }).join("")}</div>` : ""}
     <div class="addrow"><input id="sh-in" type="text" maxlength="120" placeholder="${t("shopAddPh")}" aria-label="${t("shopAddPh")}" enterkeyhint="done"><button class="btn small" id="sh-add">${IC.plus}<span class="sr">${t("add")}</span></button></div>
     ${!rows.length ? `<div class="empty">${IC.cart}<b>${t("shopEmptyT")}</b><p>${t("shopEmptyS")}</p><a class="btn small" href="#/">${t("browse")}</a></div>` : ""}
-    ${groups.map(([a, g]) => `<section class="sgrp"><h2>${t("aisle_" + a)}</h2><ul>${g.map(rowHTML).join("")}</ul></section>`).join("")}
+    ${groups.map(([a, g]) => `<section class="sgrp"><h2>${IC[AISLE_IC[a]] || ""}${t("aisle_" + a)}</h2><ul>${g.map(rowHTML).join("")}</ul></section>`).join("")}
     ${have.length ? `<section class="sgrp have"><button class="hhead" id="sh-have" aria-expanded="${haveOpen}"><span>${t("shopHave")} <small>(${have.length})</small></span>${IC.down}</button><p class="small">${t("shopHaveS")}</p>${haveOpen ? `<ul>${have.map(rowHTML).join("")}</ul>` : ""}</section>` : ""}
     ${rows.length ? `<div class="sacts">${doneN ? `<button class="btn ghost small" id="sh-clr">${t("shopClearDone")} (${doneN})</button>` : ""}<button class="btn ghost small" id="sh-wipe">${t("shopWipe")}</button></div>` : ""}
   </div>${navHTML("shop")}`;
