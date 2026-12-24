@@ -136,7 +136,7 @@ const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if (!c) fails++; 
   ok(/podpoř mě/i.test(sTxt), "support button");
   ok(/Hrot/.test(sTxt) && /Claude/.test(sTxt), "credits");
   ok(!/Pánev/.test(sTxt + home + d + s), "never 'Pánev'");
-  await p.click("#so-tgl"); await wait(200);
+  await p.goto(BASE + "#/settings/comm"); await wait(300); await p.click("#so-tgl"); await wait(200);
   await p.goto(BASE + "#/r/shakshuka"); await wait(400);
   ok(await p.$("#sousto"), "Sousto button appears when enabled");
   // On Android one tap opens Sousto straight away (no sheet, nothing copied).
@@ -155,7 +155,7 @@ const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if (!c) fails++; 
   }, href);
   console.log("  payload:", JSON.stringify(payload));
   ok(payload.app === "panev" && payload.v === 1 && payload.kcal > 0 && payload.portion_g > 0, "payload shape");
-  await p.goto(BASE + "#/settings"); await wait(300);
+  await p.goto(BASE + "#/settings/data"); await wait(300);
   const [dl] = await Promise.all([p.waitForEvent("download"), p.click("#exp")]);
   const bpath = await dl.path(); const bk = JSON.parse(require("fs").readFileSync(bpath, "utf8"));
   ok(bk.app === "panev" && bk.data, "backup file: " + Object.keys(bk.data || {}).join(","));

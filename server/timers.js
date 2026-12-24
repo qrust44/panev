@@ -13,7 +13,8 @@ const ORIGINS = ["https://panev.hrot.org", "http://localhost:8765", "http://127.
 const PUSH_HOSTS = /(^|\.)(push\.apple\.com|fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/;
 const VAPID_PUBLIC = "BLcLlLT_pkuWYDJnJLgiJ8MurAI0vKrZMPYcUo_4L-eDh4NISbeKS1-k_fh5lLG1zP9L9J8TaeEllXzDTxhlWXY";
 const SUBJECT = "https://panev.hrot.org";
-const MAX_TIMERS = 12, MAX_AHEAD = 24 * 3600e3, PER_HOUR = 300;
+// Up to 12 cooking timers within a day, plus reminders for the planned meals of the next 8 days.
+const MAX_TIMERS = 24, MAX_AHEAD = 8 * 864e5, PER_HOUR = 300;
 
 const b64u = {
   enc: buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""),
@@ -98,7 +99,7 @@ function cleanSub(s) {
 }
 async function postTimers(req, env) {
   if (!ORIGINS.includes(req.headers.get("Origin") || "")) return json(req, { error: "origin" }, 403);
-  if ((+req.headers.get("Content-Length") || 0) > 4000) return json(req, { error: "too big" }, 413);
+  if ((+req.headers.get("Content-Length") || 0) > 6000) return json(req, { error: "too big" }, 413);
   let b; try { b = await req.json(); } catch (_) { return json(req, { error: "bad json" }, 400); }
   const sub = cleanSub(b?.sub), now = Date.now();
   const timers = Array.isArray(b?.timers) && b.timers.length <= MAX_TIMERS ? b.timers.filter(x => x && typeof x.id === "string" && /^[a-z0-9]{1,24}$/.test(x.id) && Number.isFinite(x.at) && x.at > now - 60e3 && x.at < now + MAX_AHEAD).map(x => ({ id: x.id, at: Math.round(x.at) })) : null;

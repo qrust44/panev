@@ -32,7 +32,7 @@ const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/6
   await p.click(".lhead h2"); await p.waitForTimeout(300);
   ck(!(await p.isVisible("#qcats")) && !(await p.$(".qsel")), "nothing picked and tapped elsewhere: no space taken at all");
   ck(!!(await p.$(".rod")) || !(await p.$('[data-cat][aria-pressed="true"]')), "tapping again clears a category");
-  await p.goto("http://localhost:8765/#/settings"); await p.waitForTimeout(300);
+  await p.goto("http://localhost:8765/#/settings/feats"); await p.waitForTimeout(300);
   ck(!(await p.$('[data-ft="feel"]')), "the button-feel switch is gone (always on)");
   ck((await p.$$(".setgrp.feats .fgh")).length === 4, "features come in 4 groups");
   await p.click('[data-ft="searchCats"]'); await p.goto("http://localhost:8765/#/"); await p.waitForTimeout(300); await p.focus("#q");

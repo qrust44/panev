@@ -45,7 +45,7 @@ const ROOT = path.join(__dirname, "..");
   ck(await p.$eval(".rphoto img", i => i.naturalWidth === 600).catch(() => false), "offline: the seen photo still shows");
   await c.setOffline(false);
   await p.evaluate(async () => { const c = await import("/js/core.js"); c.ST.feat.libPhotos = false; c.saveST(); });
-  await p.goto("http://localhost:8765/#/settings"); await p.waitForTimeout(300);
+  await p.goto("http://localhost:8765/#/settings/feats"); await p.waitForTimeout(300);
   ck(await p.$eval('[data-ft="libPhotos"]', e => e.getAttribute("aria-checked")) === "false", "Settings → Features has the switch");
   await p.goto("http://localhost:8765/#/r/" + id); await p.waitForTimeout(400);
   ck(!(await p.$(".rphoto")) && !(await p.$(".tile.ph")), "switched off: no photo in the recipe");

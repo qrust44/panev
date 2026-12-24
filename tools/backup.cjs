@@ -21,9 +21,9 @@ const variants = {
     for (let i = 0; i < 9; i++) { const n = await p.$("#ob-next") || await p.$("#ob-skip"); if (!n) break; await n.click(); await p.waitForTimeout(120); }
     if (await p.$("#ob-later")) await p.click("#ob-later");
     const f = require("os").tmpdir() + "/panev-backup-test.json"; fs.writeFileSync(f, JSON.stringify({ app: "panev", v: 1, data }));
-    await p.goto(BASE + "#/settings"); await p.waitForTimeout(300); await p.setInputFiles("#imp", f); await p.waitForTimeout(700);
+    await p.goto(BASE + "#/settings/data"); await p.waitForTimeout(300); await p.setInputFiles("#imp", f); await p.waitForTimeout(700);
     const empty = [];
-    for (const h of ["#/", "#/r/svickova", "#/mine", "#/shop", "#/settings", "#/edit/new", "#/edit/pick"]) { await p.goto(BASE + h); await p.waitForTimeout(250); if ((await p.evaluate(() => document.querySelector("#app")?.innerText.length || 0)) < 30) empty.push(h); }
+    for (const h of ["#/", "#/r/svickova", "#/mine", "#/shop", "#/settings", "#/settings/feats", "#/settings/look", "#/settings/comm", "#/settings/data", "#/edit/new", "#/edit/pick"]) { await p.goto(BASE + h); await p.waitForTimeout(250); if ((await p.evaluate(() => document.querySelector("#app")?.innerText.length || 0)) < 30) empty.push(h); }
     for (const tab of ["fav", "own", "cooked"]) { await p.goto(BASE + "#/mine"); await p.waitForTimeout(200); const t = await p.$(`[data-mt=${tab}]`); if (t) { await t.click(); await p.waitForTimeout(200); } }
     await p.reload(); await p.waitForTimeout(3500); const afterReload = await p.evaluate(() => document.querySelector("#app")?.innerText.length || 0);
     const x = await p.evaluate(() => window.__x || 0);

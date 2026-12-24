@@ -7,6 +7,7 @@ import { matchQ } from "./home.js";
 import { findRecipes } from "./find.js";
 import { FOODS } from "./foods.js";
 import { inSeason } from "./season.js";
+import { syncTimers, askPlanNote } from "./push.js";
 
 const obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
 // Only well-formed days and entries count, so a damaged backup can't break the plan.
@@ -19,10 +20,12 @@ export function planData() {
   return out;
 }
 // Days more than eight weeks old are let go.
-function savePlan(p) {
+function savePlan(p, added) {
+  if (added) setTimeout(askPlanNote, 700);
   const old = dayKey(new Date(Date.now() - 56 * 864e5));
   for (const d of Object.keys(p)) if (d < old || !p[d].length) delete p[d];
   S.set("plan", p);
+  syncTimers();   // the reminders for planned meals follow the plan (js/push.js)
 }
 const monday = off => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + off * 7); return d; };
 const daysOf = off => { const m = monday(off); return [...Array(7)].map((_, i) => { const d = new Date(m); d.setDate(m.getDate() + i); return d; }); };
@@ -33,8 +36,8 @@ const dayShort = d => d.toLocaleDateString(loc(), { day: "numeric", month: "nume
 export function addToPlan(day, id, serv) {
   const p = planData(), prev = JSON.parse(JSON.stringify(p));
   (p[day] ||= []).push({ id, serv });
-  savePlan(p);
-  return () => S.set("plan", prev);
+  savePlan(p, true);
+  return () => { S.set("plan", prev); syncTimers(); };
 }
 
 // "Put on the plan": the next seven days, today first.
@@ -74,7 +77,7 @@ export function renderPlan(navHTML) {
   app.querySelectorAll("[data-add]").forEach(b => b.onclick = () => addSheet(b.dataset.add, re));
   app.querySelectorAll("[data-prm]").forEach(b => b.onclick = () => {
     const [k, i] = b.dataset.prm.split("|"), q = planData(), prev = JSON.parse(JSON.stringify(q));
-    q[k]?.splice(+i, 1); savePlan(q); re(); toast(t("planRemoved"), () => { S.set("plan", prev); re(); });
+    q[k]?.splice(+i, 1); savePlan(q); re(); toast(t("planRemoved"), () => { S.set("plan", prev); syncTimers(); re(); });
   });
   app.querySelectorAll("[data-ps]").forEach(b => b.onclick = () => {
     const [k, i] = b.dataset.ps.split("|"), q = planData(), x = q[k]?.[+i]; if (!x) return;
@@ -108,7 +111,7 @@ function fillWeek(days) {
     if (!pick) break;
     p[k] = [{ id: pick.id, serv: ST.serv || 2 }]; n++;
   }
-  savePlan(p);
+  savePlan(p, n > 0);
   return n;
 }
 

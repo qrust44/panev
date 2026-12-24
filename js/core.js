@@ -7,7 +7,7 @@ import { LIB, LIB_BY_ID, prep } from "./recipes.js";
 import * as S from "./store.js";
 import { PHOTOS } from "../data/photos.js";
 
-export const VERSION = "1.19.1";
+export const VERSION = "1.20.0";
 export const $ = s => document.querySelector(s);
 export const app = $("#app");
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -97,6 +97,7 @@ export const IC = {
   apple: P('<path d="M12 7.5c-2-1.5-7-1.5-7 4.5 0 4 3 8.5 5 8.5 1 0 1.3-.5 2-.5s1 .5 2 .5c2 0 5-4.5 5-8.5 0-6-5-6-7-4.5zM12 7.5c0-2 1-3.5 3-4"/>'),
   dumbbell: P('<path d="M7 7v10M17 7v10M4 9.5v5M20 9.5v5M7 12h10"/>'),
   lowcarb: P('<path d="M4 7h16M7 12h10M10 17h4"/>'),
+  bell: P('<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/>'),
   feather: P('<path d="M20 4C11 4 6 9 6 18l-2 2M6 18c6 0 11-3 12-9h-5M9 14h6"/>'),
   coin: P('<circle cx="12" cy="12" r="8.5"/><path d="M14.5 8.5h-3.5a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4H9.5M12 7v1.5M12 16.5V18"/>'),
   box: P('<path d="M4 8h16v11H4zM4 8l2-3.5h12L20 8M9.5 12h5"/>'),
@@ -153,9 +154,11 @@ const UNIT_SYS = ["metric", "uk", "us"];
 const guessUnits = () => { const l = (navigator.languages || [navigator.language || ""]).join(","); return /en-US/i.test(l) ? "us" : /en-GB/i.test(l) ? "uk" : "metric"; };
 // Features that can be switched off one by one in Settings → Features. Voice commands start off:
 // in some browsers (Chrome) the speech is recognised on Google's servers.
-export const FEATS = ["searchCats", "people", "shopPick", "macros", "plan", "planFind", "dinner", "voice", "voiceAuto", "voiceCmd", "paste", "pan", "listShare", "photos", "libPhotos", "pplPhotos", "season", "print"];
+export const FEATS = ["searchCats", "people", "shopPick", "macros", "plan", "planFind", "planNote", "dinner", "voice", "voiceAuto", "voiceCmd", "paste", "pan", "listShare", "photos", "libPhotos", "pplPhotos", "season", "print"];
 const FEAT_OFF = ["voiceAuto", "voiceCmd", "macros"];
-export const DEF = { lang: null, units: null, diet: "omni", avoid: [], avoidFoods: [], cuisines: [], maxTime: 0, skill: 2, serv: 2, goals: [], hot: false, share: true, community: true, sousto: false, push: false, pushAsked: false, look: "system", font: "panev", feat: Object.fromEntries(FEATS.map(f => [f, !FEAT_OFF.includes(f)])), onboarded: false };
+// When the reminder for the day's planned meal comes (hour of the day).
+export const PLAN_HOURS = [7, 9, 12, 16, 18];
+export const DEF = { lang: null, units: null, diet: "omni", avoid: [], avoidFoods: [], cuisines: [], maxTime: 0, skill: 2, serv: 2, goals: [], hot: false, share: true, community: true, sousto: false, push: false, pushAsked: false, planHour: 9, planAsked: false, look: "system", font: "panev", feat: Object.fromEntries(FEATS.map(f => [f, !FEAT_OFF.includes(f)])), onboarded: false };
 export let ST = loadST();
 export function loadST() {
   const s = { ...structuredClone(DEF), ...(S.get("settings", {}) || {}) };
@@ -165,6 +168,7 @@ export function loadST() {
   const fe = s.feat && typeof s.feat === "object" && !Array.isArray(s.feat) ? s.feat : {};
   s.feat = Object.fromEntries(FEATS.map(f => [f, typeof fe[f] === "boolean" ? fe[f] : DEF.feat[f]]));
   if (s.font !== "system") s.font = "panev";
+  if (!PLAN_HOURS.includes(s.planHour)) s.planHour = 9;
   return s;
 }
 export const reloadST = () => { ST = loadST(); if (typeof document !== "undefined") applyLook(ST.look); return ST; };

@@ -3,7 +3,7 @@
 // running and when they end; at that second the server sends a push and the phone shows the notification.
 // The server only gets a random id and a time. The words ("Timer for step 3 is done", the dish) stay on the
 // phone: they're kept under "pushmsg" in the app's storage and the service worker reads them from there.
-import { ST, saveST, S, byId, name, t, getLang, isIOS, standalone, go } from "./core.js";
+import { ST, saveST, S, byId, name, t, getLang, isIOS, standalone, go, IC, openSheet, closeSheet, toast, sheetEl } from "./core.js";
 
 export const PUSH_URL = "https://panev-push.hrot.workers.dev";
 const VAPID = "BLcLlLT_pkuWYDJnJLgiJ8MurAI0vKrZMPYcUo_4L-eDh4NISbeKS1-k_fh5lLG1zP9L9J8TaeEllXzDTxhlWXY";
@@ -38,9 +38,28 @@ export async function pushOff() {
   sent = null;
 }
 
-// The running timers of what you're cooking, as the server wants them.
+// Reminders for what's on the plan: on each of the next 8 days that has a meal, at the hour you chose
+// (Settings → Plan and notifications). Only "p" + the date and a time go to the server; the words stay here.
+const pad = n => String(n).padStart(2, "0");
+function planNotes(list, words) {
+  if (!ST.feat?.plan || !ST.feat?.planNote) return;
+  const p = S.get("plan", null); if (!p || typeof p !== "object" || Array.isArray(p)) return;
+  for (let i = 0; i < 8; i++) {
+    const d = new Date(); d.setDate(d.getDate() + i); d.setHours(ST.planHour || 9, 0, 0, 0);
+    if (d.getTime() <= Date.now() + 60e3) continue;
+    const key = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const rs = (Array.isArray(p[key]) ? p[key] : []).map(x => x && typeof x.id === "string" && byId(x.id)).filter(Boolean);
+    if (!rs.length) continue;
+    const id = "p" + key.replace(/-/g, "");
+    list.push({ id, at: d.getTime() });
+    words[id] = { title: rs.length > 1 ? t("planNoteMany", { a: name(rs[0]), n: rs.length - 1 }) : t("planNoteT", { a: name(rs[0]) }),
+      body: rs.length > 1 ? rs.map(r => name(r)).join(" · ") : t("planNoteB"), url: rs.length > 1 ? "#/plan" : "#/r/" + rs[0].id };
+  }
+}
+// The running timers of what you're cooking, and the plan reminders, as the server wants them.
 function running() {
   const c = S.get("cook", null), r = c && byId(c.id), list = [], words = {};
+  planNotes(list, words);
   if (r) for (const [i, x] of Object.entries(c.timers || {})) {
     if (!x || !x.run || !(x.end > Date.now())) continue;
     const id = (Math.round(+c.at || 0).toString(36) + "s" + i).slice(-24);
@@ -51,11 +70,12 @@ function running() {
 }
 const post = (sub, timers) => fetch(PUSH_URL + "/v1/timers", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sub: sub.toJSON(), timers }) });
 
-// Called every second and right after a tap on a timer. Only talks to the server when the list changed.
+// Called every second while cooking, right after a tap on a timer, when the plan changes and when the app
+// opens. Only talks to the server when the list changed.
 let sent = null, busy = false, retry = 0;
 export async function syncTimers() {
   if (!pushLive() || busy || Date.now() < retry) return;
-  const { list, words } = running(), sig = JSON.stringify(list);
+  const { list: all, words } = running(), list = all.sort((a, b) => a.at - b.at).slice(0, 24), sig = JSON.stringify(list);
   if (sig === sent) return;
   busy = true;
   try {
@@ -74,4 +94,22 @@ export async function clearTimerNotes() {
 }
 
 // A tap on the notification brings the app to cooking.
-if (typeof navigator !== "undefined" && navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", e => { if (e.data?.go === "cook" && S.get("cook", null)) go("cook"); });
+// A tap on a plan reminder opens the recipe (or the plan).
+if (typeof navigator !== "undefined" && navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", e => {
+  const g = e.data?.go;
+  if (g === "cook" && S.get("cook", null)) go("cook");
+  else if (typeof g === "string" && /^#\/(plan|r\/[a-z0-9-]+)$/.test(g)) location.hash = g;
+});
+
+// The first time something goes on the plan: "Shall I remind you on the day?" Asked once; the switch is
+// in Settings → Plan and notifications. On an iPhone it only works from the home screen, so it says that.
+export function askPlanNote() {
+  if (!ST.feat?.plan || !ST.feat?.planNote || pushLive() || ST.planAsked || sheetEl || !ST.onboarded) return;
+  const why = pushWhy(); ST.planAsked = true; saveST();
+  if (why === "no" || why === "denied") return;
+  const sh = openSheet(t("planAskT"), `<p class="sub" style="margin:-4px 0 0">${t(why === "ios" ? "planAskIos" : "planAskS", { h: ST.planHour })}</p>`,
+    why === "ios" ? `<button class="btn ghost" id="pa-no">${t("planAskOk")}</button>` : `<div class="row2"><button class="btn ghost" id="pa-no">${t("planAskNo")}</button><button class="btn" id="pa-yes">${IC.bell}${t("planAskYes")}</button></div>`);
+  sh.querySelector("#pa-no").onclick = () => closeSheet();
+  const y = sh.querySelector("#pa-yes");
+  if (y) y.onclick = async () => { y.disabled = true; const r = await pushOn(); closeSheet(); toast(t(r === "on" ? "planAskDone" : r === "denied" ? "pushDenied" : "pushFail")); };
+}

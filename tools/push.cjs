@@ -95,6 +95,27 @@ const lastPost = async (posts, n) => { for (let i = 0; i < 30 && posts.length < 
     await p.evaluate(async () => { const S = await import("/js/store.js"); S.del("cook"); }); last = await lastPost(posts, n + 1);
     ok(last && last.timers.length === 0, "cooking ended: the server's list is emptied");
 
+    // 3b. Plan reminders: a meal on the plan tomorrow goes to the server as "p" + date at the chosen hour
+    n = posts.length;
+    const day = await p.evaluate(async () => { const pl = await import("/js/plan.js"), st = await import("/js/store.js"); const d = new Date(); d.setDate(d.getDate() + 1); const k = st.dayKey(d); pl.addToPlan(k, "svickova", 2); return k; });
+    last = await lastPost(posts, n + 1);
+    const pid = "p" + day.replace(/-/g, ""), pt = last && last.timers.find(x => x.id === pid);
+    const want = new Date(day + "T09:00:00").getTime();
+    ok(pt && pt.at === want, `plan: tomorrow's meal goes to the server as {${pid}, 9:00}, nothing else (${JSON.stringify(pt)})`);
+    const msg = await p.evaluate(async id => (await import("/js/store.js")).get("pushmsg").m[id], pid);
+    ok(msg && /Svíčková/.test(msg.title) && msg.url === "#/r/svickova", "the words stay on the phone: " + JSON.stringify(msg));
+    await p.keyboard.press("Escape"); await p.waitForTimeout(200);
+    await p.goto(BASE + "#/settings"); await p.waitForTimeout(300);
+    n = posts.length; await p.click('[data-ph="18"]'); last = await lastPost(posts, n + 1);
+    ok(last && last.timers.find(x => x.id === pid)?.at === new Date(day + "T18:00:00").getTime(), "Settings → Kdy 18:00 moves the reminder");
+    n = posts.length; await p.click('[data-ft="planNote"]'); last = await lastPost(posts, n + 1);
+    ok(last && !last.timers.some(x => x.id.startsWith("p")), "reminders switched off: gone from the server");
+    await p.click('[data-ft="planNote"]'); await p.waitForTimeout(400);
+    n = posts.length; await p.click('[data-ft="plan"]'); last = await lastPost(posts, n + 1);
+    ok(last && !last.timers.some(x => x.id.startsWith("p")) && !(await p.$('.nav a[href="#/plan"]')), "plan switched off: no reminders and no Plan tab");
+    await p.click('[data-ft="plan"]'); await p.waitForTimeout(400);
+    ok(!!(await p.$('.nav a[href="#/plan"]')), "plan on again: the tab is back");
+
     // 4. Settings: on, then off
     await p.goto(BASE + "#/settings"); await p.waitForTimeout(300);
     ok(await p.getAttribute("#tp-tgl", "aria-checked") === "true", "Settings → Minutky: the switch is on");
@@ -120,7 +141,7 @@ const lastPost = async (posts, n) => { for (let i = 0; i < 30 && posts.length < 
     await toTimerStep(p); await p.click("#tm"); await p.waitForTimeout(200);
     ok(!(await p.$(".tpush")), "iPhone in the browser: no question (it only works from the home screen)");
     await p.goto(BASE + "#/settings"); await p.waitForTimeout(300);
-    const txt = await p.evaluate(() => [...document.querySelectorAll(".setgrp")].find(s => s.querySelector("h2")?.textContent === "Minutky")?.innerText || "");
+    const txt = await p.evaluate(() => [...document.querySelectorAll(".setgrp")].find(s => s.querySelector("h2")?.textContent === "Plán a upozornění")?.innerText || "");
     ok(/jen v aplikaci na ploše/.test(txt) && !(await p.$("#tp-tgl")), "Settings explains: na iPhonu jen v aplikaci na ploše");
     ok(!errs.length, "no console errors" + (errs.length ? ": " + errs[0] : ""));
     await ctx.close(); }

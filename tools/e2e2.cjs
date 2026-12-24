@@ -19,7 +19,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if
   await p.waitForTimeout(300);
   ok((await p.innerText("#app")).includes("What are you cooking today?") || (await p.innerText("#app")).length > 50, "English home");
   SHOTS && await p.screenshot({ path: SHOTS + "/e1-home-en.png" });
-  await p.goto(BASE + "#/settings"); await p.waitForTimeout(300);
+  await p.goto(BASE + "#/settings/look"); await p.waitForTimeout(300);
   await p.click('[data-un="us"]'); await p.waitForTimeout(200);
   await p.goto(BASE + "#/r/brownies"); await p.waitForTimeout(400);
   const t1 = await p.innerText("#app");

@@ -2,14 +2,14 @@
 import { applyCommunity, syncCommunity } from "./community.js";
 import {
   $, app, esc, IC, t, getLang, setLang, S, FOODS, ST, saveST, reloadST, resetST, VERSION, openSheet, closeSheet, toast, go, render, L2,
-  creditsHTML, verHTML, bindSupport, LOOKS, applyLook, avoidCovered, foodInDiet, allRecipes, fitsMe, standalone, installBlock, bindInstall, stopGuide, onSheetClose, AVOID, CUISINES, download, clamp, sheetEl, feat
+  creditsHTML, verHTML, bindSupport, LOOKS, applyLook, avoidCovered, foodInDiet, allRecipes, fitsMe, standalone, installBlock, bindInstall, stopGuide, onSheetClose, AVOID, CUISINES, download, clamp, sheetEl, feat, PLAN_HOURS
 } from "./core.js";
 import { canSpeak, canListen, hasVoice, speak } from "./voice.js";
 import { DIETS } from "./foods.js";
 import { detectLang } from "./i18n.js";
 import { openPantry, bindFoodPicker } from "./home.js";
 import { dayKey } from "./store.js";
-import { pushWhy, pushLive, pushOn, pushOff } from "./push.js";
+import { pushWhy, pushLive, pushOn, pushOff, syncTimers } from "./push.js";
 
 /* ---------- preference panels: each edits the object it's given ---------- */
 export const GOALS = ["quick", "protein", "light", "veggie", "budget", "mealprep", "kids"];
@@ -77,7 +77,7 @@ function editPref(k, after) {
 const FEAT_GROUPS = [
   ["fg_find", [["libPhotos", "cam"], ["searchCats", "search"], ["season", "leaf"], ["macros", "chart"], ["people", "users"], ["pplPhotos", "users"]]],
   ["fg_cook", [["voice", "speak", ["voiceAuto", "voiceCmd"]], ["dinner", "clock"], ["pan", "pan"], ["print", "print"]]],
-  ["fg_shop", [["shopPick", "cart"], ["listShare", "qr"], ["plan", "cal", ["planFind"]]]],
+  ["fg_shop", [["shopPick", "cart"], ["listShare", "qr"]]],
   ["fg_own", [["paste", "paste"], ["photos", "cam"]]]];
 const FEAT_ROWS = FEAT_GROUPS.flatMap(g => g[1]);
 function featRows() {
@@ -90,50 +90,78 @@ function featRows() {
 }
 
 /* ---------- settings ---------- */
-export function renderSettings(nav, sub) {
-  stopGuide();
-  const row = (id, ic, title, val) => `<button class="srow2" id="${id}">${ic}<span><b>${title}</b>${val ? `<small>${esc(val)}</small>` : ""}</span>${IC.right}</button>`;
-  app.innerHTML = `<div class="page settings"><header class="top"><h1>${t("nav_settings")}</h1></header>
-    <section class="setgrp"><h2>${t("prefsT")}</h2><p class="small">${t("prefsS")}</p>
-      ${["diet", "avoid", "cuisines", "kitchen", "goals"].map(k => row("pf-" + k, IC[{ diet: "leaf", avoid: "x", cuisines: "globe", kitchen: "clock", goals: "sparkle" }[k]], t("pref_" + k), prefSummary(k))).join("")}
-      ${row("pantry", IC.home, t("pantryT"), t("pantryN", { n: (S.get("pantry", null) ?? []).length || 0 }))}</section>
+// The main page stays short: your taste, the plan and notifications, and rows that open the rest
+// (language and look, features, community and Sousto, backup). Each of those is its own page (#/settings/<sub>).
+const SUBS = ["look", "feats", "comm", "data"];
+const tglRow = (id, ic, title, small, on, attr = "") => `<div class="tglrow"><span>${ic}<span><b>${title}</b>${small ? `<small>${small}</small>` : ""}</span></span><button class="tgl" ${id.startsWith("data-") ? id : `id="${id}"`} role="switch" aria-checked="${!!on}" aria-label="${esc(title)}" ${attr}><i></i></button></div>`;
+function planSection() {
+  const why = pushWhy(), live = pushLive();
+  const notif = why && !live ? `<div class="tglrow"><span>${IC.bell}<span><b>${t("notifT")}</b><small>${t("pushWhy_" + why)}</small></span></span></div>` : tglRow("tp-tgl", IC.bell, t("notifT"), t("notifS"), live);
+  const plan = feat("plan");
+  return `<section class="setgrp planset"><h2>${t("planSetT")}</h2>
+    ${tglRow('data-ft="plan"', IC.cal, t("ft_plan"), t("planSetPlanS"), plan)}
+    ${plan ? `<div class="subset">${tglRow('data-ft="planNote"', "", t("ft_planNote"), live || !feat("planNote") ? t("ft_planNote_d") : t("planNoteNeeds"), feat("planNote"))}
+      ${feat("planNote") ? `<div class="fld hours"><span>${t("planHourT")}</span><div class="seg wide" role="group" aria-label="${t("planHourT")}">${PLAN_HOURS.map(h => `<button data-ph="${h}" aria-pressed="${ST.planHour === h}">${h}:00</button>`).join("")}</div></div>` : ""}
+      ${tglRow('data-ft="planFind"', "", t("ft_planFind"), t("ft_planFind_d"), feat("planFind"))}</div>` : ""}
+    ${notif}
+    <details class="how"><summary>${t("pushHowT")}</summary><p class="small">${t("pushHow")}</p></details></section>`;
+}
+function subPage(sub) {
+  const head = title => `<header class="top sub"><a class="icon" href="#/settings" aria-label="${t("back")}">${IC.back}</a><h1>${title}</h1></header>`;
+  if (sub === "look") return head(t("lookPageT")) + `
     <section class="setgrp"><h2>${t("language")}</h2><div class="seg wide" role="group" aria-label="${t("language")}"><button data-l="cs" aria-pressed="${getLang() === "cs"}">Čeština</button><button data-l="en" aria-pressed="${getLang() === "en"}">English</button></div></section>
     <section class="setgrp"><h2>${t("units")}</h2><div class="seg wide" role="group" aria-label="${t("units")}">${["metric", "uk", "us"].map(u => `<button data-un="${u}" aria-pressed="${ST.units === u}">${t("u_" + u)}</button>`).join("")}</div><p class="small">${t("u_" + ST.units + "_d")}</p></section>
     <section class="setgrp"><h2>${t("look")}</h2><div class="seg wide" role="group" aria-label="${t("look")}">${LOOKS.map(l => `<button data-lk="${l}" aria-pressed="${(ST.look || "system") === l}">${t("look_" + l)}</button>`).join("")}</div><p class="small">${t("look_d")}</p>
-      <div class="fld"><span>${t("fontT")}</span><div class="seg wide" role="group" aria-label="${t("fontT")}">${["panev", "system"].map(f => `<button data-fn="${f}" aria-pressed="${ST.font === f}">${t("font_" + f)}</button>`).join("")}</div></div><p class="small">${t("font_d")}</p></section>
-    <section class="setgrp feats"><h2>${t("featT")}</h2><p class="small">${t("featS")}</p>
-      ${featRows()}</section>
+      <div class="fld"><span>${t("fontT")}</span><div class="seg wide" role="group" aria-label="${t("fontT")}">${["panev", "system"].map(f => `<button data-fn="${f}" aria-pressed="${ST.font === f}">${t("font_" + f)}</button>`).join("")}</div></div><p class="small">${t("font_d")}</p></section>`;
+  if (sub === "feats") return head(t("featT")) + `<section class="setgrp feats"><p class="small">${t("featS")}</p>${featRows()}</section>`;
+  if (sub === "comm") return head(t("commPageT")) + `
     <section class="setgrp"><h2>${t("commT")}</h2><p>${t("commAbout")}</p>
       <div class="tglrow"><span>${t("commShare")}</span><button class="tgl" id="cm-share" role="switch" aria-checked="${ST.share !== false}" aria-label="${t("commShare")}"><i></i></button></div>
       <div class="tglrow"><span>${t("commUse")}</span><button class="tgl" id="cm-use" role="switch" aria-checked="${ST.community !== false}" aria-label="${t("commUse")}"><i></i></button></div>
       <p class="small">${t("commHow")}</p></section>
     <section class="setgrp sousto"><h2>Sousto</h2><p>${t("soustoAbout")}</p>
       <div class="tglrow"><span>${t("soustoToggle")}</span><button class="tgl" id="so-tgl" role="switch" aria-checked="${ST.sousto}" aria-label="${t("soustoToggle")}"><i></i></button></div>
-      <p class="small">${t("soustoHow")}</p><a class="link" href="https://sousto.hrot.org/" target="_blank" rel="noopener">sousto.hrot.org ${IC.ext}</a></section>
-    <section class="setgrp"><h2>${t("pushT")}</h2><p>${t("pushAbout")}</p>
-      ${pushWhy() && !pushLive() ? `<p class="small">${t("pushWhy_" + pushWhy())}</p>` : `<div class="tglrow"><span>${t("pushToggle")}</span><button class="tgl" id="tp-tgl" role="switch" aria-checked="${pushLive()}" aria-label="${t("pushToggle")}"><i></i></button></div>`}
-      <p class="small">${t("pushHow")}</p></section>
-    ${!standalone() ? `<section class="setgrp"><h2>${t("installT")}</h2><p class="small">${t("installS")}</p><button class="btn ghost" id="inst-open">${IC.phone}${t("installHow")}</button></section>` : ""}
-    <section class="setgrp"><h2>${t("dataT")}</h2><p class="small">${t("dataS")}</p>
+      <p class="small">${t("soustoHow")}</p><a class="link" href="https://sousto.hrot.org/" target="_blank" rel="noopener">sousto.hrot.org ${IC.ext}</a></section>`;
+  if (sub === "data") return head(t("dataT")) + `<section class="setgrp"><p class="small">${t("dataS")}</p>
       <div class="col"><button class="btn ghost" id="exp">${t("backupDl")}</button><button class="btn ghost" id="send">${t("backupSend")}</button>
       <label class="btn ghost" for="imp">${t("backupRestore")}</label><input id="imp" type="file" accept="application/json,.json" hidden>
-      <button class="btn ghost danger" id="wipe">${t("wipe")}</button></div></section>
-    <section class="setgrp about"><h2>${t("aboutT")}</h2><p>${t("aboutS")}</p>${creditsHTML()}<p class="small">${verHTML()}</p></section>
+      <button class="btn ghost danger" id="wipe">${t("wipe")}</button></div></section>`;
+  return "";
+}
+export function renderSettings(nav, sub) {
+  stopGuide();
+  const page = SUBS.includes(sub) ? sub : "";
+  const row = (id, ic, title, val, href) => `<${href ? `a href="${href}"` : "button"} class="srow2" id="${id}">${ic}<span><b>${title}</b>${val ? `<small>${esc(val)}</small>` : ""}</span>${IC.right}</${href ? "a" : "button"}>`;
+  const nOn = FEAT_ROWS.flatMap(([f, , s]) => [f, ...(s || [])]), on = nOn.filter(f => ST.feat[f]).length;
+  app.innerHTML = `<div class="page settings${page ? " subpage" : ""}">${page ? subPage(page) : `<header class="top"><h1>${t("nav_settings")}</h1></header>
+    <section class="setgrp"><h2>${t("prefsT")}</h2><p class="small">${t("prefsS")}</p>
+      ${["diet", "avoid", "cuisines", "kitchen", "goals"].map(k => row("pf-" + k, IC[{ diet: "leaf", avoid: "x", cuisines: "globe", kitchen: "clock", goals: "sparkle" }[k]], t("pref_" + k), prefSummary(k))).join("")}
+      ${row("pantry", IC.home, t("pantryT"), t("pantryN", { n: (S.get("pantry", null) ?? []).length || 0 }))}</section>
+    ${planSection()}
+    <section class="setgrp more"><h2>${t("moreSetT")}</h2>
+      ${row("go-look", IC.globe, t("lookPageT"), `${getLang() === "cs" ? "Čeština" : "English"} · ${t("u_" + ST.units)} · ${t("look_" + (ST.look || "system"))}`, "#/settings/look")}
+      ${row("go-feats", IC.sliders, t("featT"), t("fgOn", { n: on, m: nOn.length }), "#/settings/feats")}
+      ${row("go-comm", IC.users, t("commPageT"), `${t(ST.community !== false ? "commOnS" : "commOffS")} · Sousto ${t(ST.sousto ? "onS" : "offS")}`, "#/settings/comm")}
+      ${row("go-data", IC.note, t("dataT"), t("dataRowS"), "#/settings/data")}
+      ${!standalone() ? row("inst-open", IC.phone, t("installT"), t("installRowS")) : ""}</section>
+    <section class="setgrp about"><h2>${t("aboutT")}</h2><p>${t("aboutS")}</p>${creditsHTML()}<p class="small">${verHTML()}</p></section>`}
   </div>${nav("settings")}`;
-  const re = () => { const y = scrollY; renderSettings(nav); scrollTo(0, y); };
-  ["diet", "avoid", "cuisines", "kitchen", "goals"].forEach(k => $("#pf-" + k).onclick = () => editPref(k, re));
-  $("#pantry").onclick = () => openPantry(re);
+  const re = () => { const y = scrollY; renderSettings(nav, page); scrollTo(0, y); };
+  const on$ = (sel, fn) => { const e = $(sel); if (e) e.onclick = fn; };
+  ["diet", "avoid", "cuisines", "kitchen", "goals"].forEach(k => on$("#pf-" + k, () => editPref(k, re)));
+  on$("#pantry", () => openPantry(re));
   app.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { setLang(b.dataset.l); ST.lang = b.dataset.l; saveST(); re(); });
   app.querySelectorAll("[data-lk]").forEach(b => b.onclick = () => { ST.look = b.dataset.lk; saveST(); applyLook(); re(); });
   app.querySelectorAll("[data-un]").forEach(b => b.onclick = () => { ST.units = b.dataset.un; saveST(); re(); });
   app.querySelectorAll("[data-fn]").forEach(b => b.onclick = () => { ST.font = b.dataset.fn; saveST(); applyLook(); re(); });
+  app.querySelectorAll("[data-ph]").forEach(b => b.onclick = () => { ST.planHour = +b.dataset.ph; saveST(); syncTimers(); re(); });
   app.querySelectorAll("[data-ft]").forEach(b => b.onclick = () => {
     const f = b.dataset.ft; ST.feat[f] = !ST.feat[f]; saveST(); dispatchEvent(new Event("panev:feat")); re();
     if (f === "voice" && ST.feat.voice && canSpeak()) speak(t("voiceHello"));
   });
-  const vt = $("#voice-test"); if (vt) vt.onclick = () => { if (!speak(t("voiceHello"))) toast(t("voiceNone")); };
-  $("#cm-share").onclick = () => { ST.share = ST.share === false; saveST(); re(); };
-  $("#cm-use").onclick = () => { ST.community = ST.community === false; saveST(); applyCommunity(); if (ST.community) syncCommunity(); re(); };
+  on$("#voice-test", () => { if (!speak(t("voiceHello"))) toast(t("voiceNone")); });
+  on$("#cm-share", () => { ST.share = ST.share === false; saveST(); re(); });
+  on$("#cm-use", () => { ST.community = ST.community === false; saveST(); applyCommunity(); if (ST.community) syncCommunity(); re(); });
   const tp = $("#tp-tgl");
   if (tp) tp.onclick = async () => {
     tp.disabled = true;
@@ -141,11 +169,12 @@ export function renderSettings(nav, sub) {
     else { const res = await pushOn(); toast(t(res === "on" ? "pushOnDone" : res === "denied" ? "pushDenied" : "pushFail")); }
     re();
   };
-  $("#so-tgl").onclick = () => { ST.sousto = !ST.sousto; saveST(); re(); toast(t(ST.sousto ? "soustoOn" : "soustoOff")); };
-  const io = $("#inst-open"); if (io) io.onclick = () => { const sh = openSheet(t("installT"), `<p class="sub" style="margin:-4px 0 0">${t("installS")}</p>${installBlock()}`); bindInstall(sh, () => closeSheet()); onSheetClose(stopGuide); };
-  $("#exp").onclick = () => download(backupBlob(), `panev-${dayKey(new Date())}.json`);
-  $("#send").onclick = sendBackup;
-  $("#imp").onchange = async ev => {
+  on$("#so-tgl", () => { ST.sousto = !ST.sousto; saveST(); re(); toast(t(ST.sousto ? "soustoOn" : "soustoOff")); });
+  on$("#inst-open", () => { const sh = openSheet(t("installT"), `<p class="sub" style="margin:-4px 0 0">${t("installS")}</p>${installBlock()}`); bindInstall(sh, () => closeSheet()); onSheetClose(stopGuide); });
+  on$("#exp", () => download(backupBlob(), `panev-${dayKey(new Date())}.json`));
+  on$("#send", sendBackup);
+  const imp = $("#imp");
+  if (imp) imp.onchange = async ev => {
     const f = ev.target.files[0]; if (!f) return;
     try {
       const j = JSON.parse(await f.text());
@@ -155,11 +184,11 @@ export function renderSettings(nav, sub) {
     } catch (_) { toast(t("importBad")); }
     ev.target.value = "";
   };
-  $("#wipe").onclick = () => {
+  on$("#wipe", () => {
     const b = $("#wipe");
     if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = t("wipeQ"); b.classList.add("armed"); return; }
     S.wipe(); resetST(); setLang(detectLang()); ST.lang = getLang(); go("", true); render();
-  };
+  });
   bindSupport(app);
   if (sub === "prefs" && !sheetEl) openAllPrefs(re);
 }

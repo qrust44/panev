@@ -898,3 +898,22 @@ body.feel .tgl i{transition:transform .22s cubic-bezier(.2,1.5,.4,1),background-
 #fbody{display:grid;gap:22px}
 .sgrp>h2>svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-right:6px;vertical-align:-3px}
 .rt small .dg{white-space:nowrap}.rt small .dg svg{width:13px;height:13px;fill:none;stroke:var(--markt);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-right:3px;vertical-align:-1px}
+/* 1.20.0: karty v řadách nesmí lepit na kraj. Snap drží odsazení stránky (scroll-padding),
+   v krabici „Teď v sezóně“ řada sedí přesně v jejím odsazení. Název na dva řádky bez ořezaných háčků. */
+.hscroll{scroll-padding-inline:20px}
+.rowsec.season .hscroll{margin:0 -16px;padding:0 16px 4px;scroll-padding-inline:16px}
+@media(max-width:360px){.hscroll{scroll-padding-inline:14px}}
+.hcard b{line-height:1.3;max-height:calc(2 * 1.3em);padding-top:1px}
+/* 1.20.0: přehlednější nastavení. Hlavní stránka krátká, zbytek na podstránkách. */
+a.srow2{color:inherit;text-decoration:none}
+.top.sub{gap:12px}.top.sub h1{font-size:26px}
+.planset .tglrow{padding:8px 0}
+.planset .tglrow>span{display:flex;gap:10px;align-items:flex-start;min-width:0}
+.planset .tglrow>span>svg{flex:none;width:20px;height:20px;margin-top:2px;fill:none;stroke:var(--markt);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.planset .tglrow>span>span{display:grid;gap:2px}
+.planset .tglrow small{color:var(--mut);font-size:14.5px;font-style:italic;font-weight:400}
+.planset .subset{margin:0 0 4px 30px;padding-left:12px;border-left:2px solid var(--line)}
+.planset .fld.hours{margin:2px 0 8px}.planset .fld.hours .seg button{padding:0 4px;min-width:0}
+details.how{margin-top:6px}details.how summary{cursor:pointer;color:var(--markt);font-size:14.5px;font-weight:500;list-style:none}
+details.how summary::-webkit-details-marker{display:none}details.how summary::before{content:"+ "}details.how[open] summary::before{content:"− "}
+details.how p{margin-top:6px}

@@ -62,7 +62,7 @@ const IMG = path.join(DIR, fs.readdirSync(DIR).find(f => f.endsWith(".webp")));
   await p.goto("http://localhost:8765/#/r/smazeny-syr"); await p.waitForTimeout(500);
   ck(/Zatím tu žádná fotka/.test(await p.textContent(".pph") || ""), "a recipe without photos invites you to add one");
   // Switched off.
-  await p.goto("http://localhost:8765/#/settings"); await p.waitForTimeout(300);
+  await p.goto("http://localhost:8765/#/settings/feats"); await p.waitForTimeout(300);
   await p.click('[data-ft="pplPhotos"]'); const n0 = calls.length;
   await p.goto("http://localhost:8765/#/r/shakshuka"); await p.waitForTimeout(500);
   await p.reload(); await p.waitForTimeout(7500);

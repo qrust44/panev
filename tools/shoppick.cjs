@@ -40,7 +40,7 @@ const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/6
   const leaked = skipped.filter(s => rows.some(r => r.toLowerCase() === s.toLowerCase()));
   ck(!leaked.length, "left-out ingredients are not on the list " + JSON.stringify(leaked));
   // switch off: straight to the list
-  await p.goto("http://localhost:8765/#/settings"); await p.waitForTimeout(300); await p.click('[data-ft="shopPick"]');
+  await p.goto("http://localhost:8765/#/settings/feats"); await p.waitForTimeout(300); await p.click('[data-ft="shopPick"]');
   await p.goto("http://localhost:8765/#/r/gulasova-polevka"); await p.waitForTimeout(400); await p.click("#toshop"); await p.waitForTimeout(300);
   ck(!(await p.$("[data-sp]")), "switched off: no sheet, added straight away");
   ck(!errs.length, "no console errors " + JSON.stringify(errs));

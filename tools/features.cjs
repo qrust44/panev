@@ -46,11 +46,13 @@ const txt = (p, s) => p.$eval(s, e => e.innerText).catch(() => "");
 
   /* ---------- settings: every feature has a switch, and it sticks ---------- */
   await go(p, "settings");
-  const sw = await p.$$eval("[data-ft]", l => l.map(x => x.dataset.ft));
+  ok((await p.$$eval("[data-ft]", l => l.map(x => x.dataset.ft))).join() === "plan,planNote,planFind", "Settings: the plan and its reminders are on the main page, under Plan and notifications");
+  await go(p, "settings/feats");
+  const sw = [...await p.$$eval("[data-ft]", l => l.map(x => x.dataset.ft)), "plan"];
   ok(["plan", "dinner", "voice", "paste", "pan", "listShare", "photos", "season", "print"].every(f => sw.includes(f)), `Settings → Features has a switch for each feature (${sw.length})`);
   await p.click('[data-ft="voice"]'); await p.waitForTimeout(200);
   ok(!(await p.$('[data-ft="voiceAuto"]')), "switching reading aloud off hides its sub-switches");
-  await p.reload(); await p.waitForTimeout(800); await go(p, "settings");
+  await p.reload(); await p.waitForTimeout(800); await go(p, "settings/feats");
   ok(await p.$eval('[data-ft="voice"]', e => e.getAttribute("aria-checked")) === "false", "a switched-off feature stays off after reload");
   await p.click('[data-ft="voice"]'); await p.waitForTimeout(200);
   ok((await p.evaluate(() => window.__said.at(-1) || "")).length > 5, "switching reading aloud on says a test sentence");
@@ -94,7 +96,10 @@ const txt = (p, s) => p.$eval(s, e => e.innerText).catch(() => "");
   /* ---------- week plan ---------- */
   await go(p, "r/svickova", 500);
   await p.click("#toplan"); await p.waitForTimeout(250); await p.click("[data-day]"); await p.waitForTimeout(300);
-  await go(p, "plan");
+  await go(p, "plan"); await p.waitForTimeout(700);
+  ok(/Připomenout/.test(await txt(p, ".sheet")), "the first meal on the plan: asks once whether to remind you on the day");
+  await p.click("#pa-no"); await p.waitForTimeout(300);
+  ok(await p.evaluate(async () => (await import("/js/core.js")).ST.planAsked) === true, "…and doesn't ask again");
   ok((await txt(p, ".nav")).includes("Plán"), "the plan has its own tab");
   ok(/Svíčková/.test(await txt(p, ".pday.today")), "a recipe put on today shows on today");
   await p.click("#pl-fill"); await p.waitForTimeout(300);
@@ -345,11 +350,11 @@ const txt = (p, s) => p.$eval(s, e => e.innerText).catch(() => "");
   await setFeat(p, "listShare", true); await setFeat(p, "print", true);
 
   /* ---------- typeface ---------- */
-  await go(p, "settings"); await p.click('[data-fn="system"]'); await p.waitForTimeout(200);
+  await go(p, "settings/look"); await p.click('[data-fn="system"]'); await p.waitForTimeout(200);
   ok(await p.evaluate(() => document.documentElement.dataset.font === "system" && !/Fraunces/.test(getComputedStyle(document.body).fontFamily)), "the phone’s own typeface can be chosen");
   await p.reload(); await p.waitForTimeout(500);
   ok(await p.evaluate(() => document.documentElement.dataset.font) === "system", "…and is there straight away after reload");
-  await go(p, "settings"); await p.click('[data-fn="panev"]'); await p.waitForTimeout(400);
+  await go(p, "settings/look"); await p.click('[data-fn="panev"]'); await p.waitForTimeout(400);
   const fonts = await p.evaluate(async () => { await document.fonts.ready; return [...document.fonts].filter(f => f.family.includes("Fraunces")).map(f => f.status); });
   ok(fonts.includes("loaded"), "Fraunces loads from the smaller files (" + fonts.join(",") + ")");
   const czech = await p.evaluate(async () => { await document.fonts.load('400 20px Fraunces', "ěščřžýáíéůú"); return document.fonts.check('400 20px Fraunces', "ěščřžýáíéůúďťň"); });
@@ -358,7 +363,7 @@ const txt = (p, s) => p.$eval(s, e => e.innerText).catch(() => "");
   /* ---------- nutrition under every dish ---------- */
   await go(p, "");
   ok(!(await p.$(".mac")) && (await p.evaluate(async () => (await import("/js/core.js")).ST.feat.macros)) === false, "nutrition under dishes starts off");
-  await go(p, "settings");
+  await go(p, "settings/feats");
   ok(!!(await p.$('[data-ft="macros"]')), "…with its own switch in Settings → Features");
   await p.click('[data-ft="macros"]'); await p.waitForTimeout(200); await go(p, "");
   { const m = await p.$$eval(".hcard .mac", l => l.map(x => x.textContent)); ok(m.length >= 5 && /Bílkoviny \d/.test(m[0]) && /Sacharidy/.test(m[0]) && /Tuky/.test(m[0]) && /Cukry/.test(m[0]) && /Vláknina/.test(m[0]) && /Sůl/.test(m[0]), `on: every dish on Home shows its nutrition (${m.length}: ${m[0]})`); }
@@ -380,7 +385,7 @@ const txt = (p, s) => p.$eval(s, e => e.innerText).catch(() => "");
   const e = await start(b, "en");
   await go(e, ""); ok(/In season now/.test(await txt(e, ".season")), "English: the season row");
   await go(e, "plan"); ok(/This week/.test(await txt(e, ".wknav")), "English: the plan");
-  await go(e, "settings"); ok(/Features/.test(await txt(e, ".feats")), "English: the features section");
+  await go(e, "settings/feats"); ok(/Features/.test(await txt(e, ".settings")) && !!(await e.$(".feats [data-ft]")), "English: the features page");
   ok(e.errs.length === 0, "no errors in English " + e.errs.join(" | "));
 
   ok(p.errs.length === 0, "no script errors " + p.errs.join(" | "));

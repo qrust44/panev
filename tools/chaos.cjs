@@ -12,7 +12,7 @@ const NASTY = ["", " ", "<img src=x onerror=alert(1)>", "\"'><script>alert(1)</s
   "a".repeat(5000), "-1", "0", "1e309", "NaN", "Infinity", "-0", "99999999999", "3,5", "½", "  česnek  ", "ŘÍZEK", "null", "undefined",
   "{\"a\":1}", "\u202Eevil", "\u0000\u0001", "javascript:alert(1)", "#/r/x", "SELECT * FROM x;--", "\n\n\n", "تجربة", "漢字テスト"];
 const HASHES = ["#/", "#/r/%E0", "#/r/%", "#/r/<script>", "#/r/", "#/r/neexistuje", "#/r/../../", "#/edit/%E0%A4", "#/edit/new", "#/edit/zz",
-  "#/cook", "#/cook/neexistuje", "#/mine", "#/shop", "#/plan", "#/settings", "#/settings/zzz", "#/list/", "#/list/%%%", "#/list/AAAA",
+  "#/cook", "#/cook/neexistuje", "#/mine", "#/shop", "#/plan", "#/settings", "#/settings/look", "#/settings/feats", "#/settings/comm", "#/settings/data", "#/settings/zzz", "#/list/", "#/list/%%%", "#/list/AAAA",
   "#/import/", "#/import/%E0", "#/import/garbage", "#recipe=", "#recipe=%E0", "#recipe=AAAA", "#/r/shakshuka", "#/r/svickova", "#/r/rizek",
   "#///", "#/r/shakshuka/extra/parts", "#/" + "x".repeat(3000), "#/mine?x=1", "#/shop#again"];
 const GARBAGE = [null, 0, -1, "x", "", [], {}, [null], { a: { b: [1, "2", null] } }, "a".repeat(20000), true, [{ id: 5 }], { "": "" }, [[["deep"]]]];

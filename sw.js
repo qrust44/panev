@@ -1,6 +1,6 @@
 /* Panev offline copy. All of the app, recipes included, is kept in the browser, so it opens and cooks
    without internet. Only community edits (js/community.js) and, when turned on, running timers (js/push.js) go out. Bump V when any file changes. */
-const V = "panev-1.19.1";
+const V = "panev-1.20.0";
 const IMG = "panev-img";
 const CORE = [
   "./", "index.html", "app.css", "manifest.webmanifest",
@@ -62,9 +62,10 @@ self.addEventListener("push", e => {
     const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     // With the app on screen it rings by itself; the notification then stays quiet.
     const seen = wins.some(c => c.visibilityState === "visible");
-    await self.registration.showNotification("⏰ " + (w?.title || (cs ? "Minutka doběhla" : "Timer done")), {
-      body: w?.body || "Panev", tag: "panev-timer-" + id, renotify: true, requireInteraction: !seen, silent: seen,
-      ...(seen ? {} : { vibrate: [300, 150, 300, 150, 600] }), lang: cs ? "cs" : "en", icon: "icons/icon-192.png", badge: "icons/favicon-64.png", data: { go: "cook" }
+    const plan = id.startsWith("p"), go = plan && /^#\/(plan|r\/[a-z0-9-]+)$/.test(w?.url || "") ? w.url : plan ? "#/plan" : "cook";
+    await self.registration.showNotification((plan ? "🍳 " : "⏰ ") + (w?.title || (plan ? (cs ? "Dnes máš na plánu jídlo" : "A meal is planned for today") : cs ? "Minutka doběhla" : "Timer done")), {
+      body: w?.body || "Panev", tag: (plan ? "panev-plan-" : "panev-timer-") + id, renotify: true, requireInteraction: !seen && !plan, silent: seen,
+      ...(seen || plan ? {} : { vibrate: [300, 150, 300, 150, 600] }), lang: cs ? "cs" : "en", icon: "icons/icon-192.png", badge: "icons/favicon-64.png", data: { go }
     });
   })());
 });
@@ -72,7 +73,8 @@ self.addEventListener("notificationclick", e => {
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
     const c = list.find(x => x.url.startsWith(new URL("./", self.location).href));
-    if (c) { c.postMessage({ go: "cook" }); return c.focus(); }
-    return self.clients.openWindow(new URL("./#/cook", self.location).href);
+    const go = e.notification.data?.go || "cook";
+    if (c) { c.postMessage({ go }); return c.focus(); }
+    return self.clients.openWindow(new URL("./" + (go === "cook" ? "#/cook" : go), self.location).href);
   }));
 });
