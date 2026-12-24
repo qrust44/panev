@@ -72,7 +72,7 @@ export function renderDesk() {
         <div class="url">${esc(url.replace(/^https?:\/\//, ""))}</div>
       </div><button class="link" id="anyway">${t("desktopAnyway")}</button></div>
     </section>
-    <footer class="dk-f">${creditsHTML()}<span>${verHTML()} · ${t("deskFoot")}</span></footer></div>`;
+    <footer class="dk-f">${creditsHTML()}<span class="f-ver">${verHTML()}</span><span class="f-x">${t("deskFoot")}</span></footer></div>`;
   app.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { setLang(b.dataset.l); ST.lang = b.dataset.l; saveST(); renderDesk(); });
   bindSupport(app);
   $("#anyway").onclick = () => { sessionStorage.setItem("panev-desk", "1"); document.body.classList.remove("deskmode"); render(); };

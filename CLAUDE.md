@@ -1,12 +1,7 @@
 # Pravidla (stejná jako v qrust44/hrot a v Soustu)
 
-- **Podpora:** kdekoli jsou vedle sebe možnosti podpory (Buy Me a Coffee, Liberapay, kryptoměny), je **Buy Me a Coffee vždy první**, Liberapay až za ním. Platí pro web, aplikaci, texty do obchodů i výčty v textu. Pořadí v okně podpory: Buy Me a Coffee (https://buymeacoffee.com/hrot), Liberapay (https://liberapay.com/qRust44/), Bitcoin, Lightning, Monero.
-- **Tlačítko podpory:** vždy „♥ Support me“ / „♥ Podpoř mě“ a okno „Support me“ / „Podpoř mě“, nikdy s názvem projektu („Podpořit Panev“ ne).
 - **Autoři:** „Made by ⭐ Hrot and Claude“ s hvězdou Hrotu a odkazem na hrot.org, vedle tlačítko podpory.
-- **Značka Hraz:** vždy „Hraz“ / „HRAZ“, nikdy „Hráz“.
 - **Značka Panev:** vždy „Panev“ / „panev“ / „PANEV“, nikdy „Pánev“. Česky se neskloňuje („v aplikaci Panev“, ne „v Panvi“).
-- **Bitcoin adresa:** jediná veřejná on-chain Bitcoin adresa Hrota je `bc1q2ad3wgwvg7n7gvlhqsx9dcuwp743g20n052qwy`. Platí všude. Žádná jiná (ani dřívější) Bitcoin adresa se nikde nesmí objevit.
-- **Verze a stav v patičce:** u každého Hrotova vlastního projektu (hrot.org, Hraz, Sousto, Panev, Kujon i každý nový; ne u webů pro jiné lidi) je na výchozí stránce dole u patičky „Made by Hrot and Claude“ vždy řádek s **nejnovější verzí** a **odkazem na GitHub**. **Stav se píše jen u toho, co ještě není vydané** (např. „V přípravě“, „Tahle verze teprve míří do obchodů“). U vydaného projektu tam není nic navíc, ani „V provozu“ / „Live“, jen „Verze X.Y“. Pořadí v patičce: vlevo autoři s pixelovou hvězdou, uprostřed podpora, vpravo verze a kód. Při každém vydání verzi i stav hned aktualizovat, ať tam nikdy není nic zastaralého. Kde to je: hrot.org `SITE_VER` a `SITE_STATE` v `symbol.js` (datum poslední změny); Sousto a Panev `VERSION` + `STATE` (`verHTML`, prázdný `STATE` = vydáno); Kujon `VERSION` + `STATE` v `js/ui.js`, patička v `js/support.js`; Hraz `demo/version.js` (z buildu) + texty `state` v `index.html`. Každý projekt má navíc v kořeni `version.json` (`version`, `state`: `live` / `in-store` / `store-pending` / `prep`, `updated` RRRR-MM-DD), ze kterého čte stránka hrot.org/projects.html; při vydání ho aktualizovat taky (Hrazu ho píše `node build.mjs`, stav `in-store` se mění ručně). Nový projekt přidat i na projects.html.
 - **Commity** česky. **README** česky a podrobně (jako u Sousta).
 
 # Pro práci na aplikaci Panev
@@ -23,3 +18,28 @@
 - Server minutek (`server/timers.js`, Worker `panev-push`) dostává jen náhodné id minutky a čas. Texty upozornění zůstávají v telefonu (`pushmsg`). Tak to musí zůstat.
 - **Kontrola před pushem:** spustit `python3 tools/check.py` a opravit, co najde. Totéž pouští GitHub Actions při každém pushi (`.github/workflows/check.yml`); červený křížek u commitu na GitHubu znamená, že je něco rozbité.
 - **Fotky jídel** (`data/photos.js`, `img/r/`): jen z Wikimedia Commons pod volnou licencí (CC0, volné dílo, CC BY, CC BY-SA), nikdy generované. U každé autor, licence a název souboru, aplikace je ukazuje pod fotkou. Obrázky nejsou v `CORE`, ukládají se až při zobrazení (`panev-img`). **Fotka musí sedět ke štítkům receptu:** u vegetariánského žádné maso ani ryba, u veganského ani vejce, sýr, jogurt nebo smetana, u receptu bez lepku žádný chleba, placky ani těstoviny z pšenice, a nic, co v receptu není (jiné jídlo, přílohy navíc). Při přidávání fotek je projít po skupinách podle štítků (veganské, vegetariánské, bez mléka, bez lepku, nízkosacharidové).
+
+<!-- společná pravidla: začátek (zdroj je qrust44/hrot tools/rules/shared.md; měnit tam a zkopírovat do všech projektů) -->
+## Společná pravidla všech Hrotových projektů
+
+Platí pro hrot.org, Sousto, Panev, Hraz, Kujon, Unruled i každý nový projekt (ne pro weby dělané pro jiné lidi).
+
+- **Podpora:** kdekoli jsou vedle sebe možnosti podpory, je **Buy Me a Coffee vždy první**, Liberapay až za ním. Pořadí v okně podpory: Buy Me a Coffee (https://buymeacoffee.com/hrot), Liberapay (https://liberapay.com/qRust44/), Bitcoin, Lightning, Monero. Platí pro web, aplikace, rozšíření, texty do obchodů i výčty v textu.
+- **Tlačítko podpory:** vždy „♥ Support me“ / „♥ Podpoř mě“ a okno „Support me“ / „Podpoř mě“, nikdy s názvem projektu („Support Hraz“, „Podpořit Sousto“ ne). Vzhled tlačítka zůstává podle projektu.
+- **Texty v okně podpory** (všude stejné, jen název projektu se mění):
+  - úvod: „{Projekt} is free, without ads or a subscription, and it stays that way. If it helps you, you can chip in. Thank you!“ / „{Projekt} je zdarma, bez reklam a předplatného, a tak to i zůstane. Jestli ti pomáhá, můžeš přispět. Díky!“
+  - Buy Me a Coffee: „A one-off tip by card, in a couple of clicks.“ / „Jednorázové spropitné kartou, na pár kliknutí.“, tlačítko „☕ Buy me a coffee“ / „☕ Kup mi kafe“
+  - Liberapay: „Pay by card. Liberapay is open source and takes no cut of its own.“ / „Platba kartou. Liberapay je open source a nebere si vlastní provizi.“, tlačítko „♥ Donate“ / „♥ Přispět“
+  - Bitcoin: „On-chain, native SegWit address.“ / „Přímo na blockchainu (on-chain), nativní SegWit adresa.“
+  - Lightning (BOLT12): „A reusable Lightning offer. Fast and cheap.“ / „Opakovaně použitelná platební nabídka (offer) přes Lightning. Rychlé a levné.“
+  - Monero: „Private by default: amounts and addresses stay hidden.“ / „Soukromé už z principu: částky i adresy zůstanou skryté.“
+  - kopírování: „Copy“ / „Kopírovat“
+- **Adresy pro dary:** jediná veřejná on-chain Bitcoin adresa je `bc1q2ad3wgwvg7n7gvlhqsx9dcuwp743g20n052qwy`; žádná jiná (ani dřívější) se nikde nesmí objevit. Lightning nabídka (BOLT12, `lno1zrxq8pjw…`) a Monero adresa (`88o72i7Kh4nX…`) jsou ve všech projektech stejné jako na hrot.org.
+- **Značka Hraz:** rozšíření se jmenuje vždy „Hraz“ / „HRAZ“, nikdy „Hráz“ (ani česky). Slovo „hráz“ s diakritikou je jen podstatné jméno pro stavbu.
+- **Patička výchozí stránky:** vlevo „Made by ★ Hrot and Claude“ (česky „Vytvořili ★ Hrot a Claude“) s pixelovou hvězdou `hrot-star.svg` a odkazem na hrot.org, uprostřed tlačítko podpory, vpravo verze a „Code on GitHub“ / „Kód na GitHubu“. Cokoli dalšího (soukromí, kontakt, zdroje dat) na řádku pod tím, menším písmem. Na mobilu a v úzkém panelu (třeba úvod Unruled) všechno pod sebou, zarovnané vlevo. Výjimka: hrot.org má vlastní patičku („Built by Hrot and Claude“, „Version …“ a odkazy, bez stavu).
+- **Verze a stav:** v patičce je vždy **nejnovější verze**. **Stav se píše jen u toho, co ještě není vydané** („In development“ / „Ve vývoji“, „This version is on its way to the stores“ / „Tahle verze teprve míří do obchodů“); u vydaného jen „Version X.Y“ / „Verze X.Y“. Uvnitř aplikace nebo rozšíření (Nastavení, Přehled) je dole jen „Version X.Y.Z“ / „Verze X.Y.Z“, číslo z jednoho zdroje. Při každém vydání hned aktualizovat:
+  - verzi v kódu: Sousto `VERSION` + `STATE` v `js/app.js`, Panev v `js/core.js` (prázdný `STATE` = vydáno); Kujon `VERSION` + `STATE` v `js/ui.js`; Hraz `manifest.base.json` → `node build.mjs` (píše `demo/version.js` i `version.json`), texty `state` v `index.html`; Unruled `package.json` a `version.json`; hrot.org `SITE_VER` v `symbol.js` (datum poslední změny),
+  - cache service workeru (`sw.js`),
+  - `version.json` v kořeni projektu (`version`, `state`: `live` / `in-store` / `store-pending` / `prep` / `in-development`, `updated` RRRR-MM-DD).
+  Stránka hrot.org/projects.html čte `version.json` živě a GitHub Action v qrust44/hrot (`.github/workflows/versions.yml`) každé tři hodiny přepíše čísla i do HTML, takže tam není potřeba nic dělat ručně. Popisy novinek na hrot.org/web-development.html se ale píšou ručně. Nový projekt přidat na projects.html i web-development.html.
+<!-- společná pravidla: konec -->
