@@ -16,7 +16,7 @@ export function renderOb() {
   let body, foot = `<button class="btn" id="ob-next">${last ? t("obDone") : t("next")}</button>`;
   if (k === "hello") {
     body = `<div class="hello"><div role="heading" aria-level="1" style="display:contents">${LOGO("light", "big")}</div><p class="tag">${t("tagline")}</p>
-      <div class="seg" role="group" aria-label="${t("language")}"><button data-l="cs" aria-pressed="${getLang() === "cs"}">Čeština</button><button data-l="en" aria-pressed="${getLang() === "en"}">English</button></div>
+      <div class="seg" role="group" aria-label="${t("language")}"><button data-l="en" aria-pressed="${getLang() === "en"}">English</button><button data-l="cs" aria-pressed="${getLang() === "cs"}">Čeština</button></div>
       <ul class="hl">${["obF1", "obF2", "obF3"].map(x => `<li>${IC.check}<span>${t(x, { n: allRecipes().length })}</span></li>`).join("")}</ul></div>`;
     foot = `<button class="btn pap" id="ob-next">${t("start")}</button><p class="small center">${t("noAccount")}</p>`;
   } else if (k === "install") {
@@ -58,7 +58,7 @@ export function renderDesk() {
   const n = allRecipes().length;
   app.innerHTML = `<div class="desk">
     <header class="dk-h"><div class="brand">${LOGO()}</div>
-      <div class="seg" role="group" aria-label="${t("language")}"><button data-l="cs" aria-pressed="${getLang() === "cs"}">CS</button><button data-l="en" aria-pressed="${getLang() === "en"}">EN</button></div></header>
+      <div class="seg" role="group" aria-label="${t("language")}"><button data-l="en" aria-pressed="${getLang() === "en"}">EN</button><button data-l="cs" aria-pressed="${getLang() === "cs"}">CS</button></div></header>
     <section class="dk-main">
       <div class="dk-txt">
         <h1>${t("deskH")}</h1>

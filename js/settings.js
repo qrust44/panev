@@ -109,7 +109,7 @@ function planSection() {
 function subPage(sub) {
   const head = title => `<header class="top sub"><a class="icon" href="#/settings" aria-label="${t("back")}">${IC.back}</a><h1>${title}</h1></header>`;
   if (sub === "look") return head(t("lookPageT")) + `
-    <section class="setgrp"><h2>${t("language")}</h2><div class="seg wide" role="group" aria-label="${t("language")}"><button data-l="cs" aria-pressed="${getLang() === "cs"}">Čeština</button><button data-l="en" aria-pressed="${getLang() === "en"}">English</button></div></section>
+    <section class="setgrp"><h2>${t("language")}</h2><div class="seg wide" role="group" aria-label="${t("language")}"><button data-l="en" aria-pressed="${getLang() === "en"}">English</button><button data-l="cs" aria-pressed="${getLang() === "cs"}">Čeština</button></div></section>
     <section class="setgrp"><h2>${t("units")}</h2><div class="seg wide" role="group" aria-label="${t("units")}">${["metric", "uk", "us"].map(u => `<button data-un="${u}" aria-pressed="${ST.units === u}">${t("u_" + u)}</button>`).join("")}</div><p class="small">${t("u_" + ST.units + "_d")}</p></section>
     <section class="setgrp"><h2>${t("look")}</h2><div class="seg wide" role="group" aria-label="${t("look")}">${LOOKS.map(l => `<button data-lk="${l}" aria-pressed="${(ST.look || "system") === l}">${t("look_" + l)}</button>`).join("")}</div><p class="small">${t("look_d")}</p>
       <div class="fld"><span>${t("fontT")}</span><div class="seg wide" role="group" aria-label="${t("fontT")}">${["panev", "system"].map(f => `<button data-fn="${f}" aria-pressed="${ST.font === f}">${t("font_" + f)}</button>`).join("")}</div></div><p class="small">${t("font_d")}</p></section>`;
