@@ -1,7 +1,7 @@
 // Sharing a recipe: pick the version (the original, the community's, yours) and a format: a link that opens
 // in Panev, plain text, Markdown, a picture, PDF or print, or a Panev file. And the other end: a shared link
 // (#/import/…) or file opens as a preview that can be saved to your recipes.
-import { $, app, esc, IC, t, getLang, S, FOODS, ST, name, nf, fmtTime, toast, openSheet, closeSheet, go, goBack, L2, uid, ownRaw, ownList, download, LOGO, feat } from "./core.js";
+import { $, app, esc, IC, t, getLang, S, FOODS, ST, name, nf, fmtTime, toast, openSheet, closeSheet, go, goBack, L2, uid, ownRaw, ownList, download, LOGO, feat, emptyPan } from "./core.js";
 import { LIB_BY_ID, prep } from "./recipes.js";
 import { ORIG } from "./community.js";
 import { stepText } from "./units.js";
@@ -209,7 +209,7 @@ export async function renderImport(code) {
   let raw = null, r = null;
   try { raw = clean(await decode(code)); r = prep({ ...raw, id: "u-import", own: 1 }, true); } catch (_) {}
   if (!r) {
-    app.innerHTML = `<div class="page"><header class="top"><button class="icon" id="back" aria-label="${t("back")}">${IC.back}</button></header><div class="empty">${IC.search}<b>${t("impBad")}</b><a class="btn small" href="#/">${t("browse")}</a></div></div>`;
+    app.innerHTML = `<div class="page"><header class="top"><button class="icon" id="back" aria-label="${t("back")}">${IC.back}</button></header><div class="empty">${emptyPan(IC.search)}<b>${t("impBad")}</b><a class="btn small" href="#/">${t("browse")}</a></div></div>`;
     $("#back").onclick = () => goBack(""); return;
   }
   const x = lines(r, r.s);

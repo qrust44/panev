@@ -6,8 +6,10 @@ import { FOODS, norm, DIET_KINDS, dietAllowsFood } from "./foods.js";
 import { LIB, LIB_BY_ID, prep } from "./recipes.js";
 import * as S from "./store.js";
 import { PHOTOS } from "../data/photos.js";
+import { MORE_IC, PAN, CUISINE_IC, AVOID_IC, GOAL_IC, SKILL_IC } from "./art.js";
+export { PAN, CUISINE_IC, AVOID_IC, GOAL_IC, SKILL_IC };
 
-export const VERSION = "1.21.0";
+export const VERSION = "2.0.0";
 export const $ = s => document.querySelector(s);
 export const app = $("#app");
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -27,6 +29,7 @@ export const useInstall = () => { const e = installEvt; installEvt = null; retur
 /* ---------- icons (stroke, 24 × 24) ---------- */
 const P = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 export const IC = {
+  ...MORE_IC,
   search: P('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.3-4.3"/>'),
   x: P('<path d="M18 6 6 18M6 6l12 12"/>'),
   back: P('<path d="m15 18-6-6 6-6"/>'), right: P('<path d="m9 18 6-6-6-6"/>'), down: P('<path d="m6 9 6 6 6-6"/>'),
@@ -121,8 +124,8 @@ export const DIET_IC = { vegan: "leaf", veg: "carrot", pesc: "fish", gf: "wheatX
 // "panev" in Fraunces Italic turned into curves (brand/logo.json); the "p" is drawn as the pan (PAN below).
 export const PANEV_D = "M566 -958 236 279Q226 318 230 340Q234 362 266 369L328 379Q348 384 357 393Q366 403 366 417Q366 439 351 453Q336 466 311 467L-148 474Q-170 474 -182 463Q-194 452 -194 433Q-194 417 -184 406Q-174 394 -152 382Q-121 373 -104 363Q-88 353 -80 338Q-71 324 -65 300L268 -908Q274 -931 296 -954Q318 -978 348 -999Q378 -1021 411 -1038Q443 -1055 472 -1065Q500 -1075 518 -1075Q558 -1075 569 -1045Q581 -1016 566 -958ZM124 -634Q108 -620 91 -619Q74 -618 64 -629Q50 -643 57 -667Q64 -691 86 -712Q144 -773 220 -818Q296 -863 392 -888Q488 -912 606 -912Q735 -911 821 -858Q908 -805 948 -711Q989 -617 979 -493Q969 -336 900 -222Q830 -108 723 -46Q616 16 493 15Q379 15 311 -32Q242 -79 220 -154L287 -182Q307 -139 340 -116Q372 -93 417 -92Q475 -92 527 -141Q578 -191 617 -283Q655 -376 670 -507Q685 -614 671 -681Q658 -748 623 -779Q588 -810 539 -811Q432 -812 326 -770Q220 -727 124 -634Z M1763 -256Q1741 -172 1747 -142Q1752 -112 1778 -112Q1797 -112 1818 -126Q1839 -141 1870 -178Q1878 -187 1883 -190Q1889 -192 1894 -190Q1905 -189 1907 -176Q1909 -163 1899 -139Q1862 -66 1800 -24Q1738 18 1663 18Q1605 18 1577 -12Q1550 -40 1550 -94Q1550 -114 1553 -142Q1557 -170 1565 -209Q1574 -248 1587 -299Q1601 -351 1620 -417L1634 -388Q1578 -257 1516 -167Q1454 -76 1384 -29Q1314 18 1234 18Q1137 18 1086 -56Q1036 -130 1053 -277Q1062 -368 1098 -456Q1133 -545 1191 -623Q1249 -702 1326 -762Q1404 -822 1498 -856Q1592 -891 1699 -891Q1776 -891 1831 -879Q1885 -867 1913 -848Q1942 -828 1940 -806Q1939 -788 1928 -778Q1917 -768 1905 -756Q1893 -745 1887 -723ZM1263 -275Q1248 -180 1271 -135Q1293 -90 1332 -90Q1370 -90 1412 -124Q1453 -158 1494 -220Q1534 -282 1572 -363Q1609 -445 1640 -540Q1671 -635 1692 -736Q1700 -776 1692 -798Q1683 -819 1646 -819Q1595 -819 1545 -788Q1494 -758 1448 -704Q1402 -650 1364 -581Q1326 -511 1300 -433Q1273 -354 1263 -275Z M2051 -678Q2038 -680 2036 -695Q2035 -710 2047 -728Q2095 -804 2166 -847Q2237 -890 2310 -890Q2363 -890 2391 -867Q2419 -843 2419 -796Q2419 -766 2406 -725Q2394 -684 2376 -636Q2357 -588 2337 -534Q2317 -481 2301 -424L2281 -428Q2335 -558 2398 -647Q2461 -736 2526 -789Q2592 -843 2655 -867Q2718 -890 2772 -890Q2839 -890 2869 -857Q2899 -824 2898 -764Q2897 -704 2870 -624L2748 -248Q2723 -172 2728 -143Q2733 -114 2760 -114Q2778 -114 2800 -127Q2821 -141 2853 -179Q2860 -187 2865 -190Q2870 -192 2875 -190Q2886 -189 2889 -174Q2892 -160 2880 -136Q2837 -64 2775 -23Q2714 18 2632 18Q2573 18 2544 -8Q2515 -34 2513 -82Q2512 -130 2533 -196L2658 -590Q2687 -679 2676 -715Q2665 -750 2621 -750Q2589 -750 2546 -726Q2504 -702 2458 -652Q2412 -602 2369 -526Q2325 -450 2290 -346Q2271 -290 2260 -253Q2250 -216 2245 -192Q2241 -168 2241 -152Q2241 -128 2249 -111Q2256 -93 2256 -70Q2256 -30 2212 -6Q2168 18 2088 18Q2020 18 2007 -20Q1993 -58 2023 -137L2187 -616Q2216 -695 2212 -726Q2208 -756 2180 -756Q2159 -756 2136 -742Q2112 -727 2078 -689Q2070 -681 2064 -679Q2057 -676 2051 -678Z M3103 -426Q3103 -426 3138 -438Q3173 -451 3229 -470Q3284 -490 3348 -513Q3411 -536 3469 -557Q3527 -578 3565 -592L3543 -560Q3553 -584 3558 -617Q3563 -651 3563 -696Q3564 -755 3542 -792Q3520 -828 3478 -828Q3436 -828 3394 -796Q3352 -764 3315 -706Q3279 -648 3252 -567Q3226 -486 3214 -389Q3198 -252 3245 -180Q3292 -108 3388 -108Q3436 -108 3483 -128Q3531 -148 3573 -190Q3615 -231 3648 -297Q3662 -314 3672 -321Q3682 -328 3693 -325Q3703 -323 3707 -313Q3711 -303 3707 -286Q3680 -201 3623 -132Q3565 -63 3479 -23Q3394 18 3282 18Q3181 18 3113 -26Q3044 -70 3014 -154Q2984 -236 2995 -352Q3006 -465 3049 -564Q3092 -662 3160 -736Q3228 -811 3314 -853Q3400 -895 3496 -895Q3573 -895 3624 -866Q3675 -836 3702 -787Q3728 -738 3732 -678Q3734 -662 3739 -655Q3745 -648 3758 -646Q3767 -645 3773 -640Q3778 -635 3779 -628Q3781 -616 3773 -606Q3765 -597 3742 -590Q3711 -579 3653 -558Q3594 -538 3523 -514Q3451 -489 3378 -464Q3305 -440 3244 -419Q3182 -398 3145 -385Q3107 -372 3107 -372Z M4697 -718Q4697 -600 4666 -492Q4636 -383 4581 -290Q4527 -198 4453 -128Q4380 -59 4295 -21Q4209 18 4117 18Q4023 18 3974 -26Q3926 -70 3926 -158Q3927 -232 3958 -296Q3989 -360 4036 -416Q4083 -473 4133 -523Q4184 -572 4224 -618Q4264 -663 4280 -706L4281 -681Q4234 -681 4191 -693Q4149 -705 4110 -721Q4072 -737 4037 -750Q4002 -762 3971 -763Q3932 -764 3910 -745Q3889 -726 3888 -698Q3884 -668 3931 -646Q3960 -634 3974 -618Q3989 -603 3988 -580Q3987 -552 3967 -535Q3946 -518 3916 -518Q3872 -518 3842 -555Q3813 -592 3817 -657Q3821 -723 3853 -775Q3885 -828 3936 -859Q3988 -890 4051 -890Q4092 -890 4132 -881Q4172 -871 4206 -862Q4240 -852 4265 -852Q4284 -852 4295 -861Q4306 -870 4316 -878Q4325 -887 4339 -887Q4353 -887 4360 -876Q4367 -864 4364 -839Q4358 -791 4337 -732Q4316 -673 4289 -608Q4262 -543 4237 -476Q4211 -408 4194 -341Q4178 -274 4178 -212Q4178 -148 4199 -117Q4220 -87 4259 -87Q4307 -87 4360 -128Q4413 -170 4460 -238Q4507 -307 4537 -390Q4567 -474 4569 -558Q4570 -604 4560 -627Q4549 -651 4528 -670Q4498 -695 4486 -719Q4474 -744 4476 -774Q4477 -806 4491 -832Q4506 -858 4531 -874Q4557 -890 4588 -890Q4639 -890 4668 -848Q4697 -807 4697 -718Z";
 // The pan: "p" seen from above, a cast-iron rim with the handle as its stem and a fried egg in it (brand/logo.json, pan).
-const PAN = { h: "M216 -897L-137 423A66 66 0 0 0 -10 457L344 -863A66 66 0 0 0 216 -897ZM-76 360A24 24 0 1 0 -28 360A24 24 0 1 0 -76 360Z", r: "M105 -450A455 455 0 1 0 1015 -450A455 455 0 1 0 105 -450ZM225 -450A335 335 0 1 0 895 -450A335 335 0 1 0 225 -450Z", w: "M818 -498Q830 -438 811 -382Q792 -326 762 -270Q732 -215 669 -209Q607 -202 545 -197Q484 -191 436 -230Q388 -269 368 -325Q348 -381 336 -441Q323 -501 363 -547Q402 -594 444 -637Q486 -679 547 -676Q607 -673 660 -654Q713 -634 760 -596Q806 -558 818 -498Z", y: [598, -468, 122] };
-const panSVG = I => `<path ${I} fill-rule="evenodd" d="${PAN.h}"/><path ${I} fill-rule="evenodd" d="${PAN.r}"/><path ${I} d="${PAN.w}"/><circle cx="${PAN.y[0]}" cy="${PAN.y[1]}" r="${PAN.y[2]}" fill="#FFC23A"/>`;
+const PANLOGO = { h: "M216 -897L-137 423A66 66 0 0 0 -10 457L344 -863A66 66 0 0 0 216 -897ZM-76 360A24 24 0 1 0 -28 360A24 24 0 1 0 -76 360Z", r: "M105 -450A455 455 0 1 0 1015 -450A455 455 0 1 0 105 -450ZM225 -450A335 335 0 1 0 895 -450A335 335 0 1 0 225 -450Z", w: "M818 -498Q830 -438 811 -382Q792 -326 762 -270Q732 -215 669 -209Q607 -202 545 -197Q484 -191 436 -230Q388 -269 368 -325Q348 -381 336 -441Q323 -501 363 -547Q402 -594 444 -637Q486 -679 547 -676Q607 -673 660 -654Q713 -634 760 -596Q806 -558 818 -498Z", y: [598, -468, 122] };
+const panSVG = I => `<path ${I} fill-rule="evenodd" d="${PANLOGO.h}"/><path ${I} fill-rule="evenodd" d="${PANLOGO.r}"/><path ${I} d="${PANLOGO.w}"/><circle cx="${PANLOGO.y[0]}" cy="${PANLOGO.y[1]}" r="${PANLOGO.y[2]}" fill="#FFC23A"/>`;
 export function LOGO(mode = "light", cls = "") {
   // "light" follows the look (ink from CSS, .lgi); "dark" and "paprika" are fixed.
   const I = mode === "dark" ? 'fill="#F7F1E8"' : mode === "paprika" ? 'fill="#FFF8EC"' : 'class="lgi"';
@@ -135,17 +138,19 @@ export function applyLook(look = ST.look) {
   if (!LOOKS.includes(look)) look = "system";
   const root = document.documentElement;
   if (look === "system") delete root.dataset.look; else root.dataset.look = look;
+  root.dataset.theme = themeOf();
   if (ST?.font === "system") root.dataset.font = "system"; else delete root.dataset.font;
   try { localStorage.setItem("panev:look", look); localStorage.setItem("panev:font", ST?.font === "system" ? "system" : "panev"); } catch (_) {}
   paintBar();
 }
 // The browser bar takes the page colour; in cooking mode it's cast iron.
+const themeOf = () => document.documentElement.dataset.look || (darkQ.matches ? "dark" : "light");
 export function paintBar() {
   const m = document.querySelector('meta[name="theme-color"]'); if (!m) return;
-  const look = document.documentElement.dataset.look || (darkQ.matches ? "dark" : "light");
-  m.content = document.body?.classList.contains("cooking") ? "#1F1A17" : look === "dark" ? "#B5401C" : "#FFFFFF";
+  const look = themeOf(), head = !!document.querySelector(".hhero");
+  m.content = document.body?.classList.contains("cooking") ? "#1F1A17" : document.querySelector(".ob-hello") ? "#1F1A17" : look === "dark" ? (head ? "#1F1A17" : "#B5401C") : head ? "#E4572E" : "#FFFFFF";
 }
-darkQ.addEventListener?.("change", paintBar);
+darkQ.addEventListener?.("change", () => { document.documentElement.dataset.theme = themeOf(); paintBar(); });
 // The app icon: a cream italic "p." on cast iron, the full stop is the yolk.
 export const PANMARK = (cls = "") => `<svg class="${cls}" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#1F1A17"/><g transform="translate(130.7 317.7) scale(0.24683)">${panSVG('fill="#F7F1E8"')}</g></svg>`;
 
@@ -306,6 +311,9 @@ export function libPhotos(r) {
 // The one shown today: with more photos they take turns, a different one each day.
 export const photoTurn = (id, n) => n > 1 ? (todayNum() + hash(id)) % n : 0;
 export function libPhoto(r) { const all = libPhotos(r); return all.length ? all[photoTurn(r.id, all.length)] : null; }
+// The coloured head of every main screen: title, buttons, and the pan with that screen's pictogram in the yolk.
+export const headHTML = (title, ic, acts = "", back = "") => `<div class="hhero tab${back ? " sub" : ""}"><header class="top">${back}<h1>${title}</h1>${acts}</header>${PAN(ic)}</div>`;
+export const emptyPan = ic => PAN(ic, "inempty");
 export function tile(r, cls = "") {
   const lp = cls !== "hero" ? libPhoto(r) : null;
   if (lp) return `<span class="tile ph ${cls}" aria-hidden="true"><img src="${lp.thumb}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('noimg')"></span>`;
@@ -313,7 +321,7 @@ export function tile(r, cls = "") {
   if (ph) return `<span class="tile ph ${cls}" aria-hidden="true"><img src="${cls === "hero" ? ph.big : ph.thumb}" alt="" loading="lazy" decoding="async"></span>`;
   const own = !r.no, ch = own ? esc((name(r).match(/[\p{L}\d]/u) || ["?"])[0].toUpperCase()) : String(r.no).padStart(3, "0");
   // Without a photo the tile shows what kind of dish it is; the cookbook number stays small on the big tiles.
-  return `<span class="tile ${cls}${own ? " own" : ""}${r.ppl ? " ppl" : ""}" aria-hidden="true">${courseIcon(r)}<i>${r.ppl ? t("pplShort") : own ? t("mineShort") : "No."}</i><b>${ch}</b></span>`;
+  return `<span class="tile m-${MEALS.includes(r.m) ? r.m : "main"} ${cls}${own ? " own" : ""}${r.ppl ? " ppl" : ""}" aria-hidden="true">${courseIcon(r)}<i>${r.ppl ? t("pplShort") : own ? t("mineShort") : "No."}</i><b>${ch}</b></span>`;
 }
 // Photos of your own recipes, kept on this phone as small JPEGs ("ph:<id>" = {big, thumb}). Only a real
 // base64 image gets into a src attribute, so a hand-edited backup can't put anything else there.

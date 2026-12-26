@@ -22,6 +22,7 @@ function render() {
   const changed = ST.onboarded && !showDesk() && view0 !== lastView;
   const back = beforeScreen(h, changed);
   const out = draw();
+  paintBar();
   afterScreen(h, changed, back);
   return out;
 }

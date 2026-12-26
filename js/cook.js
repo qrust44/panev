@@ -1,6 +1,7 @@
 // Cooking mode: one step at a time in big type, the screen stays on, each step's ingredients,
 // timers you start and pause with a tap (they keep running while you go on), and "Enjoy" at the end.
-import { $, app, esc, IC, t, getLang, S, ST, saveST, byId, name, fmtClock, fmtTime, toast, openSheet, closeSheet, go, rates, setRate, cooked, L2, vibrate, goBack, paintBar, isIOS, isAndroid, standalone, feat } from "./core.js";
+import { $, app, esc, IC, t, getLang, S, ST, saveST, byId, name, fmtClock, fmtTime, toast, openSheet, closeSheet, go, rates, setRate, cooked, L2, vibrate, goBack, paintBar, isIOS, isAndroid, standalone, feat, PAN } from "./core.js";
+import { splat } from "./feel.js";
 import { stepText } from "./units.js";
 import { ingLine, stepOf } from "./detail.js";
 import { canSpeak, canListen, speak, stopSpeak, speaking, listen, stopListen, listening } from "./voice.js";
@@ -58,7 +59,7 @@ export function checkTimers() {
 }
 
 /* ---------- the view ---------- */
-let tick = 0, finish = false, spokenAt = "";
+let tick = 0, finish = false, spokenAt = "", shown = "";
 const stepSay = (c, r, i) => stepText(stepOf(r, r.steps[i], c.pan), getLang(), ST.units);
 export function renderCook() {
   const c = cookState(), r = c && byId(c.id);
@@ -99,19 +100,21 @@ function draw() {
       ${feat("voiceCmd") && canListen() ? `<button class="icon dk ${listening() ? "lit" : ""}" id="ck-mic" aria-pressed="${listening()}" aria-label="${t("voiceCmdB")}">${IC.mic}</button>` : ""}
       ${feat("voice") && canSpeak() ? `<button class="icon dk" id="ck-say" aria-label="${t("readAloud")}">${IC.speak}</button>` : ""}
       <button class="icon dk" id="ck-ing" aria-label="${t("ingredients")}">${IC.list}</button></header>
-    <div class="ck-prog" aria-hidden="true">${r.steps.map((_, j) => `<i class="${j <= i ? "on" : ""}"></i>`).join("")}</div>
-    <h1 class="ck-k">${t("stepOf", { n: i + 1, m: r.steps.length })} · ${esc(name(r))}</h1>
+    <div class="ck-prog" aria-hidden="true">${r.steps.map((_, j) => `<i class="${j <= i ? "on" : ""}${j === i ? " now" : ""}"></i>`).join("")}</div>
+    <h1 class="ck-k"><i class="ck-n" aria-hidden="true">${i + 1}</i><span>${t("stepOf", { n: i + 1, m: r.steps.length })} · ${esc(name(r))}</span></h1>
     <p class="ck-t" id="ck-t">${esc(stepSay(c, r, i))}</p>
     ${ings.length ? `<div class="ck-ings">${ings.map(j => { const l = ingLine(r.ings[j], k); return `<span><b>${esc(l.amount)}</b> ${esc(l.label)}</span>`; }).join("")}</div>` : ""}
     <div class="sp"></div>
     ${others.length ? `<div class="ck-others">${others.map(([j, x]) => `<button data-jump="${j}" class="${x.leftNow <= 0 ? "done" : ""}">${IC.timer}<span>${t("stepN", { n: j + 1 })}</span><b data-clk="${j}">${x.leftNow <= 0 ? t("timerDone") : fmtClock(x.leftNow)}</b></button>`).join("")}</div>` : ""}
-    ${tm ? `<div class="timer ${tm.run ? "run" : ""} ${tm.leftNow <= 0 ? "done" : ""}"><button id="tm" class="tmain">
+    ${tm ? `<div class="timer ${tm.run ? "run" : ""} ${tm.leftNow <= 0 ? "done" : ""}"><button id="tm" class="tmain" style="--p:${tm.dur ? Math.min(1, tm.leftNow / tm.dur).toFixed(4) : 0}">
         <span class="tl">${tm.leftNow <= 0 ? t("timerDone") : tm.run ? t("timerRunning") : tm.leftNow < tm.dur ? t("timerPaused") : t("timerTap")}</span>
         <b data-clk="${i}">${fmtClock(tm.leftNow)}</b><span class="tb">${tm.leftNow <= 0 ? IC.undo : tm.run ? IC.pause : IC.play}</span></button>
         <button id="tm-add" class="tadd" aria-label="+1 min · ${t("plusMin")}">+1 min</button></div>` : ""}
     ${tm && tm.run && !ST.push && !ST.pushAsked && !pushWhy() ? `<div class="tpush"><p>${t("pushAsk")}</p><div><button class="btn small" id="tp-on">${t("pushOnB")}</button><button class="btn small ghost dk" id="tp-no">${t("pushNo")}</button></div></div>` : ""}
     <div class="ck-nav"><button class="btn ghost dk" id="ck-prev" ${i === 0 ? "disabled" : ""}>${t("prevStep")}</button><button class="btn pap" id="ck-next">${last ? t("finish") : t("nextStep")}</button></div>
   </div>`;
+  // The step slides in only when it is a new one, not when a timer redraws the screen.
+  if (shown !== c.id + i) { app.querySelector("#cook").classList.add(shown.startsWith(c.id) && +shown.slice(c.id.length) > i ? "stepback" : "stepin"); shown = c.id + i; }
   bind(c, r, i);
   // Read each new step aloud when that's switched on (not again on a timer's redraw).
   const at = c.id + ":" + i;
@@ -148,7 +151,7 @@ function bind(c, r, i) {
     openSheet(t("ingredients") + ` · ${c.serv} ${t("servShort")}`, `<ul class="ings plain">${r.ings.map(g => { const l = ingLine(g, k); return `<li><span class="nm">${esc(l.label)}</span><span class="am">${esc(l.amount)}</span></li>`; }).join("")}</ul>`);
   };
   $("#ck-prev").onclick = () => set(cc => { cc.step = Math.max(0, i - 1); });
-  $("#ck-next").onclick = () => { if (i === r.steps.length - 1) { finish = true; markCooked(r); draw(); } else set(cc => { cc.step = i + 1; }); };
+  $("#ck-next").onclick = () => { if (i === r.steps.length - 1) { finish = true; markCooked(r); draw(); splat(app.querySelector(".panart"), 14); } else set(cc => { cc.step = i + 1; }); };
   const tm = $("#tm");
   if (tm) tm.onclick = () => {
     unlockAudio();
@@ -178,7 +181,7 @@ function bind(c, r, i) {
 }
 function updateClocks() {
   const c = cookState(), r = c && byId(c.id); if (!r || finish) return;
-  app.querySelectorAll("[data-clk]").forEach(b => { const x = timerOf(c, r, +b.dataset.clk); if (x && x.run) b.textContent = fmtClock(x.leftNow); });
+  app.querySelectorAll("[data-clk]").forEach(b => { const x = timerOf(c, r, +b.dataset.clk); if (x && x.run) { b.textContent = fmtClock(x.leftNow); if (x.dur) b.closest(".tmain")?.style.setProperty("--p", Math.min(1, x.leftNow / x.dur).toFixed(4)); } });
 }
 
 function markCooked(r) {
@@ -190,7 +193,7 @@ function drawFinish(c, r) {
   const rt = rates()[r.id] || 0;
   app.innerHTML = `<div class="cook fin">
     <header class="ck-top"><span></span><button class="icon dk" id="ck-x" aria-label="${t("close")}">${IC.x}</button></header>
-    <div class="fin-b"><span class="egg big" aria-hidden="true"><i></i><i></i><i></i></span>
+    <div class="fin-b">${PAN(IC.smile, "toss")}
       <h1>${t("enjoy")}</h1><p>${t("enjoyS")}</p>
       <div class="stars big" role="radiogroup" aria-label="${t("howWasIt")}">${[1, 2, 3, 4, 5].map(v => `<button role="radio" aria-checked="${rt === v}" data-rt="${v}" class="${v <= rt ? "on" : ""}" aria-label="${v}/5">${v <= rt ? IC.starOn : IC.star}</button>`).join("")}</div>
       <p class="small">${t("howWasIt")}</p></div>

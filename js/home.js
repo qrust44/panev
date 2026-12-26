@@ -1,11 +1,12 @@
 // Home ("What are you cooking today?"), search and filters, what I have at home, and My recipes.
 import {
   $, app, esc, IC, t, getLang, S, FOODS, norm, ST, saveST, allRecipes, byId, name, fitsMe, dietOK, avoidedIngs, score, todayNum, hash,
-  isFav, toggleFav, rates, cooked, pantry, ownList, tile, LOGO, nf, fmtTime, fmtClock, openSheet, closeSheet, toast, go, MEALS, CUISINES, L2, onSheetClose, foodInDiet, feat, macroHTML, COURSE_IC, DIET_IC, PROP_IC, render
+  isFav, toggleFav, rates, cooked, pantry, ownList, tile, LOGO, nf, fmtTime, fmtClock, openSheet, closeSheet, toast, go, MEALS, CUISINES, L2, onSheetClose, foodInDiet, feat, macroHTML, COURSE_IC, DIET_IC, PROP_IC, CUISINE_IC, AISLE_IC, PAN, headHTML, emptyPan, libPhoto, render
 } from "./core.js";
 import { seasonHTML } from "./season.js";
 import { AISLES, STAPLES } from "./foods.js";
 import { shopCount } from "./shop.js";
+import { splat } from "./feel.js";
 
 export function navHTML(on) {
   const n = shopCount();
@@ -24,6 +25,7 @@ document.addEventListener("click", e => {
 });
 function emptyF() { return { meal: [], cuisine: [], time: 0, diff: 0, props: [], inc: [], exc: [], kcal: 0 }; }
 const fCount = F => F.meal.length + F.cuisine.length + (F.time ? 1 : 0) + (F.diff ? 1 : 0) + F.props.length + F.inc.length + F.exc.length + (F.kcal ? 1 : 0);
+const CHIP_IC = { foryou: "sparkle", quick: "clock", pantry: "box", breakfast: "cup", soup: "bowl", main: "plate", salad: "salad", sweet: "cake", snack: "snack", fav: "heart" };
 const CHIPS = ["foryou", "quick", "pantry", "breakfast", "soup", "main", "salad", "sweet", "snack", "fav"];
 export const PROPS = ["vegan", "veg", "gf", "df", "hp", "light", "lowcarb", "budget", "mealprep", "onepot", "kids", "nocook"];
 const propOK = (r, p) => p === "vegan" || p === "veg" || p === "lowcarb" ? r.fits[p] : r.tags.includes(p);
@@ -136,7 +138,7 @@ export function bindFavs(root, after) {
   root.querySelectorAll("[data-fav]").forEach(b => b.onclick = e => {
     e.preventDefault(); const on = toggleFav(b.dataset.fav);
     b.classList.toggle("on", on); b.classList.toggle("pop", on); b.setAttribute("aria-pressed", on); b.innerHTML = on ? IC.heartOn : IC.heart; b.setAttribute("aria-label", t(on ? "favOff" : "favOn"));
-    toast(t(on ? "favAdded" : "favRemoved")); after?.();
+    if (on) splat(b); toast(t(on ? "favAdded" : "favRemoved")); after?.();
   });
 }
 
@@ -167,15 +169,15 @@ export function renderHome(nav) {
   const fc = fCount(H.F);
   const mine = allRecipes().filter(r => H.showAll || fitsMe(r));
   const chipHas = { quick: r => r.t <= 30, breakfast: r => r.m === "breakfast", soup: r => r.m === "soup", main: r => r.m === "main", salad: r => r.m === "salad", sweet: r => r.m === "dessert" || r.m === "baking", snack: r => ["snack", "side", "drink"].includes(r.m) };
-  const chipHTML = CHIPS.filter(k => k === H.chip || !chipHas[k] || mine.some(chipHas[k])).map(k => `<button class="chip" data-chip="${k}" aria-pressed="${H.chip === k}">${k === "pantry" ? IC.home : k === "fav" ? IC.heart : k === "foryou" ? IC.sparkle : ""}${t("chip_" + k)}</button>`).join("");
+  const chipHTML = CHIPS.filter(k => k === H.chip || !chipHas[k] || mine.some(chipHas[k])).map(k => `<button class="chip" data-chip="${k}" aria-pressed="${H.chip === k}"><i class="cd">${IC[CHIP_IC[k]]}</i><span>${t("chip_" + k)}</span></button>`).join("");
   let body = "";
   if (browse) {
     const fit = list;
     const quick = fit.filter(r => r.t <= 20 && r.m !== "drink" && !r.ppl).slice(0, 10), classic = fit.filter(r => r.tags.includes("classic") && !r.ppl).slice(0, 10);
     const ppl = fit.filter(r => r.ppl).sort((a, b) => b.ppl.ts - a.ppl.ts).slice(0, 12);
     const card = r => `<a class="hcard" href="#/r/${esc(r.id)}">${tile(r, "big")}<b>${esc(name(r))}</b><small>${fmtTime(r.t)} · ${nf(r.per.kcal)} kcal</small>${macroHTML(r)}</a>`;
-    body = `${rod ? `<a class="rod" href="#/r/${esc(rod.id)}"><span class="egg" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="k">${t("rodT")}</span><b>${esc(name(rod))}</b><span class="m">${fmtTime(rod.t)} · ${rod.s} ${t("servShort")} · ${t("diff_" + rod.d)}</span><span class="go">${t("rodOpen")} ${IC.right}</span></a>` : ""}
+    body = `${rod ? `<a class="rod${libPhoto(rod) ? " haspic" : ""}" href="#/r/${esc(rod.id)}">${libPhoto(rod) ? `<span class="rodpic" aria-hidden="true"><img src="${libPhoto(rod).big}" alt="" decoding="async" onerror="this.parentNode.remove()"></span>` : ""}${PAN(IC[COURSE_IC[rod.m]] || "")}
+        <span class="k">${IC.sparkle}${t("rodT")}</span><b>${esc(name(rod))}</b><span class="m"><span>${IC.clock}${fmtTime(rod.t)}</span><span>${IC.users}${rod.s}</span><span>${IC.flame}${t("diff_" + rod.d)}</span></span><span class="go">${t("rodOpen")} ${IC.right}</span></a>` : ""}
       ${feat("season") ? seasonHTML(fit, card) : ""}
       ${quick.length > 2 ? `<section class="rowsec"><h2>${IC.clock}${t("secQuick")}</h2><div class="hscroll">${quick.map(card).join("")}</div></section>` : ""}
       ${classic.length > 2 ? `<section class="rowsec"><h2>${IC.star}${t("secClassic")}</h2><div class="hscroll">${classic.map(card).join("")}</div></section>` : ""}
@@ -190,12 +192,12 @@ export function renderHome(nav) {
   }
   const hiddenNote = hidden && !H.showAll && H.chip !== "fav" ? `<div class="hidnote"><span>${t("hiddenN", { n: hidden })}</span><button class="link" id="showall">${t("showAnyway")}</button></div>` : H.showAll ? `<div class="hidnote"><span>${t("showingAll")}</span><button class="link" id="showall">${t("showFit")}</button></div>` : "";
   app.innerHTML = `<div class="page home">
-    <header class="top"><a class="brand" href="#/" aria-label="panev">${LOGO()}</a><button class="icon" id="prefs" aria-label="${t("prefsT")}">${IC.sliders}</button></header>
+    <div class="hhero"><header class="top"><a class="brand" href="#/" aria-label="panev">${LOGO("dark")}</a><button class="icon" id="prefs" aria-label="${t("prefsT")}">${IC.sliders}</button></header>
+    ${PAN()}<h1 class="hi">${t("homeH")}</h1>
+    <label class="search">${IC.search}<input id="q" type="search" value="${esc(H.q)}" placeholder="${t("searchPh")}" aria-label="${t("search")}" autocomplete="off" enterkeyhint="search">${H.q ? `<button class="icon sm" id="qx" aria-label="${t("clear")}">${IC.x}</button>` : ""}</label></div>
     ${cookingBar()}
-    <h1 class="hi">${t("homeH")}</h1>
-    <label class="search">${IC.search}<input id="q" type="search" value="${esc(H.q)}" placeholder="${t("searchPh")}" aria-label="${t("search")}" autocomplete="off" enterkeyhint="search">${H.q ? `<button class="icon sm" id="qx" aria-label="${t("clear")}">${IC.x}</button>` : ""}</label>
     ${catsHTML()}
-    <div class="chips" role="group" aria-label="${t("quickFilters")}"><button class="chip filt ${fc ? "has" : ""}" id="filters">${IC.sliders}${t("filters")}${fc ? ` <i>${fc}</i>` : ""}</button>${chipHTML}</div>
+    <div class="chips" role="group" aria-label="${t("quickFilters")}"><button class="chip filt ${fc ? "has" : ""}" id="filters"><i class="cd">${IC.sliders}</i><span>${t("filters")}</span>${fc ? ` <i class="fn">${fc}</i>` : ""}</button>${chipHTML}</div>
     ${hiddenNote}
     ${body}
   </div>${nav("home")}`;
@@ -207,7 +209,7 @@ export function renderHome(nav) {
 }
 function sortBtn() { return `<button class="sortb" id="sort">${IC.sort}<span>${t("sort_" + H.sort)}</span></button>`; }
 function listHTML(list, extra) {
-  if (!list.length) return `<div class="empty">${IC.search}<b>${t("noneT")}</b><p>${t("noneS")}</p>${fCount(H.F) || H.q || H.chip !== "foryou" ? `<button class="btn small ghost" id="reset">${t("resetAll")}</button>` : ""}</div>`;
+  if (!list.length) return `<div class="empty">${emptyPan(IC.search)}<b>${t("noneT")}</b><p>${t("noneS")}</p>${fCount(H.F) || H.q || H.chip !== "foryou" ? `<button class="btn small ghost" id="reset">${t("resetAll")}</button>` : ""}</div>`;
   const shown = list.slice(0, H.limit);
   return `<ul class="rlist">${shown.map(r => rowHTML(r, extra?.(r))).join("")}</ul>${list.length > H.limit ? `<button class="btn ghost" id="more">${t("showMore", { n: list.length - H.limit })}</button>` : ""}`;
 }
@@ -215,7 +217,7 @@ function bindHome(nav) {
   const re = () => renderHome(nav);
   const q = $("#q");
   let qt = 0;
-  q.oninput = () => { clearTimeout(qt); qt = setTimeout(() => { H.q = q.value; H.limit = 40; const pos = q.selectionStart; re(); const n = $("#q"); n.focus(); try { n.setSelectionRange(pos, pos); } catch (_) {} }, 180); };
+  q.oninput = () => { clearTimeout(qt); qt = setTimeout(() => { if (!q.isConnected) return; H.q = q.value; H.limit = 40; const pos = q.selectionStart; re(); const n = $("#q"); n.focus(); try { n.setSelectionRange(pos, pos); } catch (_) {} }, 180); };
   q.onkeydown = e => { if (e.key === "Enter") q.blur(); };
   q.addEventListener("focus", () => { H.catsOpen = true; $("#qcats")?.classList.add("open"); });
   app.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { const k = b.dataset.cat, v = b.dataset.v; H[k] = H[k] === v ? "" : v; H.limit = 40; H.catsOpen = true; re(); });
@@ -282,7 +284,7 @@ function openFilters(re) {
       <div class="fgrp"><h3>${t("fMeal")}</h3>${pills("meal", MEALS, v => (IC[COURSE_IC[v]] || "") + t("meal_" + v))}</div>
       <div class="fgrp"><h3>${t("fTime")}</h3>${one("time", [0, 15, 30, 45, 60, 90], v => v ? t("upTo", { n: v }) : t("any"))}</div>
       <div class="fgrp"><h3>${t("fProps")}</h3>${pills("props", PROPS, v => (IC[DIET_IC[v] || PROP_IC[v]] || "") + t("p_" + v))}</div>
-      <div class="fgrp"><h3>${t("fCuisine")}</h3>${pills("cuisine", CUISINES, v => t("c_" + v))}</div>
+      <div class="fgrp"><h3>${t("fCuisine")}</h3>${pills("cuisine", CUISINES, v => IC[CUISINE_IC[v]] + t("c_" + v))}</div>
       <div class="fgrp"><h3>${t("fDiff")}</h3>${one("diff", [0, 1, 2], v => v ? t("diffMax_" + v) : t("any"))}</div>
       <div class="fgrp"><h3>${t("fKcal")}</h3>${one("kcal", [0, 400, 550, 700], v => v ? t("kcalUpTo", { n: v }) : t("any"))}</div>
       <div class="fgrp"><h3>${t("fInc")}</h3><div class="pills">${foodChips("inc")}</div>${foodPicker("f-inc", t("fIncPh"))}</div>
@@ -311,7 +313,7 @@ export function openPantry(after) {
     const extra = [...set].filter(id => !PANTRY_COMMON.includes(id) && FOODS[id]);
     // Only what fits how you eat (plus anything you've already ticked).
     const by = AISLES.map(a => [a, [...PANTRY_COMMON.filter(id => FOODS[id] && (foodInDiet(FOODS[id]) || set.has(id))), ...extra].filter(id => FOODS[id]?.aisle === a)]).filter(([, l]) => l.length);
-    sh.querySelector("#pbody").innerHTML = `${by.map(([a, l]) => `<div class="fgrp"><h3>${t("aisle_" + a)}</h3><div class="pills">${l.map(id => `<button class="pill" data-pt="${id}" aria-pressed="${set.has(id)}">${esc(L2([FOODS[id].cs, FOODS[id].en]))}</button>`).join("")}</div></div>`).join("")}
+    sh.querySelector("#pbody").innerHTML = `${by.map(([a, l]) => `<div class="fgrp"><h3>${IC[AISLE_IC[a]] || ""}${t("aisle_" + a)}</h3><div class="pills">${l.map(id => `<button class="pill" data-pt="${id}" aria-pressed="${set.has(id)}">${esc(L2([FOODS[id].cs, FOODS[id].en]))}</button>`).join("")}</div></div>`).join("")}
       <div class="fgrp"><h3>${t("pantryMore")}</h3>${foodPicker("p-add", t("fIncPh"))}</div>
       <div class="row2"><button class="link" id="p-none">${t("pantryNone")}</button><button class="link" id="p-basic">${t("pantryBasic")}</button></div>`;
     const b = sh.querySelector("#pbody");
@@ -345,11 +347,11 @@ export function renderMine(nav) {
   const own = ownList();
   const cookedList = Object.entries(C).map(([id, days]) => [byId(id), days]).filter(([r]) => r).sort((a, b) => (b[1].at(-1) || "").localeCompare(a[1].at(-1) || ""));
   let list = "";
-  if (mineTab === "fav") list = favList.length ? favGroups(favList) : `<div class="empty">${IC.heart}<b>${t("favEmptyT")}</b><p>${t("favEmptyS")}</p></div>`;
-  if (mineTab === "own") list = `<div class="row2"><a class="btn" href="#/edit/new">${IC.plus}${t("newRecipe")}</a><a class="btn ghost" href="#/edit/pick">${IC.check}${t("fromIngs")}</a></div>${feat("paste") ? `<button class="btn ghost small" id="paste-t">${IC.paste}${t("pasteBtn")}</button>` : ""}<button class="link" id="imp-file">${t("impFile")}</button>${own.length ? `<ul class="rlist">${own.map(r => rowHTML(r)).join("")}</ul>` : `<div class="empty">${IC.edit}<b>${t("ownEmptyT")}</b><p>${t("ownEmptyS")}</p></div>`}`;
-  if (mineTab === "cooked") list = cookedList.length ? `<ul class="rlist">${cookedList.map(([r, days]) => rowHTML(r, esc(t("cookedN", { n: days.length }) + " · " + new Date(days.at(-1) + "T12:00").toLocaleDateString(getLang() === "cs" ? "cs-CZ" : "en-GB", { day: "numeric", month: "short" }) + (R[r.id] ? " · ★ " + R[r.id] : "")))).join("")}</ul>` : `<div class="empty">${IC.pan}<b>${t("cookedEmptyT")}</b><p>${t("cookedEmptyS")}</p></div>`;
-  app.innerHTML = `<div class="page mine"><header class="top"><h1>${t("nav_mine")}</h1></header>
-    <div class="seg wide" role="tablist">${["fav", "own", "cooked"].map(k => `<button role="tab" data-mt="${k}" aria-selected="${mineTab === k}">${t("mine_" + k)}</button>`).join("")}</div>
+  if (mineTab === "fav") list = favList.length ? favGroups(favList) : `<div class="empty">${emptyPan(IC.heart)}<b>${t("favEmptyT")}</b><p>${t("favEmptyS")}</p></div>`;
+  if (mineTab === "own") list = `<div class="row2"><a class="btn" href="#/edit/new">${IC.plus}${t("newRecipe")}</a><a class="btn ghost" href="#/edit/pick">${IC.check}${t("fromIngs")}</a></div>${feat("paste") ? `<button class="btn ghost small" id="paste-t">${IC.paste}${t("pasteBtn")}</button>` : ""}<button class="link" id="imp-file">${t("impFile")}</button>${own.length ? `<ul class="rlist">${own.map(r => rowHTML(r)).join("")}</ul>` : `<div class="empty">${emptyPan(IC.edit)}<b>${t("ownEmptyT")}</b><p>${t("ownEmptyS")}</p></div>`}`;
+  if (mineTab === "cooked") list = cookedList.length ? `<ul class="rlist">${cookedList.map(([r, days]) => rowHTML(r, esc(t("cookedN", { n: days.length }) + " · " + new Date(days.at(-1) + "T12:00").toLocaleDateString(getLang() === "cs" ? "cs-CZ" : "en-GB", { day: "numeric", month: "short" }) + (R[r.id] ? " · ★ " + R[r.id] : "")))).join("")}</ul>` : `<div class="empty">${emptyPan(IC.flame)}<b>${t("cookedEmptyT")}</b><p>${t("cookedEmptyS")}</p></div>`;
+  app.innerHTML = `<div class="page mine">${headHTML(t("nav_mine"), IC.heart)}
+    <div class="seg wide" role="tablist">${["fav", "own", "cooked"].map(k => `<button role="tab" data-mt="${k}" aria-selected="${mineTab === k}">${IC[{ fav: "heart", own: "edit", cooked: "flame" }[k]]}${t("mine_" + k)}</button>`).join("")}</div>
     ${list}</div>${nav("mine")}`;
   app.querySelectorAll("[data-mt]").forEach(b => b.onclick = () => { mineTab = b.dataset.mt; renderMine(nav); });
   bindFavs(app, () => { if (mineTab === "fav") renderMine(nav); });

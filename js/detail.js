@@ -4,7 +4,7 @@ import {
   $, app, esc, IC, t, getLang, S, FOODS, ST, saveST, byId, name, tile, nf, fmtTime, toast, openSheet, closeSheet, go, isFav, toggleFav,
   rates, setRate, notes, cooked, avoidedIngs, dietOK, heatable, L2, clamp, ownRaw, goBack, isIOS, isAndroid, standalone, feat, pantry,
   libPhoto, libPhotos, photoTurn,
-  DIET_IC, verOf, versionOf, moveMarks,
+  DIET_IC, verOf, versionOf, moveMarks, PAN, CUISINE_IC, MEALS
 } from "./core.js";
 import { PANS, panOf, panRatio, panStep, panNote, panLabel } from "./pan.js";
 import { qty, stepText } from "./units.js";
@@ -15,6 +15,7 @@ import { addToShop, shopKey } from "./shop.js";
 import { openShare } from "./share.js";
 import { LIB_BY_ID } from "./recipes.js";
 import { navHTML } from "./home.js";
+import { splat } from "./feel.js";
 import { judge, myVote, withdraw, offer } from "./people.js";
 import { pphOn, photosFor, imgURL, votePhoto, preparePhoto, sendPhoto, dropMine } from "./pphotos.js";
 
@@ -168,7 +169,7 @@ export function renderDetail(id) {
   let r = byId(id);
   const cm = r?.comm, showOrig = !!cm && origView.has(id);
   if (showOrig) r = r.orig;
-  if (!r) { app.innerHTML = `<div class="page"><header class="top"><button class="icon" id="back" aria-label="${t("back")}">${IC.back}</button></header><div class="empty">${IC.search}<b>${t("notFoundT")}</b><a class="btn small" href="#/">${t("browse")}</a></div></div>${navHTML("home")}`; $("#back").onclick = () => goBack(""); return; }
+  if (!r) { app.innerHTML = `<div class="page"><header class="top"><button class="icon" id="back" aria-label="${t("back")}">${IC.back}</button></header><div class="empty">${PAN(IC.search, "inempty")}<b>${t("notFoundT")}</b><a class="btn small" href="#/">${t("browse")}</a></div></div>${navHTML("home")}`; $("#back").onclick = () => goBack(""); return; }
   const pf = panFor(r), n = servOf(r), k = n / r.s * pf.k, avoid = new Set(avoidedIngs(r)), tk = ticked[r.id] || (ticked[r.id] = new Set());
   const fav = isFav(r.id), rt = rates()[r.id] || 0, note = notes()[r.id] || "", cc = (cooked()[r.id] || []).length;
   const warn = [];
@@ -183,8 +184,8 @@ export function renderDetail(id) {
       <button class="icon" id="share" aria-label="${t("share")}">${IC.share}</button>
       <button class="icon" id="more" aria-label="${t("more")}">${IC.dots}</button></header>
     ${heroPhoto(r)}
-    <div class="hero${heroHas(r) ? " withph" : ""}">${tile(r, "hero")}<div><h1>${esc(name(r))}</h1>
-      <p class="meta"><span>${IC.clock}${fmtTime(r.t)}</span><span>${IC.flame}${t("diff_" + r.d)}</span>${r.c ? `<span>${IC.globe}${t("c_" + r.c)}</span>` : ""}${feat("macros") ? "" : `<span class="kc">${nf(N.kcal)} kcal</span>`}</p></div></div>
+    <div class="hero m-${MEALS.includes(r.m) ? r.m : "main"}${heroHas(r) ? " withph" : ""}">${tile(r, "hero")}<div><h1>${esc(name(r))}</h1>
+      <p class="meta"><span>${IC.clock}${fmtTime(r.t)}</span><span>${IC.flame}${t("diff_" + r.d)}</span>${r.c ? `<span>${IC[CUISINE_IC[r.c]] || IC.globe}${t("c_" + r.c)}</span>` : ""}${feat("macros") ? "" : `<span class="kc">${nf(N.kcal)} kcal</span>`}</p></div></div>
     ${!r.own && !r.ppl && versionOf(r.id) ? `<p class="msg verhas">${IC.edit}<span>${t("verHas")} <a class="link" href="#/r/${esc(versionOf(r.id).id)}">${t("verOpen")}</a></span></p>` : ""}
     ${r.ppl ? pplNote(r) : r.own && r.sid && feat("people") ? `<p class="pplown${r.gone ? " gone" : ""}">${IC.users}<span>${t(r.gone ? "pplGone" : "pplShared")}</span></p>` : ""}
     ${badges.length ? `<div class="badges">${badges.map(b => `<span class="badge-d">${IC[DIET_IC[b]] || ""}${t("p_" + b)}</span>`).join("")}</div>` : ""}
@@ -195,16 +196,16 @@ export function renderDetail(id) {
       <button class="btn pap" id="cook">${IC.pan}${t("startCooking")}</button>
       <div class="row2"><button class="btn ghost" id="toshop">${IC.cart}${t("toShop")}</button>${ST.sousto ? `<button class="btn ghost" id="sousto">${IC.ext}${t("toSousto")}</button>` : ""}</div>
     </div>
-    ${feat("macros") ? `<section class="card nut"><div class="nk"><b>${nf(N.kcal)}</b><span>kcal<br>${t("perServing")}</span></div>
-      <div class="nm3"><span><b>${nf(N.p)} g</b>${t("protein")}</span><span><b>${nf(N.c)} g</b>${t("carbs")}</span><span><b>${nf(N.f)} g</b>${t("fat")}</span></div>
+    ${feat("macros") ? `<section class="card nut"><div class="nbar" aria-hidden="true"><i class="np" style="flex:${N.p * 4}"></i><i class="nc" style="flex:${N.c * 4}"></i><i class="nf" style="flex:${N.f * 9}"></i></div><div class="nk"><b>${nf(N.kcal)}</b><span>kcal<br>${t("perServing")}</span></div>
+      <div class="nm3"><span class="np"><b>${nf(N.p)} g</b>${t("protein")}</span><span class="nc"><b>${nf(N.c)} g</b>${t("carbs")}</span><span class="nf"><b>${nf(N.f)} g</b>${t("fat")}</span></div>
       <div class="nsm">${t("fiber")} ${nf(N.fib, 1)} g · ${t("sugar")} ${nf(N.sug, 1)} g · ${t("salt")} ${nf(N.salt, 1)} g${r.portion ? ` · ${t("portion")} ~${nf(r.portion)} g` : ""}</div>
       <p class="small">${t("nutNote")}</p></section>` : ""}${nutGuess(r)}
-    <section class="ingsec"><div class="sech"><h2>${t("ingredients")}</h2><button class="sech-b" id="adjust2">${IC.edit}${t(r.own ? "editIngs" : "adjustIngs")}</button></div>${cm ? commNote(r, cm, showOrig) : ""}${ingGroups(r).map((grp, gi) => `${gi ? `<h3 class="ingsub">${t("ingsExtra")}</h3>` : ""}<ul class="ings">${grp.map(i => { const g = r.ings[i], l = ingLine(g, k), sub = !g.opt && SUBS[g.f]; return `<li class="${avoid.has(i) ? "avoid" : ""} ${tk.has(i) ? "tk" : ""}"><button data-tk="${i}" aria-pressed="${tk.has(i)}"><span class="ck">${IC.check}</span><span class="nm">${esc(l.label)}${g.opt ? ` <small>(${t("optional")})</small>` : ""}${g.fry ? ` <small>(${t("forFrying")})</small>` : ""}${avoid.has(i) ? ` <small class="av">${t("youAvoid")}</small>` : ""}</span><span class="am">${esc(l.amount)}</span></button>${sub ? `<button class="altb" data-alt="${i}" aria-expanded="false">${t("swap")}</button><p class="alt" id="alt-${i}" hidden><b>${t("noHave")}</b> ${esc(L2(sub))}</p>` : ""}</li>`; }).join("")}</ul>`).join("")}${r.own ? "" : `<p class="inghint">${t("ingsHint")}</p>`}</section>
-    <section class="stepsec"><h2>${t("steps")}</h2><ol class="steps">${r.steps.map((s, i) => `<li><span class="n">${i + 1}</span><p>${esc(stepText(stepOf(r, s, pf.to?.k), getLang(), ST.units))}${s.min ? ` <span class="tbadge">${IC.timer}${fmtTime(s.min)}</span>` : ""}</p></li>`).join("")}</ol></section>
-    ${r.x ? `<section class="tip"><b>${t("tip")}</b><p>${esc(L2(r.x))}</p></section>` : ""}
+    <section class="ingsec"><div class="sech"><h2>${IC.list}${t("ingredients")}</h2><button class="sech-b" id="adjust2">${IC.edit}${t(r.own ? "editIngs" : "adjustIngs")}</button></div>${cm ? commNote(r, cm, showOrig) : ""}${ingGroups(r).map((grp, gi) => `${gi ? `<h3 class="ingsub">${t("ingsExtra")}</h3>` : ""}<ul class="ings">${grp.map(i => { const g = r.ings[i], l = ingLine(g, k), sub = !g.opt && SUBS[g.f]; return `<li class="${avoid.has(i) ? "avoid" : ""} ${tk.has(i) ? "tk" : ""}"><button data-tk="${i}" aria-pressed="${tk.has(i)}"><span class="ck">${IC.check}</span><span class="nm">${esc(l.label)}${g.opt ? ` <small>(${t("optional")})</small>` : ""}${g.fry ? ` <small>(${t("forFrying")})</small>` : ""}${avoid.has(i) ? ` <small class="av">${t("youAvoid")}</small>` : ""}</span><span class="am">${esc(l.amount)}</span></button>${sub ? `<button class="altb" data-alt="${i}" aria-expanded="false">${t("swap")}</button><p class="alt" id="alt-${i}" hidden><b>${t("noHave")}</b> ${esc(L2(sub))}</p>` : ""}</li>`; }).join("")}</ul>`).join("")}${r.own ? "" : `<p class="inghint">${t("ingsHint")}</p>`}</section>
+    <section class="stepsec"><h2>${IC.flame}${t("steps")}</h2><ol class="steps">${r.steps.map((s, i) => `<li><span class="n">${i + 1}</span><p>${esc(stepText(stepOf(r, s, pf.to?.k), getLang(), ST.units))}${s.min ? ` <span class="tbadge">${IC.timer}${fmtTime(s.min)}</span>` : ""}</p></li>`).join("")}</ol></section>
+    ${r.x ? `<section class="tip"><b>${IC.sparkle}${t("tip")}</b><p>${esc(L2(r.x))}</p></section>` : ""}
     ${ST.hot && (r.flags.includes("X") || heatable(r)) ? `<section class="tip hot"><b>${IC.flame}${t("hotTip")}</b><p>${t(r.flags.includes("X") ? "hotMore" : "hotAdd")}</p></section>` : ""}
     ${pphOn() && !r.own && !r.ppl ? pphHTML(r) : ""}
-    <section class="card mine"><h2>${t("yourRating")}</h2><div class="stars" role="radiogroup" aria-label="${t("yourRating")}">${[1, 2, 3, 4, 5].map(v => `<button role="radio" aria-checked="${rt === v}" data-rt="${v}" aria-label="${v}/5" class="${v <= rt ? "on" : ""}">${v <= rt ? IC.starOn : IC.star}</button>`).join("")}</div>
+    <section class="card mine"><h2>${IC.star}${t("yourRating")}</h2><div class="stars" role="radiogroup" aria-label="${t("yourRating")}">${[1, 2, 3, 4, 5].map(v => `<button role="radio" aria-checked="${rt === v}" data-rt="${v}" aria-label="${v}/5" class="${v <= rt ? "on" : ""}">${v <= rt ? IC.starOn : IC.star}</button>`).join("")}</div>
       ${cc ? `<p class="small">${t("cookedTimes", { n: cc })}</p>` : ""}
       <label class="fld"><span>${t("yourNote")}</span><textarea id="note" rows="2" maxlength="800" placeholder="${t("notePh")}">${esc(note)}</textarea></label>
       ${r.own ? `<button class="btn ghost small" id="adjust">${IC.edit}${t("editRecipe")}</button>` : `<button class="btn ghost small" id="adjust">${IC.edit}${t("adjustMine")}</button><p class="small">${t("adjustMineS")}</p>`}</section>
@@ -219,7 +220,7 @@ export function renderDetail(id) {
   if ($("#pph-add")) pphBind(r, re);
   if ($("#rph-open")) $("#rph-open").onclick = () => openGallery(r);
   $("#back").onclick = () => goBack("");
-  $("#fav").onclick = () => { const on = toggleFav(r.id); toast(t(on ? "favAdded" : "favRemoved")); re(); if (on) $("#fav")?.classList.add("pop"); };
+  $("#fav").onclick = () => { const on = toggleFav(r.id); toast(t(on ? "favAdded" : "favRemoved")); re(); if (on) { $("#fav")?.classList.add("pop"); splat($("#fav")); } };
   $("#s-minus").onclick = () => { serv[r.id] = clamp(n - 1, 1, 40); re(); };
   $("#s-plus").onclick = () => { serv[r.id] = clamp(n + 1, 1, 40); re(); };
   $("#comm-tg") && ($("#comm-tg").onclick = () => { if (origView.has(id)) origView.delete(id); else origView.add(id); renderDetail(id); });

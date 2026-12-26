@@ -1,6 +1,7 @@
 // The shopping list. It keeps the recipes (and their servings) and your own items; the rows are worked out
 // from them each time, so the same ingredient from two recipes is one row and changing servings just works.
-import { $, app, esc, uid, IC, t, getLang, S, FOODS, norm, ST, byId, name, pantry, toast, openSheet, closeSheet, L2, nf, feat, go, goBack, AISLE_IC } from "./core.js";
+import { $, app, esc, uid, IC, t, getLang, S, FOODS, norm, ST, byId, name, pantry, toast, openSheet, closeSheet, L2, nf, feat, go, goBack, AISLE_IC, headHTML, emptyPan } from "./core.js";
+import { splat } from "./feel.js";
 import { AISLES } from "./foods.js";
 import { qty } from "./units.js";
 import { grams } from "./recipes.js";
@@ -100,16 +101,17 @@ export function renderShop(navHTML) {
     <span class="nm"><b>${esc(r.label)}</b>${r.from.length ? `<small>${esc(r.from.join(", "))}</small>` : ""}</span><span class="am">${esc(r.amount)}</span>${r.own ? `<button class="icon sm" data-delc="${r.own}" aria-label="${t("del")}">${IC.x}</button>` : ""}</li>`;
   const doneN = rows.filter(r => r.done).length;
   app.innerHTML = `<div class="page shop">
-    <header class="top"><h1>${t("shopTitle")}</h1>${rows.length ? `<button class="icon" id="sh-share" aria-label="${t("share")}">${IC.share}</button>` : ""}</header>
+    ${headHTML(t("shopTitle"), IC.cart, rows.length ? `<button class="icon" id="sh-share" aria-label="${t("share")}">${IC.share}</button>` : "")}
+    ${open.length ? `<div class="sprog" style="--p:${open.filter(r => r.done).length / open.length}"><i></i><span>${t("shopProg", { n: open.filter(r => r.done).length, m: open.length })}</span></div>` : ""}
     ${d.rs.length ? `<div class="srec">${d.rs.map(x => { const r = byId(x.id); return r ? `<div class="srch"><a href="#/r/${esc(r.id)}">${esc(name(r))}</a><div class="step sm"><button data-sv="${esc(r.id)}" data-d="-1" aria-label="−">${IC.minus}</button><span>${nf(x.serv, 1)} <small>${t("servShort")}</small></span><button data-sv="${esc(r.id)}" data-d="1" aria-label="+">${IC.plus}</button></div><button class="icon sm" data-rmr="${esc(r.id)}" aria-label="${t("remove")}">${IC.x}</button></div>` : ""; }).join("")}</div>` : ""}
     <div class="addrow"><input id="sh-in" type="text" maxlength="120" placeholder="${t("shopAddPh")}" aria-label="${t("shopAddPh")}" enterkeyhint="done"><button class="btn small" id="sh-add">${IC.plus}<span class="sr">${t("add")}</span></button></div>
-    ${!rows.length ? `<div class="empty">${IC.cart}<b>${t("shopEmptyT")}</b><p>${t("shopEmptyS")}</p><a class="btn small" href="#/">${t("browse")}</a></div>` : ""}
+    ${!rows.length ? `<div class="empty">${emptyPan(IC.cart)}<b>${t("shopEmptyT")}</b><p>${t("shopEmptyS")}</p><a class="btn small" href="#/">${t("browse")}</a></div>` : ""}
     ${groups.map(([a, g]) => `<section class="sgrp"><h2>${IC[AISLE_IC[a]] || ""}${t("aisle_" + a)}</h2><ul>${g.map(rowHTML).join("")}</ul></section>`).join("")}
     ${have.length ? `<section class="sgrp have"><button class="hhead" id="sh-have" aria-expanded="${haveOpen}"><span>${t("shopHave")} <small>(${have.length})</small></span>${IC.down}</button><p class="small">${t("shopHaveS")}</p>${haveOpen ? `<ul>${have.map(rowHTML).join("")}</ul>` : ""}</section>` : ""}
     ${rows.length ? `<div class="sacts">${doneN ? `<button class="btn ghost small" id="sh-clr">${t("shopClearDone")} (${doneN})</button>` : ""}<button class="btn ghost small" id="sh-wipe">${t("shopWipe")}</button></div>` : ""}
   </div>${navHTML("shop")}`;
   const rer = () => renderShop(navHTML);
-  app.querySelectorAll("[data-chk]").forEach(b => b.onclick = () => { const s = shopData(); if (s.checked[b.dataset.chk]) delete s.checked[b.dataset.chk]; else s.checked[b.dataset.chk] = 1; save(s); rer(); });
+  app.querySelectorAll("[data-chk]").forEach(b => b.onclick = () => { const s = shopData(); if (s.checked[b.dataset.chk]) delete s.checked[b.dataset.chk]; else s.checked[b.dataset.chk] = 1; save(s); rer(); if (s.checked[b.dataset.chk]) splat([...app.querySelectorAll("[data-chk]")].find(x => x.dataset.chk === b.dataset.chk)); });
   app.querySelectorAll("[data-delc]").forEach(b => b.onclick = () => { const s = shopData(); s.items = s.items.filter(i => i.id !== b.dataset.delc); delete s.checked["c:" + b.dataset.delc]; save(s); rer(); });
   app.querySelectorAll("[data-sv]").forEach(b => b.onclick = () => { const s = shopData(), x = s.rs.find(r => r.id === b.dataset.sv); if (!x) return; x.serv = Math.max(1, Math.min(40, x.serv + +b.dataset.d)); save(s); rer(); });
   app.querySelectorAll("[data-rmr]").forEach(b => b.onclick = () => { const s = shopData(), prev = JSON.parse(JSON.stringify(s)); s.rs = s.rs.filter(r => r.id !== b.dataset.rmr); save(s); rer(); toast(t("shopRemoved"), () => { save(prev); rer(); }); });
@@ -178,7 +180,7 @@ export async function renderListImport(code) {
     if (o && o.panev === "list" && Array.isArray(o.rows)) rows = o.rows.filter(x => Array.isArray(x) && typeof x[0] === "string" && x[0].trim()).slice(0, 150).map(x => [x[0].slice(0, 80), String(x[1] ?? "").slice(0, 30)]);
   } catch (_) {}
   if (!rows?.length) {
-    app.innerHTML = `<div class="page"><header class="top"><button class="icon" id="back" aria-label="${t("back")}">${IC.back}</button></header><div class="empty">${IC.cart}<b>${t("listBad")}</b><a class="btn small" href="#/shop">${t("nav_shop")}</a></div></div>`;
+    app.innerHTML = `<div class="page"><header class="top"><button class="icon" id="back" aria-label="${t("back")}">${IC.back}</button></header><div class="empty">${emptyPan(IC.cart)}<b>${t("listBad")}</b><a class="btn small" href="#/shop">${t("nav_shop")}</a></div></div>`;
     $("#back").onclick = () => goBack(""); return;
   }
   app.innerHTML = `<div class="page imp"><header class="top"><button class="icon" id="back" aria-label="${t("back")}">${IC.back}</button><span class="sp"></span></header>

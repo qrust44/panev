@@ -2,7 +2,7 @@
 import { applyCommunity, syncCommunity } from "./community.js";
 import {
   $, app, esc, IC, t, getLang, setLang, S, FOODS, ST, saveST, reloadST, resetST, VERSION, openSheet, closeSheet, toast, go, render, L2,
-  creditsHTML, verHTML, bindSupport, LOOKS, applyLook, avoidCovered, foodInDiet, allRecipes, fitsMe, standalone, installBlock, bindInstall, stopGuide, onSheetClose, AVOID, CUISINES, download, clamp, sheetEl, feat, PLAN_HOURS
+  creditsHTML, verHTML, bindSupport, LOOKS, applyLook, avoidCovered, foodInDiet, allRecipes, fitsMe, standalone, installBlock, bindInstall, stopGuide, onSheetClose, AVOID, CUISINES, download, clamp, sheetEl, feat, PLAN_HOURS, headHTML, DIET_IC, AVOID_IC, CUISINE_IC, GOAL_IC, SKILL_IC
 } from "./core.js";
 import { canSpeak, canListen, hasVoice, speak } from "./voice.js";
 import { DIETS } from "./foods.js";
@@ -13,14 +13,15 @@ import { pushWhy, pushLive, pushOn, pushOff, syncTimers } from "./push.js";
 
 /* ---------- preference panels: each edits the object it's given ---------- */
 export const GOALS = ["quick", "protein", "light", "veggie", "budget", "mealprep", "kids"];
+const DIET_OI = { ...DIET_IC, omni: "plate", flexi: "salad" };
 export const PANELS = {
   diet: {
-    html: p => `<div class="opts" role="radiogroup">${DIETS.map(d => `<button class="opt" role="radio" aria-checked="${p.diet === d}" data-diet="${d}"><b>${t("diet_" + d)}</b><small>${t("diet_" + d + "_d")}</small><i class="tick"></i></button>`).join("")}</div>`,
+    html: p => `<div class="opts" role="radiogroup">${DIETS.map(d => `<button class="opt" role="radio" aria-checked="${p.diet === d}" data-diet="${d}"><i class="oi">${IC[DIET_OI[d]]}</i><b>${t("diet_" + d)}</b><small>${t("diet_" + d + "_d")}</small><i class="tick"></i></button>`).join("")}</div>`,
     bind: (root, p, redraw) => root.querySelectorAll("[data-diet]").forEach(b => b.onclick = () => { p.diet = b.dataset.diet; root.querySelectorAll("[data-diet]").forEach(x => x.setAttribute("aria-checked", x === b)); redraw?.(); })
   },
   avoid: {
     html: p => { const cov = Object.keys(AVOID).filter(a => avoidCovered(a, p.diet));
-      return `<div class="pills">${Object.keys(AVOID).filter(a => !cov.includes(a)).map(a => `<button class="pill" data-av="${a}" aria-pressed="${p.avoid.includes(a)}">${t("av_" + a)}</button>`).join("")}</div>
+      return `<div class="otiles">${Object.keys(AVOID).filter(a => !cov.includes(a)).map(a => `<button class="otile" data-av="${a}" aria-pressed="${p.avoid.includes(a)}">${IC[AVOID_IC[a]]}${t("av_" + a)}</button>`).join("")}</div>
       ${cov.length ? `<p class="small">${t("avCovered", { d: t("diet_" + p.diet).toLowerCase(), list: cov.map(a => (t("avA_" + a) === "avA_" + a ? t("av_" + a) : t("avA_" + a)).toLowerCase()).join(", ") })}</p>` : ""}
       <div class="fgrp"><h3>${t("avoidFoodsT")}</h3><div class="pills" id="avf">${p.avoidFoods.map(f => FOODS[f] && foodInDiet(FOODS[f], p.diet) ? `<button class="pill on" data-rmav="${f}" aria-label="${t("remove")}">${esc(L2([FOODS[f].cs, FOODS[f].en]))} ${IC.x}</button>` : "").join("")}</div>
       <div class="fpick"><label class="search sm">${IC.search}<input id="av-add" type="search" placeholder="${t("avoidFoodsPh")}" autocomplete="off"></label><div class="sugg" id="av-add-s"></div></div></div>`; },
@@ -33,12 +34,12 @@ export const PANELS = {
   },
   cuisines: {
     html: p => { const st = { ...ST, ...p }, n = {}; for (const r of allRecipes()) if (fitsMe(r, st)) n[r.c] = (n[r.c] || 0) + 1;
-      return `<div class="pills">${CUISINES.filter(c => c !== "int" && (n[c] || p.cuisines.includes(c))).map(c => `<button class="pill" data-cu="${c}" aria-pressed="${p.cuisines.includes(c)}">${t("c_" + c)} <small>${n[c] || 0}</small></button>`).join("")}</div><p class="small">${t("cuisinesNote")}</p>`; },
+      return `<div class="otiles">${CUISINES.filter(c => c !== "int" && (n[c] || p.cuisines.includes(c))).map(c => `<button class="otile" data-cu="${c}" aria-pressed="${p.cuisines.includes(c)}">${IC[CUISINE_IC[c]]}${t("c_" + c)} <small>${n[c] || 0}</small></button>`).join("")}</div><p class="small">${t("cuisinesNote")}</p>`; },
     bind: (root, p) => root.querySelectorAll("[data-cu]").forEach(b => b.onclick = () => { const c = b.dataset.cu, i = p.cuisines.indexOf(c); if (i >= 0) p.cuisines.splice(i, 1); else p.cuisines.push(c); b.setAttribute("aria-pressed", i < 0); })
   },
   kitchen: {
-    html: p => `<div class="fld"><span>${t("kTime")}</span><div class="seg wide" role="group">${[20, 40, 0].map(v => `<button data-mt="${v}" aria-pressed="${p.maxTime === v}">${v ? t("upTo", { n: v }) : t("kTimeAny")}</button>`).join("")}</div></div>
-      <div class="fld"><span>${t("kSkill")}</span><div class="opts" role="radiogroup">${[1, 2, 3].map(v => `<button class="opt" role="radio" aria-checked="${p.skill === v}" data-sk="${v}"><b>${t("skill_" + v)}</b><small>${t("skill_" + v + "_d")}</small><i class="tick"></i></button>`).join("")}</div></div>
+    html: p => `<div class="fld"><span>${t("kTime")}</span><div class="otiles" role="group">${[20, 40, 0].map(v => `<button class="otile" data-mt="${v}" aria-pressed="${p.maxTime === v}">${IC[v === 20 ? "timer" : v ? "clock" : "sun"]}${v ? t("upTo", { n: v }) : t("kTimeAny")}</button>`).join("")}</div></div>
+      <div class="fld"><span>${t("kSkill")}</span><div class="opts" role="radiogroup">${[1, 2, 3].map(v => `<button class="opt" role="radio" aria-checked="${p.skill === v}" data-sk="${v}"><i class="oi">${IC[SKILL_IC[v]]}</i><b>${t("skill_" + v)}</b><small>${t("skill_" + v + "_d")}</small><i class="tick"></i></button>`).join("")}</div></div>
       <div class="fld"><span>${t("kServ")}</span><div class="servrow plain"><span>${IC.users}${t("kServS")}</span><div class="step"><button data-sd="-1" aria-label="${t("fewer")}">${IC.minus}</button><output id="ks">${p.serv}</output><button data-sd="1" aria-label="${t("moreServ")}">${IC.plus}</button></div></div></div>`,
     bind: (root, p) => {
       root.querySelectorAll("[data-mt]").forEach(b => b.onclick = () => { p.maxTime = +b.dataset.mt; root.querySelectorAll("[data-mt]").forEach(x => x.setAttribute("aria-pressed", x === b)); });
@@ -48,7 +49,7 @@ export const PANELS = {
   },
   goals: {
     // At the very end, quietly: "I like it hot". Not in onboarding, not a goal, just for those who look.
-    html: p => `<div class="opts">${GOALS.filter(g => !(g === "veggie" && p.diet === "carni") || p.goals.includes(g)).map(g => `<button class="opt" role="checkbox" aria-checked="${p.goals.includes(g)}" data-go="${g}"><b>${t("goal_" + g)}</b><small>${t("goal_" + g + "_d")}</small><i class="tick sq"></i></button>`).join("")}</div>
+    html: p => `<div class="opts">${GOALS.filter(g => !(g === "veggie" && p.diet === "carni") || p.goals.includes(g)).map(g => `<button class="opt" role="checkbox" aria-checked="${p.goals.includes(g)}" data-go="${g}"><i class="oi">${IC[GOAL_IC[g]]}</i><b>${t("goal_" + g)}</b><small>${t("goal_" + g + "_d")}</small><i class="tick sq"></i></button>`).join("")}</div>
       <div class="tglrow hot"><span>${IC.flame}<span><b>${t("hotT")}</b><small>${t("hotS")}</small></span></span><button class="tgl" data-hot role="switch" aria-checked="${!!p.hot}" aria-label="${t("hotT")}"><i></i></button></div>`,
     bind: (root, p, redraw) => {
       root.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { const g = b.dataset.go, i = p.goals.indexOf(g); if (i >= 0) p.goals.splice(i, 1); else p.goals.push(g); b.setAttribute("aria-checked", i < 0); });
@@ -107,7 +108,7 @@ function planSection() {
     <details class="how"><summary>${t("pushHowT")}</summary><p class="small">${t("pushHow")}</p></details></section>`;
 }
 function subPage(sub) {
-  const head = title => `<header class="top sub"><a class="icon" href="#/settings" aria-label="${t("back")}">${IC.back}</a><h1>${title}</h1></header>`;
+  const head = title => headHTML(title, IC[{ look: "globe", feats: "sliders", comm: "users", data: "note" }[sub]], "", `<a class="icon" href="#/settings" aria-label="${t("back")}">${IC.back}</a>`);
   if (sub === "look") return head(t("lookPageT")) + `
     <section class="setgrp"><h2>${t("language")}</h2><div class="seg wide" role="group" aria-label="${t("language")}"><button data-l="en" aria-pressed="${getLang() === "en"}">English</button><button data-l="cs" aria-pressed="${getLang() === "cs"}">Čeština</button></div></section>
     <section class="setgrp"><h2>${t("units")}</h2><div class="seg wide" role="group" aria-label="${t("units")}">${["metric", "uk", "us"].map(u => `<button data-un="${u}" aria-pressed="${ST.units === u}">${t("u_" + u)}</button>`).join("")}</div><p class="small">${t("u_" + ST.units + "_d")}</p></section>
@@ -133,7 +134,7 @@ export function renderSettings(nav, sub) {
   const page = SUBS.includes(sub) ? sub : "";
   const row = (id, ic, title, val, href) => `<${href ? `a href="${href}"` : "button"} class="srow2" id="${id}">${ic}<span><b>${title}</b>${val ? `<small>${esc(val)}</small>` : ""}</span>${IC.right}</${href ? "a" : "button"}>`;
   const nOn = FEAT_ROWS.flatMap(([f, , s]) => [f, ...(s || [])]), on = nOn.filter(f => ST.feat[f]).length;
-  app.innerHTML = `<div class="page settings${page ? " subpage" : ""}">${page ? subPage(page) : `<header class="top"><h1>${t("nav_settings")}</h1></header>
+  app.innerHTML = `<div class="page settings${page ? " subpage" : ""}">${page ? subPage(page) : `${headHTML(t("nav_settings"), IC.gear)}
     <section class="setgrp"><h2>${t("prefsT")}</h2><p class="small">${t("prefsS")}</p>
       ${["diet", "avoid", "cuisines", "kitchen", "goals"].map(k => row("pf-" + k, IC[{ diet: "leaf", avoid: "x", cuisines: "globe", kitchen: "clock", goals: "sparkle" }[k]], t("pref_" + k), prefSummary(k))).join("")}
       ${row("pantry", IC.home, t("pantryT"), t("pantryN", { n: (S.get("pantry", null) ?? []).length || 0 }))}</section>

@@ -45,6 +45,22 @@ export function initFeel() {
   return mark;
 }
 
+// A little oil spits out of what you just did (a favourite, something in the basket, a finished dish):
+// paprika and yolk drops that fly off and disappear. Nothing with reduced motion.
+export function splat(el, n = 8) {
+  if (!el || calm() || !el.animate) return;
+  const b = el.getBoundingClientRect(); if (!b.width) return;
+  const box = document.createElement("div"); box.className = "splat"; box.setAttribute("aria-hidden", "true");
+  box.style.left = b.left + b.width / 2 + "px"; box.style.top = b.top + b.height / 2 + "px";
+  const far = Math.min(150, 26 + b.width * .45);
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement("i"), a = (i + Math.random() * .7) / n * Math.PI * 2, r = far * (.75 + Math.random() * .6), s = 5 + Math.random() * 6;
+    d.style.width = d.style.height = s + "px"; d.className = "c" + i % 3; box.append(d);
+    d.animate([{ transform: "translate(-50%,-50%) scale(.4)", opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r - 10}px) scale(1)`, opacity: 1, offset: .6 }, { transform: `translate(${Math.cos(a) * r * 1.1}px,${Math.sin(a) * r + 14}px) scale(0)`, opacity: 0 }], { duration: 560 + Math.random() * 200, easing: "cubic-bezier(.15,.7,.4,1)", fill: "forwards" });
+  }
+  document.body.append(box); setTimeout(() => box.remove(), 800);
+}
+
 // Screens: new ones slide in, and back brings you to where you were in the list.
 const pos = new Map(), stack = [];
 export function beforeScreen(hash, changed) {

@@ -1,6 +1,6 @@
 // What's in season now (Czech fields, gardens and forests, plus winter citrus), and recipes that use it.
 // A row on Home, switched off in Settings → Features. Months are 1–12.
-import { esc, t, FOODS, L2, getLang } from "./core.js";
+import { IC, esc, t, FOODS, L2, getLang } from "./core.js";
 
 const W = ["cabbage", "red_cabbage", "sauerkraut", "kale", "brussels_sprouts", "celeriac", "parsley_root", "beetroot", "carrot", "leek", "apple", "orange"];
 export const SEASON = {
@@ -31,5 +31,5 @@ export function seasonHTML(list, card) {
   for (const { s } of top) for (const f of s) count[f] = (count[f] || 0) + 1;
   const names = Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([f]) => L2([FOODS[f].cs, FOODS[f].en]).toLowerCase());
   const mo = new Date().toLocaleDateString(getLang() === "cs" ? "cs-CZ" : "en-GB", { month: "long" }), month = mo.charAt(0).toUpperCase() + mo.slice(1);
-  return `<section class="rowsec season"><h2>${t("secSeason")}</h2><p class="small">${esc(t("seasonNow", { m: month, list: names.join(", ") }))}</p><div class="hscroll">${top.map(x => card(x.r)).join("")}</div></section>`;
+  return `<section class="rowsec season"><h2>${IC.leaf}${t("secSeason")}</h2><p class="small">${esc(t("seasonNow", { m: month, list: names.join(", ") }))}</p><div class="hscroll">${top.map(x => card(x.r)).join("")}</div></section>`;
 }
