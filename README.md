@@ -323,7 +323,7 @@ Režim vaření je vždycky Litina se žlutou minutkou.
 
 **Zakládání** (`js/onboard.js`): první obrazovka je Litina a plynule navazuje na úvodní animaci. Všechny další kroky mají stejnou stavbu: papriková hlava s pánví a postupem, pod ní volby na jednom podkladu, dole jedno velké tlačítko.
 
-Tvary jsou **oblé jako pánev a vejce** (do 1.21.0 ostré rohy a tenké linky): karty 18–24 px, tlačítka 16 px, štítky a kroužky úplně kulaté. Čísla receptů jako v kuchařce, čísla kroků v barevných kroužcích, jediné písmo Fraunces na všechno (nadpisy, text, tlačítka, čísla), s malými písmeny jako v knize a množství se stejně širokými číslicemi (`tabular-nums`). Žádné drobné verzálky ani strojopis. Písmo je v `fonts/`. Proměnná `--mono` v `app.css` zůstala jen jako název role (čísla a množství) a ukazuje taky na Fraunces. Záměrně jiný jazyk než Sousto, aby obě aplikace nevypadaly jako ze stejné dílny.
+Tvary jsou **oblé jako pánev a vejce** (do 1.21.0 ostré rohy a tenké linky): karty 18–24 px, tlačítka 16 px, štítky a kroužky úplně kulaté. Čísla receptů jako v kuchařce, čísla kroků v kroužcích jedné barvy (Paprika, stejně v receptu, v editoru i při vaření; barvy se u nich nestřídají, protože by nic neznamenaly), jediné písmo Fraunces na všechno (nadpisy, text, tlačítka, čísla), s malými písmeny jako v knize a množství se stejně širokými číslicemi (`tabular-nums`). Žádné drobné verzálky ani strojopis. Písmo je v `fonts/`. Proměnná `--mono` v `app.css` zůstala jen jako název role (čísla a množství) a ukazuje taky na Fraunces. Záměrně jiný jazyk než Sousto, aby obě aplikace nevypadaly jako ze stejné dílny.
 
 Žádná zelená. Tón: kamarád v kuchyni.
 

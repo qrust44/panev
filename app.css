@@ -1069,10 +1069,8 @@ body.feel .page.enter .nbar{animation:grow .7s cubic-bezier(.2,.8,.2,1) both .15
 .ingsub{font-style:normal;font-weight:600}
 .steps{gap:18px;margin-top:14px}
 .steps li{grid-template-columns:36px 1fr;gap:12px}
-.steps .n,.edsteps .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#1F1A17;color:#fff;font:600 17px/1 var(--serif)}
-.steps li:nth-child(3n+1) .n{background:#E4572E;color:#1F1A17}.steps li:nth-child(3n+2) .n{background:#FFC23A;color:#1F1A17}
-[data-theme=dark] .steps li:nth-child(3n) .n{background:#fff;color:#1F1A17}
-.edsteps .n{margin-top:6px;color:#fff}[data-theme=dark] .edsteps .n{background:#FFC23A;color:#1F1A17}
+.steps .n,.edsteps .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#E4572E;color:#1F1A17;font:600 17px/1 var(--serif)}
+.edsteps .n{margin-top:6px}
 .tbadge{border-radius:999px;padding:2px 9px 2px 7px}
 .detail section.tip,.tip{border-left:0;background:var(--yolk);color:#1F1A17;font-style:normal;border-radius:24px;padding:14px 16px}
 .detail section.tip.hot{background:#E4572E}
