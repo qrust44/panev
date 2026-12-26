@@ -9,7 +9,7 @@ import { PHOTOS } from "../data/photos.js";
 import { MORE_IC, PAN, CUISINE_IC, AVOID_IC, GOAL_IC, SKILL_IC } from "./art.js";
 export { PAN, CUISINE_IC, AVOID_IC, GOAL_IC, SKILL_IC };
 
-export const VERSION = "2.0.2";
+export const VERSION = "2.0.3";
 export const $ = s => document.querySelector(s);
 export const app = $("#app");
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -353,15 +353,26 @@ export function goBack(fallback = "") { if (trail.length > 1) history.back(); el
 export const route = () => (location.hash.replace(/^#\/?/, "") || "").split("/");
 
 /* ---------- toast ---------- */
-let toastT = 0;
+let toastT = 0, toastAt = 0;
 export function toast(msg, undo, label) {
   let el = $(".toast");
   if (!el) { el = document.createElement("div"); el.className = "toast"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+  const shown = el.classList.contains("on"); toastAt = performance.now();
   el.className = "toast" + (undo ? "" : " solo") + (sheetEl ? " up" : "") + (document.querySelector(".nav") && !sheetEl ? " nav" : "");
   el.innerHTML = `<span>${esc(msg)}</span>${undo ? `<button type="button">${esc(label || t("undo"))}</button>` : ""}`;
   if (undo) { let used = false; el.querySelector("button").onclick = () => { if (used) return; used = true; undo(); el.classList.remove("on"); }; }
+  // A new one starts from its own edge, not from where the last one was hidden.
+  if (!shown) { el.style.transition = "none"; void el.offsetWidth; el.style.transition = ""; }
   requestAnimationFrame(() => el.classList.add("on"));
   clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 4000);
+}
+
+// When a window opens: a message that came with it, or one with Undo, moves above it. An older plain one goes away,
+// and a hidden one stays hidden (it used to fly across the screen with its old text).
+function toastForSheet() {
+  const el = $(".toast"); if (!el) return;
+  const fresh = performance.now() - toastAt < 100, undo = !!el.querySelector("button");
+  if (fresh || (undo && el.classList.contains("on"))) el.classList.add("up"); else { clearTimeout(toastT); el.classList.remove("on"); }
 }
 
 /* ---------- sheets ---------- */
@@ -376,7 +387,7 @@ export function openSheet(title, body, foot = "", cls = "") {
   // A sheet on its way out takes no more taps, however fast they come.
   const me = sheetEl; me.addEventListener("click", e => { if (sheetEl !== me) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   document.body.append(scrimEl, sheetEl);
-  $(".toast")?.classList.add("up");
+  toastForSheet();
   scrimEl.onclick = () => closeSheet();
   sheetEl.querySelector("[data-close]").onclick = () => closeSheet();
   requestAnimationFrame(() => { scrimEl?.classList.add("on"); sheetEl?.classList.add("on"); });
@@ -388,7 +399,7 @@ export function closeSheet(silent) {
   if (!sheetEl) return;
   const s = sheetEl, c = scrimEl; sheetEl = scrimEl = null;
   s.inert = true; s.style.pointerEvents = c.style.pointerEvents = "none";
-  $(".toast")?.classList.remove("up");
+  $(".toast.on")?.classList.remove("up");
   s.classList.remove("on"); c.classList.remove("on");
   setTimeout(() => { s.remove(); c.remove(); }, 300);
   if (!silent && history.state?.sheet) history.back();

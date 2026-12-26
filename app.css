@@ -250,9 +250,9 @@ textarea{resize:vertical}
 .mrow{display:flex;align-items:center;gap:12px;border:0;background:none;padding:14px 2px;border-bottom:1px solid var(--line);text-align:left;font-size:17px}
 .mrow svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:square}
 .mrow.danger{color:var(--markt)}
-.toast{position:fixed;left:16px;right:16px;margin:0 auto;width:max-content;bottom:calc(var(--safe-b) + 18px);transform:translateY(160%);background:var(--litina);color:var(--mouka);padding:6px 6px 6px 16px;display:flex;gap:10px;align-items:center;z-index:40;transition:transform .3s;max-width:min(520px,calc(100% - 32px));font-size:16px}
+.toast{position:fixed;left:16px;right:16px;margin:0 auto;width:max-content;bottom:calc(var(--safe-b) + 18px);transform:translateY(160%);background:var(--litina);color:var(--mouka);padding:6px 6px 6px 16px;display:flex;gap:10px;align-items:center;z-index:40;visibility:hidden;transition:transform .3s,visibility 0s .3s;max-width:min(520px,calc(100% - 32px));font-size:16px}
 .toast.nav{bottom:calc(var(--safe-b) + 80px)}
-.toast.on{transform:none}
+.toast.on{transform:none;visibility:visible;transition:transform .3s}
 .toast span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .toast button{background:var(--pap);color:var(--litina);border:0;font:600 15px var(--mono);padding:0 12px;min-height:40px;flex:none}
 .toast.solo{padding:14px 18px}

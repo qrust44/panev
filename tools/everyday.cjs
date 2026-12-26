@@ -23,6 +23,23 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if
   await p.click('.nav a[href="#/mine"]'); await p.waitForTimeout(300);
   ok(await p.evaluate(() => location.hash) === "#/mine", "from a recipe, the bar goes straight to My recipes");
 
+  /* an old message never shows up again when a window opens (the support window used to flash the last "Saved") */
+  {
+    const seen = async (wait, undo, open) => { await p.goto(BASE + "#/settings"); await p.waitForTimeout(400);
+      return p.evaluate(async ([wait, undo, open]) => {
+        const m = await import("/js/core.js"), z = ms => new Promise(r => setTimeout(r, ms));
+        m.toast("Uloženo", undo ? () => {} : null); await z(wait);
+        if (open) document.querySelector("[data-support]").click();
+        const from = performance.now(); let hits = 0;
+        while (performance.now() - from < 700) { await new Promise(requestAnimationFrame); const e = document.querySelector(".toast"), b = e.getBoundingClientRect();
+          if (performance.now() - from > (wait > 4000 ? 0 : 400) && getComputedStyle(e).visibility === "visible" && b.bottom > 0 && b.top < innerHeight) hits++; }
+        if (open) { m.closeSheet(); await z(400); } return hits; }, [wait, undo, open]); };
+    ok(await seen(600, false, false) > 0, "a message shows");
+    ok(await seen(4500, false, true) === 0, "a message that has gone stays gone when the support window opens");
+    ok(await seen(600, false, true) === 0, "a plain message still on screen leaves when a window opens");
+    ok(await seen(600, true, true) > 0, "a message with Undo stays, above the window");
+  }
+
   /* a second tap on Recipes clears search and filters */
   await p.goto(BASE + "#/"); await p.waitForTimeout(300);
   await p.fill("#q", "polévka"); await p.waitForTimeout(500);
