@@ -38,6 +38,13 @@ for t in subprocess.run(["git", "ls-files"], capture_output=True, text=True).std
     except (OSError, UnicodeDecodeError): continue
     if any(a != allowed for a in re.findall(r"\b(bc1[ac-hj-np-z02-9]{25,87})\b", txt)): bad(f"{t}: jiná Bitcoin adresa než ta z CLAUDE.md")
 
+# Tests must not write to the live community server (tools/nolive.cjs); people.cjs is the one that may.
+import glob
+for t in glob.glob("tools/*.cjs"):
+    if os.path.basename(t) in ("people.cjs", "nolive.cjs"): continue
+    for l in read(t).splitlines():
+        if ".newContext(" in l and "noLive(" not in l: bad(f"{t}: newContext bez noLive (test by zapisoval na živý server)")
+
 if P:
     print(f"{len(P)} problém(y):"); [print(" -", p) for p in P]; sys.exit(1)
 print(f"Vše v pořádku: verze {vj['version']}, stav {vj['state']}.")

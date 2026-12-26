@@ -6,10 +6,10 @@ import { FOODS, norm, DIET_KINDS, dietAllowsFood } from "./foods.js";
 import { LIB, LIB_BY_ID, prep } from "./recipes.js";
 import * as S from "./store.js";
 import { PHOTOS } from "../data/photos.js";
-import { MORE_IC, PAN, CUISINE_IC, AVOID_IC, GOAL_IC, SKILL_IC } from "./art.js";
-export { PAN, CUISINE_IC, AVOID_IC, GOAL_IC, SKILL_IC };
+import { MORE_IC, PAN, ART, COURSE_ART, stepTool, CUISINE_IC, AVOID_IC, GOAL_IC, SKILL_IC } from "./art.js";
+export { PAN, ART, COURSE_ART, stepTool, CUISINE_IC, AVOID_IC, GOAL_IC, SKILL_IC };
 
-export const VERSION = "2.0.3";
+export const VERSION = "2.1.0";
 export const $ = s => document.querySelector(s);
 export const app = $("#app");
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -312,8 +312,8 @@ export function libPhotos(r) {
 export const photoTurn = (id, n) => n > 1 ? (todayNum() + hash(id)) % n : 0;
 export function libPhoto(r) { const all = libPhotos(r); return all.length ? all[photoTurn(r.id, all.length)] : null; }
 // The coloured head of every main screen: title, buttons, and the pan with that screen's pictogram in the yolk.
-export const headHTML = (title, ic, acts = "", back = "") => `<div class="hhero tab${back ? " sub" : ""}"><header class="top">${back}<h1>${title}</h1>${acts}</header>${PAN(ic)}</div>`;
-export const emptyPan = ic => PAN(ic, "inempty");
+export const headHTML = (title, ic, acts = "", back = "", kind = "pan") => `<div class="hhero tab${back ? " sub" : ""}"><header class="top">${back}<h1>${title}</h1>${acts}</header>${ART(kind, ic)}</div>`;
+export const emptyPan = (ic, kind = "pan") => ART(kind, ic, "inempty");
 export function tile(r, cls = "") {
   const lp = cls !== "hero" ? libPhoto(r) : null;
   if (lp) return `<span class="tile ph ${cls}" aria-hidden="true"><img src="${lp.thumb}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('noimg')"></span>`;
@@ -344,12 +344,33 @@ export const render = () => renderFn();
 export function go(path, replace) {
   const h = "#/" + path.replace(/^#?\/?/, "");
   if (location.hash === h || (h === "#/" && !location.hash)) return render();
-  if (replace) { history.replaceState(history.state, "", h); render(); } else location.hash = h;
+  if (replace) { history.replaceState(history.state, "", h); trail[trail.length - 1] = { h, tab: tabFor(h, TAB.cur) }; TAB.cur = trail.at(-1).tab; render(); } else location.hash = h;
+}
+// The five tabs of the bottom bar. A recipe or the editor belongs to the tab it was opened from. Each tab remembers
+// where you left it (screen and scroll), so coming back from another tab lands there; the bar itself is in home.js.
+export const TAB = { cur: "home", root: { home: "#/", mine: "#/mine", plan: "#/plan", shop: "#/shop", settings: "#/settings" } };
+const tabFor = (h, cur) => { const v = h.replace(/^#\/?/, "").split("/")[0]; return v in TAB.root ? v : ["r", "edit", "cook", "import", "list"].includes(v) ? cur : "home"; };
+const left = {};
+let jump = null;
+export const takeJump = () => { const j = jump; jump = null; return j; };
+export function goTab(k) {
+  const m = left[k], r = m && /^#\/r\/(.+)$/.exec(m.h);
+  let ok = !!m; if (r) { try { ok = !!byId(decodeURIComponent(r[1])); } catch (_) { ok = false; } }
+  jump = { k, y: ok ? m.y : 0 };
+  location.hash = ok ? m.h : TAB.root[k];
 }
 // Where we've been, so "back" never leaves the app: a link opened from outside goes back to Home.
-const trail = [location.hash || "#/"];
-addEventListener("hashchange", () => { const h = location.hash || "#/"; if (trail.at(-2) === h) trail.pop(); else if (trail.at(-1) !== h) trail.push(h); });
-export function goBack(fallback = "") { if (trail.length > 1) history.back(); else go(fallback, true); }
+const trail = [{ h: location.hash || "#/", tab: tabFor(location.hash || "#/", "home") }];
+TAB.cur = trail[0].tab;
+addEventListener("hashchange", () => {
+  const h = location.hash || "#/", was = trail.at(-1);
+  if (!jump && trail.at(-2)?.h === h) trail.pop(); else if (was.h !== h) trail.push({ h, tab: jump ? jump.k : tabFor(h, was.tab) });
+  TAB.cur = trail.at(-1).tab;
+  // Leaving a tab: a one-off page (cooking, something shared) isn't worth coming back to, its tab starts from the top.
+  if (TAB.cur !== was.tab) left[was.tab] = /^#\/(cook|import|list)\b/.test(was.h) ? null : { h: was.h.replace("/settings/prefs", "/settings"), y: scrollY };
+});
+// Back stays in its tab: after a trip to another one it goes to the start of this tab, not over there.
+export function goBack(fallback = "") { const p = trail.at(-2); if (p && p.tab === TAB.cur) history.back(); else go(p ? TAB.root[TAB.cur] : fallback, true); }
 export const route = () => (location.hash.replace(/^#\/?/, "") || "").split("/");
 
 /* ---------- toast ---------- */

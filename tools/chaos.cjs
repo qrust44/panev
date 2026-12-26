@@ -5,6 +5,7 @@
 // or "[object Object]" on screen. Every request to another site is answered offline-style, so nothing leaves.
 // Run with the app served on 8765: node tools/chaos.cjs [steps per run, default 300] [seed]
 const { chromium } = require("playwright");
+const noLive = async c => require("./nolive.cjs")(await c);
 const STEPS = +process.argv[2] || 300, SEED0 = +process.argv[3] || 1;
 const BASE = "http://localhost:8765/";
 const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1";
@@ -22,7 +23,7 @@ function rng(seed) { let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1
 
 async function run(b, cfg, seed) {
   const R = rng(seed), pick = a => a[Math.floor(R() * a.length)];
-  const c = await b.newContext({ viewport: cfg.vp, isMobile: cfg.mobile, hasTouch: cfg.mobile, locale: cfg.locale, colorScheme: cfg.dark ? "dark" : "light", userAgent: cfg.mobile ? UA : undefined, reducedMotion: "reduce", serviceWorkers: "block" });
+  const c = await noLive(b.newContext({ viewport: cfg.vp, isMobile: cfg.mobile, hasTouch: cfg.mobile, locale: cfg.locale, colorScheme: cfg.dark ? "dark" : "light", userAgent: cfg.mobile ? UA : undefined, reducedMotion: "reduce", serviceWorkers: "block" }));
   await c.route(u => !u.href.startsWith(BASE), rt => {
     const u = rt.request().url();
     if (/panev-community|panev-push/.test(u)) return rt.fulfill({ status: R() < 0.3 ? 500 : 200, headers: { "Access-Control-Allow-Origin": "*", "Content-Type": "application/json" }, body: pick(['{"at":1,"r":[],"p":[]}', '{"at":1,"r":{}}', "not json", '{"p":[{"id":"zzzzzzzzzz","r":"shakshuka","ok":1}]}', '{"r":[{"id":"aaaaaaaaaa","r":{"n":["x","x"],"i":[{"f":"egg","q":2,"u":"pc"}],"st":[["a","a",0]]}}]}']) });

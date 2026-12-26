@@ -2,12 +2,13 @@
 // ended for good, favourites by course, an adjusted recipe keeps its place in favourites, a removed ingredient leaves
 // the steps too, and an optional food (feta) stays with the main ingredients. Run with the app on :8765.
 const { chromium } = require("playwright");
+const noLive = async c => require("./nolive.cjs")(await c);
 const BASE = process.env.BASE || "http://localhost:8765/";
 let fails = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if (!c) fails++; };
 (async () => {
   const b = await chromium.launch();
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: "cs-CZ", reducedMotion: "reduce",
-    userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1" });
+  const ctx = await noLive(b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: "cs-CZ", reducedMotion: "reduce",
+    userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1" }));
   const p = await ctx.newPage(), errs = [];
   p.on("pageerror", e => errs.push(e.message)); p.on("console", m => m.type() === "error" && !/favicon|ERR_|Failed to load resource/.test(m.text()) && errs.push(m.text()));
   await p.goto(BASE); await p.waitForTimeout(3300);
@@ -22,6 +23,30 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if
   { const [last, nav] = await p.evaluate(() => [document.querySelector(".page .src").getBoundingClientRect().bottom, document.querySelector(".nav").getBoundingClientRect().top]); ok(last <= nav, `the end of a recipe isn't hidden behind the bar (${Math.round(last)} ≤ ${Math.round(nav)})`); }
   await p.click('.nav a[href="#/mine"]'); await p.waitForTimeout(300);
   ok(await p.evaluate(() => location.hash) === "#/mine", "from a recipe, the bar goes straight to My recipes");
+
+  /* the bar: from another tab back to where you were, a tap on the tab you're in goes to its start */
+  {
+    const tap = async k => { await p.click(`.nav a[data-tab="${k}"]`); await p.waitForTimeout(400); }, at = () => p.evaluate(() => location.hash || "#/");
+    const mt = () => p.evaluate(() => document.querySelector('[data-mt][aria-selected="true"]')?.dataset.mt), lit = () => p.evaluate(() => document.querySelector(".nav a.on")?.dataset.tab);
+    await S("cooked", { svickova: ["2026-12-01"], brownies: ["2026-12-02"] }); await p.goto(BASE + "#/mine"); await p.waitForTimeout(400);
+    await p.click('[data-mt="cooked"]'); await tap("plan"); await tap("mine");
+    ok(await mt() === "cooked", "Mine left on Cooked, back from Plan: still Cooked");
+    await tap("mine"); ok(await mt() === "fav", "a second tap on Mine: Favourites");
+    await p.click('[data-mt="cooked"]'); await p.click(".rlist a"); await p.waitForTimeout(400); const rec = await at();
+    ok(rec.startsWith("#/r/") && await lit() === "mine", "a recipe opened from Mine keeps Mine lit");
+    await tap("shop"); await tap("mine"); ok(await at() === rec, "the open recipe is still there after a look at the shopping list");
+    await p.click("#back"); await p.waitForTimeout(400); ok(await at() === "#/mine" && await mt() === "cooked", "its back arrow stays in Mine, on Cooked");
+    await p.click(".rlist a"); await p.waitForTimeout(400); await tap("mine"); ok(await at() === "#/mine" && await mt() === "cooked", "a tap on Mine from its recipe: the list");
+    await tap("mine"); ok(await mt() === "fav", "…and another one: Favourites");
+    await tap("plan"); const w = () => p.textContent(".wknav b"), now = await w(); await p.click("#wk-n"); const next = await w(); await tap("home"); await tap("plan"); ok(next !== now && await w() === next, "Plan stays on the week you were looking at");
+    await tap("plan"); ok(await w() === now, "a tap on Plan again: this week");
+    await p.goto(BASE + "#/settings/feats"); await p.waitForTimeout(400); await p.evaluate(() => scrollTo(0, 500)); await tap("shop"); await tap("settings");
+    const y = await p.evaluate(() => scrollY); ok(await at() === "#/settings/feats" && Math.abs(y - 500) < 5, "Settings come back on the same page and place " + y);
+    await tap("settings"); ok(await at() === "#/settings", "a tap on Settings again: its main page");
+    await tap("home"); await tap("home"); if (await at() !== "#/") await tap("home"); await p.fill("#q", "polévka"); await p.waitForTimeout(500); await p.click(".rlist a"); await p.waitForTimeout(400);
+    await tap("home"); ok(await at() === "#/" && await p.inputValue("#q") === "polévka", "a tap on Recipes from a recipe: back to the search");
+    await S("cooked", {}); await p.goto(BASE + "#/r/svickova"); await p.waitForTimeout(300);
+  }
 
   /* an old message never shows up again when a window opens (the support window used to flash the last "Saved") */
   {

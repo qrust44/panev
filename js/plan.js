@@ -53,12 +53,13 @@ export function pickDay(id, serv, after) {
 }
 
 let wk = 0;
+export const thisWeek = () => { wk = 0; };
 export function renderPlan(navHTML) {
   const p = planData(), days = daysOf(wk), today = dayKey(new Date());
   const week = days.flatMap(d => p[dayKey(d)] || []);
   const label = `${dayShort(days[0])} – ${dayShort(days[6])}`;
   app.innerHTML = `<div class="page plan">
-    ${headHTML(t("nav_plan"), IC.cal, feat("print") && week.length ? `<button class="icon" id="pl-print" aria-label="${t("printPlan")}">${IC.print}</button>` : "")}
+    ${headHTML(t("nav_plan"), IC.cal, feat("print") && week.length ? `<button class="icon" id="pl-print" aria-label="${t("printPlan")}">${IC.print}</button>` : "", "", "plate")}
     <div class="wknav"><button class="icon" id="wk-p" aria-label="${t("weekPrev")}">${IC.back}</button><b>${wk === 0 ? t("thisWeek") : wk === 1 ? t("nextWeek") : wk === -1 ? t("lastWeek") : ""} <small>${esc(label)}</small></b><button class="icon" id="wk-n" aria-label="${t("weekNext")}">${IC.right}</button></div>
     ${week.length ? `<div class="row2"><button class="btn" id="pl-shop">${IC.cart}${t("planShop")}</button></div>` : `<p class="small">${t("planEmpty")}</p>`}
     ${feat("planFind") ? `<button class="btn ghost small" id="pl-find">${IC.search}${t("planFindB")}</button>` : ""}

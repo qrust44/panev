@@ -63,18 +63,18 @@ export function splat(el, n = 8) {
 
 // Screens: new ones slide in, and back brings you to where you were in the list.
 const pos = new Map(), stack = [];
-export function beforeScreen(hash, changed) {
+export function beforeScreen(hash, changed, jump) {
   if (!changed) return false;
   const last = stack.at(-1);
   if (last != null) pos.set(last, scrollY);
-  const back = stack.at(-2) === hash;
+  const back = !jump && stack.at(-2) === hash;
   if (back) stack.pop(); else stack.push(hash);
   if (stack.length > 40) stack.splice(0, stack.length - 40);
   return back;
 }
-export function afterScreen(hash, changed, back) {
+export function afterScreen(hash, changed, back, jump) {
   if (!changed) return;
-  const y = back ? pos.get(hash) : 0;
+  const y = jump ? jump.y : back ? pos.get(hash) : 0;
   // The list is drawn by now: put it back where it was (a frame later, once its height is known).
   if (y) requestAnimationFrame(() => scrollTo(0, y)); else scrollTo(0, 0);
   if (!on() || calm()) return;

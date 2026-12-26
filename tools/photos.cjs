@@ -2,6 +2,7 @@
 // shows up in the recipe with its author and licence, small in lists, is kept for offline, and the switch in
 // Settings removes all of it. Run with the app served on 8765: node tools/photos.cjs
 const { chromium } = require("playwright");
+const noLive = async c => require("./nolive.cjs")(await c);
 const fs = require("fs"), path = require("path");
 const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1";
 const ROOT = path.join(__dirname, "..");
@@ -21,7 +22,7 @@ const ROOT = path.join(__dirname, "..");
   const nMore = ids.filter(id => list(id).length > 1).length;
   console.log(`  ${nMore} recipes have more than one photo`);
   const b = await chromium.launch();
-  const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: "cs-CZ", userAgent: UA, reducedMotion: "reduce" });
+  const c = await noLive(b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: "cs-CZ", userAgent: UA, reducedMotion: "reduce" }));
   const p = await c.newPage(); const errs = []; p.on("pageerror", e => errs.push(e.message));
   await p.goto("http://localhost:8765/"); await p.waitForTimeout(1500);
   for (let i = 0; i < 9; i++) { const n = await p.$("#ob-next") || await p.$("#ob-skip"); if (!n) break; await n.click(); await p.waitForTimeout(120); }
@@ -53,7 +54,7 @@ const ROOT = path.join(__dirname, "..");
   ck(!(await p.$(".tile.ph")), "switched off: no photos in lists");
   // Several photos of one dish (faked here for shakshuka): one shows at the top, "All photos" opens them all with credits,
   // and which one is at the top changes by the day.
-  const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: "cs-CZ", userAgent: UA, reducedMotion: "reduce", serviceWorkers: "block" });
+  const c2 = await noLive(b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: "cs-CZ", userAgent: UA, reducedMotion: "reduce", serviceWorkers: "block" }));
   await c2.route("**/data/photos.js", async rt => { const src = fs.readFileSync(path.join(ROOT, "data/photos.js"), "utf8").replace(/"shakshuka": (\[[^\]]+\])/, '"shakshuka": [$1, ["Druhý Autor", "CC0", "File:Second shakshuka.jpg"], ["Třetí Autor", "CC BY 4.0", "File:Third.jpg"]]'); rt.fulfill({ status: 200, contentType: "text/javascript", body: src }); });
   await c2.route(/img\/r\/(t\/)?shakshuka-\d\.webp/, rt => rt.fulfill({ status: 200, contentType: "image/webp", body: fs.readFileSync(path.join(ROOT, rt.request().url().includes("/t/") ? "img/r/t/shakshuka.webp" : "img/r/shakshuka.webp")) }));
   const p2 = await c2.newPage(); p2.on("pageerror", e => errs.push(e.message));

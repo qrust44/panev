@@ -3,13 +3,14 @@
 // in Settings removes everything and stops all requests. The server is faked here.
 // Run with the app served on 8765: node tools/pphotos.cjs
 const { chromium } = require("playwright");
+const noLive = async c => require("./nolive.cjs")(await c);
 const path = require("path"), fs = require("fs");
 const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1";
 const API = "https://panev-community.hrot.workers.dev";
 const DIR = path.join(__dirname, "..", "img", "r");
 const IMG = path.join(DIR, fs.readdirSync(DIR).find(f => f.endsWith(".webp")));
 (async () => { const b = await chromium.launch(); let ok = true; const ck = (c, m) => { console.log(c ? "✓" : "✗", m); if (!c) ok = false; };
-  const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: "cs-CZ", userAgent: UA, reducedMotion: "reduce" });
+  const c = await noLive(b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: "cs-CZ", userAgent: UA, reducedMotion: "reduce" }));
   const p = await c.newPage(); const errs = []; p.on("pageerror", e => errs.push(e.message));
   const calls = [], pic = fs.readFileSync(IMG);
   await c.route(API + "/v1/photos**", async rt => {

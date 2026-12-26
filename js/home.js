@@ -1,27 +1,33 @@
 // Home ("What are you cooking today?"), search and filters, what I have at home, and My recipes.
 import {
   $, app, esc, IC, t, getLang, S, FOODS, norm, ST, saveST, allRecipes, byId, name, fitsMe, dietOK, avoidedIngs, score, todayNum, hash,
-  isFav, toggleFav, rates, cooked, pantry, ownList, tile, LOGO, nf, fmtTime, fmtClock, openSheet, closeSheet, toast, go, MEALS, CUISINES, L2, onSheetClose, foodInDiet, feat, macroHTML, COURSE_IC, DIET_IC, PROP_IC, CUISINE_IC, AISLE_IC, PAN, headHTML, emptyPan, libPhoto, render
+  isFav, toggleFav, rates, cooked, pantry, ownList, tile, LOGO, nf, fmtTime, fmtClock, openSheet, closeSheet, toast, go, MEALS, CUISINES, L2, onSheetClose, foodInDiet, feat, macroHTML, COURSE_IC, DIET_IC, PROP_IC, CUISINE_IC, AISLE_IC, PAN, ART, COURSE_ART, headHTML, emptyPan, libPhoto, render, TAB, goTab
 } from "./core.js";
 import { seasonHTML } from "./season.js";
 import { AISLES, STAPLES } from "./foods.js";
 import { shopCount } from "./shop.js";
 import { splat } from "./feel.js";
+import { thisWeek } from "./plan.js";
 
 export function navHTML(on) {
   const n = shopCount();
-  const it = (k, href, ic) => `<a href="${href}" class="${on === k ? "on" : ""}" ${on === k ? 'aria-current="page"' : ""}>${ic}<span>${t("nav_" + k)}</span>${k === "shop" && n ? `<i class="badge">${n > 99 ? "99+" : n}</i>` : ""}</a>`;
+  const it = (k, href, ic) => `<a href="${href}" data-tab="${k}" class="${on === k ? "on" : ""}" ${on === k ? 'aria-current="page"' : ""}>${ic}<span>${t("nav_" + k)}</span>${k === "shop" && n ? `<i class="badge">${n > 99 ? "99+" : n}</i>` : ""}</a>`;
   const plan = feat("plan");
   return `<nav class="nav${plan ? " n5" : ""}" aria-label="${t("menu")}">${it("home", "#/", IC.pan)}${it("mine", "#/mine", IC.heart)}${plan ? it("plan", "#/plan", IC.cal) : ""}${it("shop", "#/shop", IC.cart)}${it("settings", "#/settings", IC.gear)}</nav>`;
 }
 
 /* ---------- state of the home screen (kept while the app is open) ---------- */
 export const H = { q: "", taste: "", when: "", chip: "foryou", F: emptyF(), sort: "foryou", showAll: false, limit: 40 };
-// Tapping "Recipes" in the bar while already on Home starts over: search, quick picks and filters cleared, back to the top.
 export function resetHome() { Object.assign(H, { q: "", taste: "", when: "", chip: "foryou", F: emptyF(), sort: "foryou", showAll: false, limit: 40 }); }
+// The bar works the same in every tab. From another tab: back to where you left this one. A tap on the tab you're in:
+// from a recipe or a sub-page to its first screen, and there it starts over (search cleared, favourites, this week) at the top.
+const startOver = { home: resetHome, mine: () => { mineTab = "fav"; }, plan: () => thisWeek() };
 document.addEventListener("click", e => {
-  const a = e.target.closest?.('.nav a[href="#/"]'); if (!a || (location.hash || "#/") !== "#/") return;
-  e.preventDefault(); resetHome(); document.activeElement?.blur?.(); scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); render();
+  const a = e.target.closest?.(".nav a[data-tab]"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+  e.preventDefault(); const k = a.dataset.tab;
+  if (k !== TAB.cur) return goTab(k);
+  if ((location.hash || "#/") !== TAB.root[k]) return go(TAB.root[k]);
+  startOver[k]?.(); document.activeElement?.blur?.(); scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); render();
 });
 function emptyF() { return { meal: [], cuisine: [], time: 0, diff: 0, props: [], inc: [], exc: [], kcal: 0 }; }
 const fCount = F => F.meal.length + F.cuisine.length + (F.time ? 1 : 0) + (F.diff ? 1 : 0) + F.props.length + F.inc.length + F.exc.length + (F.kcal ? 1 : 0);
@@ -176,7 +182,7 @@ export function renderHome(nav) {
     const quick = fit.filter(r => r.t <= 20 && r.m !== "drink" && !r.ppl).slice(0, 10), classic = fit.filter(r => r.tags.includes("classic") && !r.ppl).slice(0, 10);
     const ppl = fit.filter(r => r.ppl).sort((a, b) => b.ppl.ts - a.ppl.ts).slice(0, 12);
     const card = r => `<a class="hcard" href="#/r/${esc(r.id)}">${tile(r, "big")}<b>${esc(name(r))}</b><small>${fmtTime(r.t)} · ${nf(r.per.kcal)} kcal</small>${macroHTML(r)}</a>`;
-    body = `${rod ? `<a class="rod${libPhoto(rod) ? " haspic" : ""}" href="#/r/${esc(rod.id)}">${libPhoto(rod) ? `<span class="rodpic" aria-hidden="true"><img src="${libPhoto(rod).big}" alt="" decoding="async" onerror="this.parentNode.remove()"></span>` : ""}${PAN(IC[COURSE_IC[rod.m]] || "")}
+    body = `${rod ? `<a class="rod${libPhoto(rod) ? " haspic" : ""}" href="#/r/${esc(rod.id)}">${libPhoto(rod) ? `<span class="rodpic" aria-hidden="true"><img src="${libPhoto(rod).big}" alt="" decoding="async" onerror="this.parentNode.remove()"></span>` : ""}${ART(COURSE_ART[rod.m] || "pan", IC[COURSE_IC[rod.m]] || "")}
         <span class="k">${IC.sparkle}${t("rodT")}</span><b>${esc(name(rod))}</b><span class="m"><span>${IC.clock}${fmtTime(rod.t)}</span><span>${IC.users}${rod.s}</span><span>${IC.flame}${t("diff_" + rod.d)}</span></span><span class="go">${t("rodOpen")} ${IC.right}</span></a>` : ""}
       ${feat("season") ? seasonHTML(fit, card) : ""}
       ${quick.length > 2 ? `<section class="rowsec"><h2>${IC.clock}${t("secQuick")}</h2><div class="hscroll">${quick.map(card).join("")}</div></section>` : ""}
@@ -209,7 +215,7 @@ export function renderHome(nav) {
 }
 function sortBtn() { return `<button class="sortb" id="sort">${IC.sort}<span>${t("sort_" + H.sort)}</span></button>`; }
 function listHTML(list, extra) {
-  if (!list.length) return `<div class="empty">${emptyPan(IC.search)}<b>${t("noneT")}</b><p>${t("noneS")}</p>${fCount(H.F) || H.q || H.chip !== "foryou" ? `<button class="btn small ghost" id="reset">${t("resetAll")}</button>` : ""}</div>`;
+  if (!list.length) return `<div class="empty">${emptyPan(IC.search, "cloche")}<b>${t("noneT")}</b><p>${t("noneS")}</p>${fCount(H.F) || H.q || H.chip !== "foryou" ? `<button class="btn small ghost" id="reset">${t("resetAll")}</button>` : ""}</div>`;
   const shown = list.slice(0, H.limit);
   return `<ul class="rlist">${shown.map(r => rowHTML(r, extra?.(r))).join("")}</ul>${list.length > H.limit ? `<button class="btn ghost" id="more">${t("showMore", { n: list.length - H.limit })}</button>` : ""}`;
 }
@@ -224,7 +230,9 @@ function bindHome(nav) {
   app.querySelectorAll("[data-catx]").forEach(b => b.onclick = () => { H[b.dataset.catx] = ""; H.limit = 40; re(); });
   if (!foldCats) { foldCats = true; document.addEventListener("pointerdown", e => {
     if (!H.catsOpen || e.target.closest?.("#q, #qcats, .qsel, #qx")) return;
-    H.catsOpen = false; $("#qcats")?.classList.remove("open");
+    const fold = () => { H.catsOpen = false; $("#qcats")?.classList.remove("open"); };
+    // With a mouse only once the button is up: folding moves the list, and the click would miss the recipe under it.
+    if (e.pointerType === "mouse") addEventListener("pointerup", () => setTimeout(fold), { once: true, capture: true }); else fold();
   }, true); }
   $("#qx") && ($("#qx").onclick = () => { H.q = ""; re(); });
   app.querySelectorAll("[data-chip]").forEach(b => b.onclick = () => {
@@ -348,9 +356,9 @@ export function renderMine(nav) {
   const cookedList = Object.entries(C).map(([id, days]) => [byId(id), days]).filter(([r]) => r).sort((a, b) => (b[1].at(-1) || "").localeCompare(a[1].at(-1) || ""));
   let list = "";
   if (mineTab === "fav") list = favList.length ? favGroups(favList) : `<div class="empty">${emptyPan(IC.heart)}<b>${t("favEmptyT")}</b><p>${t("favEmptyS")}</p></div>`;
-  if (mineTab === "own") list = `<div class="row2"><a class="btn" href="#/edit/new">${IC.plus}${t("newRecipe")}</a><a class="btn ghost" href="#/edit/pick">${IC.check}${t("fromIngs")}</a></div>${feat("paste") ? `<button class="btn ghost small" id="paste-t">${IC.paste}${t("pasteBtn")}</button>` : ""}<button class="link" id="imp-file">${t("impFile")}</button>${own.length ? `<ul class="rlist">${own.map(r => rowHTML(r)).join("")}</ul>` : `<div class="empty">${emptyPan(IC.edit)}<b>${t("ownEmptyT")}</b><p>${t("ownEmptyS")}</p></div>`}`;
-  if (mineTab === "cooked") list = cookedList.length ? `<ul class="rlist">${cookedList.map(([r, days]) => rowHTML(r, esc(t("cookedN", { n: days.length }) + " · " + new Date(days.at(-1) + "T12:00").toLocaleDateString(getLang() === "cs" ? "cs-CZ" : "en-GB", { day: "numeric", month: "short" }) + (R[r.id] ? " · ★ " + R[r.id] : "")))).join("")}</ul>` : `<div class="empty">${emptyPan(IC.flame)}<b>${t("cookedEmptyT")}</b><p>${t("cookedEmptyS")}</p></div>`;
-  app.innerHTML = `<div class="page mine">${headHTML(t("nav_mine"), IC.heart)}
+  if (mineTab === "own") list = `<div class="row2"><a class="btn" href="#/edit/new">${IC.plus}${t("newRecipe")}</a><a class="btn ghost" href="#/edit/pick">${IC.check}${t("fromIngs")}</a></div>${feat("paste") ? `<button class="btn ghost small" id="paste-t">${IC.paste}${t("pasteBtn")}</button>` : ""}<button class="link" id="imp-file">${t("impFile")}</button>${own.length ? `<ul class="rlist">${own.map(r => rowHTML(r)).join("")}</ul>` : `<div class="empty">${emptyPan(IC.edit, "bowl")}<b>${t("ownEmptyT")}</b><p>${t("ownEmptyS")}</p></div>`}`;
+  if (mineTab === "cooked") list = cookedList.length ? `<ul class="rlist">${cookedList.map(([r, days]) => rowHTML(r, esc(t("cookedN", { n: days.length }) + " · " + new Date(days.at(-1) + "T12:00").toLocaleDateString(getLang() === "cs" ? "cs-CZ" : "en-GB", { day: "numeric", month: "short" }) + (R[r.id] ? " · ★ " + R[r.id] : "")))).join("")}</ul>` : `<div class="empty">${emptyPan(IC.flame, "pot")}<b>${t("cookedEmptyT")}</b><p>${t("cookedEmptyS")}</p></div>`;
+  app.innerHTML = `<div class="page mine">${headHTML(t("nav_mine"), IC.heart, "", "", "book")}
     <div class="seg wide" role="tablist">${["fav", "own", "cooked"].map(k => `<button role="tab" data-mt="${k}" aria-selected="${mineTab === k}">${IC[{ fav: "heart", own: "edit", cooked: "flame" }[k]]}${t("mine_" + k)}</button>`).join("")}</div>
     ${list}</div>${nav("mine")}`;
   app.querySelectorAll("[data-mt]").forEach(b => b.onclick = () => { mineTab = b.dataset.mt; renderMine(nav); });

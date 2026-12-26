@@ -1,9 +1,10 @@
 // "Choose what to buy": from a recipe to the shopping list with things you have or don't want left out,
 // and a stand-in bought instead. Run with the app served on 8765: node tools/shoppick.cjs
 const { chromium } = require("playwright");
+const noLive = async c => require("./nolive.cjs")(await c);
 const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1";
 (async () => { const b = await chromium.launch(); let ok = true; const ck = (c, m) => { console.log(c ? "✓" : "✗", m); if (!c) ok = false; };
-  const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: "cs-CZ", userAgent: UA });
+  const c = await noLive(b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: "cs-CZ", userAgent: UA }));
   const p = await c.newPage(); const errs = []; p.on("pageerror", e => errs.push(e.message));
   await p.goto("http://localhost:8765/"); await p.waitForTimeout(3300);
   for (let i = 0; i < 9; i++) { const n = await p.$("#ob-next") || await p.$("#ob-skip"); if (!n) break; await n.click(); await p.waitForTimeout(120); }

@@ -101,11 +101,11 @@ export function renderShop(navHTML) {
     <span class="nm"><b>${esc(r.label)}</b>${r.from.length ? `<small>${esc(r.from.join(", "))}</small>` : ""}</span><span class="am">${esc(r.amount)}</span>${r.own ? `<button class="icon sm" data-delc="${r.own}" aria-label="${t("del")}">${IC.x}</button>` : ""}</li>`;
   const doneN = rows.filter(r => r.done).length;
   app.innerHTML = `<div class="page shop">
-    ${headHTML(t("shopTitle"), IC.cart, rows.length ? `<button class="icon" id="sh-share" aria-label="${t("share")}">${IC.share}</button>` : "")}
-    ${open.length ? `<div class="sprog" style="--p:${open.filter(r => r.done).length / open.length}"><i></i><span>${t("shopProg", { n: open.filter(r => r.done).length, m: open.length })}</span></div>` : ""}
+    ${headHTML(t("shopTitle"), IC.cart, rows.length ? `<button class="icon" id="sh-share" aria-label="${t("share")}">${IC.share}</button>` : "", "", "bag")}
+    ${open.length ? `<div class="sprog pin" style="--p:${open.filter(r => r.done).length / open.length}"><i></i><span>${t("shopProg", { n: open.filter(r => r.done).length, m: open.length })}</span></div>` : ""}
     ${d.rs.length ? `<div class="srec">${d.rs.map(x => { const r = byId(x.id); return r ? `<div class="srch"><a href="#/r/${esc(r.id)}">${esc(name(r))}</a><div class="step sm"><button data-sv="${esc(r.id)}" data-d="-1" aria-label="−">${IC.minus}</button><span>${nf(x.serv, 1)} <small>${t("servShort")}</small></span><button data-sv="${esc(r.id)}" data-d="1" aria-label="+">${IC.plus}</button></div><button class="icon sm" data-rmr="${esc(r.id)}" aria-label="${t("remove")}">${IC.x}</button></div>` : ""; }).join("")}</div>` : ""}
     <div class="addrow"><input id="sh-in" type="text" maxlength="120" placeholder="${t("shopAddPh")}" aria-label="${t("shopAddPh")}" enterkeyhint="done"><button class="btn small" id="sh-add">${IC.plus}<span class="sr">${t("add")}</span></button></div>
-    ${!rows.length ? `<div class="empty">${emptyPan(IC.cart)}<b>${t("shopEmptyT")}</b><p>${t("shopEmptyS")}</p><a class="btn small" href="#/">${t("browse")}</a></div>` : ""}
+    ${!rows.length ? `<div class="empty">${emptyPan(IC.cart, "bag")}<b>${t("shopEmptyT")}</b><p>${t("shopEmptyS")}</p><a class="btn small" href="#/">${t("browse")}</a></div>` : ""}
     ${groups.map(([a, g]) => `<section class="sgrp"><h2>${IC[AISLE_IC[a]] || ""}${t("aisle_" + a)}</h2><ul>${g.map(rowHTML).join("")}</ul></section>`).join("")}
     ${have.length ? `<section class="sgrp have"><button class="hhead" id="sh-have" aria-expanded="${haveOpen}"><span>${t("shopHave")} <small>(${have.length})</small></span>${IC.down}</button><p class="small">${t("shopHaveS")}</p>${haveOpen ? `<ul>${have.map(rowHTML).join("")}</ul>` : ""}</section>` : ""}
     ${rows.length ? `<div class="sacts">${doneN ? `<button class="btn ghost small" id="sh-clr">${t("shopClearDone")} (${doneN})</button>` : ""}<button class="btn ghost small" id="sh-wipe">${t("shopWipe")}</button></div>` : ""}
@@ -180,7 +180,7 @@ export async function renderListImport(code) {
     if (o && o.panev === "list" && Array.isArray(o.rows)) rows = o.rows.filter(x => Array.isArray(x) && typeof x[0] === "string" && x[0].trim()).slice(0, 150).map(x => [x[0].slice(0, 80), String(x[1] ?? "").slice(0, 30)]);
   } catch (_) {}
   if (!rows?.length) {
-    app.innerHTML = `<div class="page"><header class="top"><button class="icon" id="back" aria-label="${t("back")}">${IC.back}</button></header><div class="empty">${emptyPan(IC.cart)}<b>${t("listBad")}</b><a class="btn small" href="#/shop">${t("nav_shop")}</a></div></div>`;
+    app.innerHTML = `<div class="page"><header class="top"><button class="icon" id="back" aria-label="${t("back")}">${IC.back}</button></header><div class="empty">${emptyPan(IC.cart, "bag")}<b>${t("listBad")}</b><a class="btn small" href="#/shop">${t("nav_shop")}</a></div></div>`;
     $("#back").onclick = () => goBack(""); return;
   }
   app.innerHTML = `<div class="page imp"><header class="top"><button class="icon" id="back" aria-label="${t("back")}">${IC.back}</button><span class="sp"></span></header>

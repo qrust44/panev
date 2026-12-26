@@ -209,7 +209,7 @@ export async function renderImport(code) {
   let raw = null, r = null;
   try { raw = clean(await decode(code)); r = prep({ ...raw, id: "u-import", own: 1 }, true); } catch (_) {}
   if (!r) {
-    app.innerHTML = `<div class="page"><header class="top"><button class="icon" id="back" aria-label="${t("back")}">${IC.back}</button></header><div class="empty">${emptyPan(IC.search)}<b>${t("impBad")}</b><a class="btn small" href="#/">${t("browse")}</a></div></div>`;
+    app.innerHTML = `<div class="page"><header class="top"><button class="icon" id="back" aria-label="${t("back")}">${IC.back}</button></header><div class="empty">${emptyPan(IC.search, "cloche")}<b>${t("impBad")}</b><a class="btn small" href="#/">${t("browse")}</a></div></div>`;
     $("#back").onclick = () => goBack(""); return;
   }
   const x = lines(r, r.s);

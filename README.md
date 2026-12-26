@@ -23,7 +23,7 @@ Název je vždy **Panev** / panev / PANEV, nikdy „Pánev“. Česky se nesklo�
 - **Na míru:** recepty, které nesedí ke stravě nebo obsahují něco, co vynecháváš, se skryjí. Pod hledáním je vždycky vidět, kolik jich je schovaných, a jedním ťuknutím se dají ukázat. U takového receptu je v detailu upozornění a vynechaná surovina je zvýrazněná. Pořadí „Nejlíp pro tebe“ (`score` v `js/core.js`) bere v úvahu oblíbené kuchyně, čas, zkušenost, cíle, tvoje hodnocení i to, jestli máš suroviny doma. Flexitariánům dává dopředu bezmasá jídla.
 - **Hlavní obrazovka „Co dnes uvaříš?“:**
   - hledání podle názvu i surovin bez ohledu na diakritiku;
-  - druhé ťuknutí na Recepty v dolní liště (když už jsi na hlavní obrazovce) smaže hledání, rychlé volby i filtry a vrátí se nahoru (od 1.21.0);
+  - druhé ťuknutí na Recepty v dolní liště (když už jsi na hlavní obrazovce) smaže hledání, rychlé volby i filtry a vrátí se nahoru (od 1.21.0; od 2.1.0 to funguje stejně ve všech záložkách, viz „Dolní lišta a suroviny“);
   - rychlé volby (Pro tebe, Do 30 minut, Z toho, co mám doma, Snídaně, Polévky, Hlavní jídla, Saláty, Sladké, Svačiny, Oblíbené);
   - **Recept dne** (každý den jiný, vybraný z toho, co ti sedí);
   - pásy Rychlovky a Oblíbené klasiky;
@@ -300,7 +300,14 @@ Dole v Nastavení a v patičce stránky pro počítač je „Made by ⭐ Hrot an
 
 Cokoli dalšího je jen odstín těchhle čtyř: Paprika tmavá `#B5401C` (malý barevný text, podklad tmavého vzhledu), světlý žloutek `#FFE3A3`, `#FFF3D8` a `#FFF8E9` (měkké plochy a karty), `#574D46` (vedlejší text), Mouka `#F7F1E8` (písmena loga na Litině). **Žádná zelená.** Text na Paprice je Litina, bílá jen u velkých nadpisů a obrázků (kvůli kontrastu).
 
-**Pánev s vejcem** (`PAN(ikona)` v `js/art.js`) je postavička celé aplikace, stejná jako v úvodní animaci: pohled shora, vejce do ní spadne, stoupá pára a ve žloutku je obrázek toho, co je na obrazovce. Je v záhlaví všech hlavních obrazovek, v každém kroku zakládání, v Receptu dne bez fotky, na prázdných stránkách, na konci vaření (tam vejce obrací) a na stránce pro počítač. **Vybrat něco = rozklepnout vejce:** u zvolené možnosti spadne vajíčko do malé pánvičky, přepínač má místo kolečka vejce, i hlášky mají vajíčko.
+**Pánev s vejcem** (`PAN(ikona)` v `js/art.js`) je postavička celé aplikace, stejná jako v úvodní animaci: pohled shora, vejce do ní spadne, stoupá pára a ve žloutku je obrázek toho, co je na obrazovce. Je na Receptech, na začátku a konci zakládání, v Receptu dne, u kroků na pánvi, na konci vaření (tam vejce obrací) a na stránce pro počítač; jinde ji od 2.1.0 střídají další věci z kuchyně (níž). **Vybrat něco = rozklepnout vejce:** u zvolené možnosti spadne vajíčko do malé pánvičky, přepínač má místo kolečka vejce, i hlášky mají vajíčko.
+
+**Další věci z kuchyně** (od 2.1.0, `ART(druh, ikona)` v `js/art.js`): pánev zůstává tváří aplikace (úvod, Recepty, logo) a ostatní místa mají vlastní kresbu ve stejném stylu, taky s jedním místem na piktogram:
+- **záhlaví:** Moje kuchařka se stužkou, Plán prostřený talíř, Nákup papírová taška, Nastavení slánka a mlýnek („dochuť si to“);
+- **zakládání:** jak jíš talíř, co vynecháváš prkénko s nožem, kuchyně hrnec, tvoje kuchyně mísa s metlou, na čem ti záleží váha;
+- **vaření:** u každého kroku obrázek toho, čím se dělá (pánev, hrnec, trouba, prkénko, mísa, minutník, talíř). Pozná se z prvního pokynu v textu (`stepTool`: „Osmahni…“ pánev, „Nakrájej…“ prkénko, „Troubu rozehřej…“ trouba); když to není jasné, není tam nic;
+- **prázdné stránky:** nic nenalezeno je poklop s prázdným talířem, vlastní recepty mísa, uvařené hrnec;
+- **Recept dne bez fotky** podle chodu (`COURSE_ART`), **postup nákupu** je váleček a **okna** mají nahoře kostkovaný ubrus.
 
 **Barvy druhů jídel** (`.m-soup`, `.m-main`… v `app.css`): recept bez fotky má barevnou dlaždici s piktogramem a každý chod má všude stejnou dvojici barev (polévka bílá na Paprice, hlavní jídlo žlutá na Litině, snídaně Litina na Žloutku…). Stejnou barvu má i záhlaví receptu bez fotky.
 
@@ -438,6 +445,10 @@ Kdo napíše vlastní recept, nebo recept z knihovny hodně předělá, může h
 ## Dolní lišta a suroviny (od 1.21.0)
 
 - **Dolní lišta je vidět pořád**, i v receptu a v editoru; schovaná je jen v režimu vaření (ten má vlastní tlačítka dole) a v úvodním průvodci.
+- **Všechny záložky se chovají stejně** (od 2.1.0, `TAB` a `goTab` v `js/core.js`, `startOver` v `js/home.js`):
+  - přijdeš z jiné záložky → jsi tam, kde jsi ji nechal (Uvařené, otevřený recept, příští týden, podstránka nastavení), i na stejném místě stránky;
+  - ťukneš na záložku, ve které už jsi → z receptu nebo podstránky na její první obrazovku, a tam začne znovu: Recepty smažou hledání, Moje skočí na Oblíbené, Plán na tento týden, a všechno se vrátí nahoru;
+  - recept a editor patří k záložce, ze které jsi je otevřel (ta svítí), a šipka zpět zůstane v ní. Vaření, sdílený recept a sdílený seznam si záložka nepamatuje.
 - **Volitelná surovina, která je jídlo** (feta, šunka, ořechy), zůstává mezi hlavními surovinami, poslední a s označením „(nepovinné)“. Pod nadpisem „Koření a doladění“ je jen koření, olej, bylinky a voda (a volitelné věci, které aplikace nezná), aby sýr nevypadal jako koření.
 
 ## Nastavení (od 1.20.0)

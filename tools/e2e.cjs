@@ -1,13 +1,14 @@
 // End-to-end check in a phone-sized Chromium. Start a static server first:
 //   python3 -m http.server 8765    then    node tools/e2e.cjs [screenshot folder]
 const { chromium, devices } = require("playwright");
+const noLive = async c => require("./nolive.cjs")(await c);
 const BASE = process.env.BASE || "http://localhost:8765/";
 const SHOTS = process.argv[2] || "";
 let fails = 0;
 const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if (!c) fails++; };
 (async () => {
   const b = await chromium.launch();
-  const ctx = await b.newContext({ ...devices["Pixel 7"], locale: "cs-CZ", permissions: ["clipboard-read", "clipboard-write"] });
+  const ctx = await noLive(b.newContext({ ...devices["Pixel 7"], locale: "cs-CZ", permissions: ["clipboard-read", "clipboard-write"] }));
   const p = await ctx.newPage();
   const errs = [];
   p.on("console", m => { if (m.type() === "error") errs.push(m.text()); });

@@ -1,5 +1,5 @@
 // Writing your own recipe (or your own copy of one from the library).
-import { $, app, esc, uid, IC, t, getLang, S, FOODS, norm, ST, byId, name, toast, go, goBack, MEALS, CUISINES, L2, clamp, ownRaw, openSheet, closeSheet, foodInDiet, pantry, feat, photoOf, moveMarks } from "./core.js";
+import { $, app, esc, uid, IC, t, getLang, S, FOODS, norm, ST, byId, name, toast, go, goBack, TAB, MEALS, CUISINES, L2, clamp, ownRaw, openSheet, closeSheet, foodInDiet, pantry, feat, photoOf, moveMarks } from "./core.js";
 import { makePhoto, pickImage, savePhoto, dropPhoto } from "./photo.js";
 import { AISLES } from "./foods.js";
 import { stepText } from "./units.js";
@@ -67,7 +67,7 @@ export function renderEditor(arg) {
     <button class="btn ghost small" id="ed-adds">${IC.plus}${t("edAddStep")}</button>
     ${pplOn() ? `<div class="tglrow pubrow"><span><span><b>${t("pubT")}</b><small>${t("pubS")}</small></span></span><button class="tgl" id="ed-pub" role="switch" aria-checked="${pubOf(d)}" aria-label="${t("pubT")}"><i></i></button></div>` : ""}
     <p class="small">${t(pplOn() ? "edPrivatePpl" : "edPrivate")}</p>
-  </div>${navHTML("mine")}`;
+  </div>${navHTML(TAB.cur)}`;
   bind(arg);
 }
 

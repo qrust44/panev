@@ -1,5 +1,6 @@
 // Damaged or hand-edited backups: whatever is inside, the app must keep working (and never run HTML from it).
 const { chromium } = require("playwright"); const fs = require("fs");
+const noLive = async c => require("./nolive.cjs")(await c);
 const BASE = process.env.BASE || "http://localhost:8765/";
 const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1";
 const X = `<img src=x onerror="window.__x=1">`;
@@ -15,7 +16,7 @@ const variants = {
 (async () => {
   const b = await chromium.launch(); let fails = 0;
   for (const [nm, data] of Object.entries(variants)) {
-    const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, userAgent: UA, locale: "cs-CZ" });
+    const c = await noLive(b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, userAgent: UA, locale: "cs-CZ" }));
     const p = await c.newPage(); const errs = new Set(); p.on("pageerror", e => errs.add(String(e).slice(0, 140)));
     await p.goto(BASE); await p.waitForTimeout(3300);
     for (let i = 0; i < 9; i++) { const n = await p.$("#ob-next") || await p.$("#ob-skip"); if (!n) break; await n.click(); await p.waitForTimeout(120); }

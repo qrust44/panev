@@ -1,5 +1,5 @@
 // Start-up, the router (#/…), the intro and updates.
-import { app, ST, setLang, getLang, S, setRender, route, go, closeSheet, sheetEl, stopGuide, reloadST, toast, t, applyLook, paintBar, feat } from "./core.js";
+import { app, ST, setLang, getLang, S, setRender, route, go, closeSheet, sheetEl, stopGuide, reloadST, toast, t, takeJump, applyLook, paintBar, feat } from "./core.js";
 import { detectLang } from "./i18n.js";
 import { applyCommunity, syncCommunity } from "./community.js";
 import { syncPeople } from "./people.js";
@@ -20,10 +20,10 @@ let lastView = "";
 function render() {
   const h = location.hash || "#/", [v0, a0] = route(), view0 = v0 + "/" + (a0 || "");
   const changed = ST.onboarded && !showDesk() && view0 !== lastView;
-  const back = beforeScreen(h, changed);
+  const jump = takeJump(), back = beforeScreen(h, changed, jump);
   const out = draw();
   paintBar();
-  afterScreen(h, changed, back);
+  afterScreen(h, changed, back, jump);
   return out;
 }
 function draw() {
@@ -83,7 +83,7 @@ addEventListener("hashchange", () => { if (!/^#recipe=/.test(location.hash)) ren
   // Plan reminders: the list for the server is refreshed when the app opens and comes back to the screen.
   setTimeout(syncTimers, 3000); document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") syncTimers(); });
   setTimeout(() => syncPhotos(() => { if (!sheetEl && /^#\/r\//.test(location.hash) && !document.querySelector("input:focus, textarea:focus")) render(); }), 6000);
-  setTimeout(() => syncPeople(() => { if (!sheetEl && (location.hash || "#/") === "#/" && !document.querySelector("input:focus, textarea:focus")) render(); }), 5000);
+  setTimeout(() => syncPeople(() => { if (ST.onboarded && !sheetEl && (location.hash || "#/") === "#/" && !document.querySelector("input:focus, textarea:focus")) render(); }), 5000);
   // Timers ring wherever you are in the app.
   setInterval(checkTimers, 1000);
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {

@@ -1,5 +1,6 @@
 // Second check: English + US units, the computer landing page, offline after the first visit, restore from backup.
 const { chromium, devices } = require("playwright");
+const noLive = async c => require("./nolive.cjs")(await c);
 const BASE = process.env.BASE || "http://localhost:8765/";
 const SHOTS = process.argv[2] || "";
 let fails = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if (!c) fails++; };
@@ -10,7 +11,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if
     p.on("console", m => { if (m.type() !== "error") return; if (/status of 503/.test(m.text()) && imgMiss > 0) { imgMiss--; return; } errs.push(m.text()); }); p.on("pageerror", e => errs.push("PAGEERROR " + e.message)); };
 
   // English phone, US units
-  const ctx = await b.newContext({ ...devices["iPhone 14"], locale: "en-US" });
+  const ctx = await noLive(b.newContext({ ...devices["iPhone 14"], locale: "en-US" }));
   const p = await ctx.newPage(); watch(p);
   await p.goto(BASE); await p.waitForTimeout(3300);
   ok((await p.innerText("#app")).includes("Good food, step by step."), "English by phone language");
@@ -43,7 +44,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if
   await ctx.close();
 
   // computer
-  const dctx = await b.newContext({ viewport: { width: 1440, height: 900 }, locale: "cs-CZ" });
+  const dctx = await noLive(b.newContext({ viewport: { width: 1440, height: 900 }, locale: "cs-CZ" }));
   const d = await dctx.newPage(); watch(d);
   await d.goto(BASE); await d.waitForTimeout(800);
   ok(!(await d.$("#splash")), "no splash on a computer");

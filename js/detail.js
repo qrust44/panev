@@ -2,9 +2,9 @@
 // and the buttons: start cooking, shopping list, share, and (when switched on) Sousto.
 import {
   $, app, esc, IC, t, getLang, S, FOODS, ST, saveST, byId, name, tile, nf, fmtTime, toast, openSheet, closeSheet, go, isFav, toggleFav,
-  rates, setRate, notes, cooked, avoidedIngs, dietOK, heatable, L2, clamp, ownRaw, goBack, isIOS, isAndroid, standalone, feat, pantry,
+  rates, setRate, notes, cooked, avoidedIngs, dietOK, heatable, L2, clamp, ownRaw, goBack, TAB, isIOS, isAndroid, standalone, feat, pantry,
   libPhoto, libPhotos, photoTurn,
-  DIET_IC, verOf, versionOf, moveMarks, PAN, CUISINE_IC, MEALS
+  DIET_IC, verOf, versionOf, moveMarks, PAN, ART, CUISINE_IC, MEALS
 } from "./core.js";
 import { PANS, panOf, panRatio, panStep, panNote, panLabel } from "./pan.js";
 import { qty, stepText } from "./units.js";
@@ -169,7 +169,7 @@ export function renderDetail(id) {
   let r = byId(id);
   const cm = r?.comm, showOrig = !!cm && origView.has(id);
   if (showOrig) r = r.orig;
-  if (!r) { app.innerHTML = `<div class="page"><header class="top"><button class="icon" id="back" aria-label="${t("back")}">${IC.back}</button></header><div class="empty">${PAN(IC.search, "inempty")}<b>${t("notFoundT")}</b><a class="btn small" href="#/">${t("browse")}</a></div></div>${navHTML("home")}`; $("#back").onclick = () => goBack(""); return; }
+  if (!r) { app.innerHTML = `<div class="page"><header class="top"><button class="icon" id="back" aria-label="${t("back")}">${IC.back}</button></header><div class="empty">${ART("cloche", IC.search, "inempty")}<b>${t("notFoundT")}</b><a class="btn small" href="#/">${t("browse")}</a></div></div>${navHTML(TAB.cur)}`; $("#back").onclick = () => goBack(""); return; }
   const pf = panFor(r), n = servOf(r), k = n / r.s * pf.k, avoid = new Set(avoidedIngs(r)), tk = ticked[r.id] || (ticked[r.id] = new Set());
   const fav = isFav(r.id), rt = rates()[r.id] || 0, note = notes()[r.id] || "", cc = (cooked()[r.id] || []).length;
   const warn = [];
@@ -210,7 +210,7 @@ export function renderDetail(id) {
       <label class="fld"><span>${t("yourNote")}</span><textarea id="note" rows="2" maxlength="800" placeholder="${t("notePh")}">${esc(note)}</textarea></label>
       ${r.own ? `<button class="btn ghost small" id="adjust">${IC.edit}${t("editRecipe")}</button>` : `<button class="btn ghost small" id="adjust">${IC.edit}${t("adjustMine")}</button><p class="small">${t("adjustMineS")}</p>`}</section>
     <p class="small center src">${r.ppl ? t("pplRecipe") : r.own ? (verOf(r) ? `${t("verRecipe")} <a class="link" href="#/r/${esc(r.from)}">${t("verOrig")}</a>` : t("ownRecipe")) : t("libRecipe")}</p>
-  </div>${navHTML("home")}`;
+  </div>${navHTML(TAB.cur)}`;
   const re = () => { const y = scrollY; renderDetail(id); scrollTo(0, y); };
   if (r.ppl) {
     const pid = r.ppl.id;

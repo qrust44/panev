@@ -1,6 +1,7 @@
 // Sharing a recipe in every format and opening it on another phone. Start a static server first:
 //   python3 -m http.server 8765    then    node tools/share.cjs [screenshot folder]
 const { chromium, devices } = require("playwright");
+const noLive = async c => require("./nolive.cjs")(await c);
 const fs = require("fs");
 const BASE = process.env.BASE || "http://localhost:8765/";
 const SHOTS = process.argv[2] || "";
@@ -8,7 +9,7 @@ let fails = 0;
 const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if (!c) fails++; };
 
 async function phone(b) {
-  const ctx = await b.newContext({ ...devices["Pixel 7"], locale: "cs-CZ", permissions: ["clipboard-read", "clipboard-write"], acceptDownloads: true });
+  const ctx = await noLive(b.newContext({ ...devices["Pixel 7"], locale: "cs-CZ", permissions: ["clipboard-read", "clipboard-write"], acceptDownloads: true }));
   // Never send test edits to the real community server.
   await ctx.route(/workers\.dev/, r => r.abort());
   const p = await ctx.newPage();

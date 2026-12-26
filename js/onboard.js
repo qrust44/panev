@@ -1,10 +1,12 @@
 // First run: language, how you eat, what you leave out, cuisines, your kitchen, what matters,
 // and putting Panev on the home screen (on a phone that comes right after the first screen). On a computer: what Panev is, and a QR code to open it on the phone.
-import { $, app, esc, IC, t, getLang, setLang, ST, saveST, render, go, LOGO, PANMARK, standalone, installBlock, bindInstall, stopGuide, creditsHTML, verHTML, bindSupport, fitsMe, allRecipes, isMobile, isIOS, PAN, paintBar } from "./core.js";
+import { $, app, esc, IC, t, getLang, setLang, ST, saveST, render, go, LOGO, PANMARK, standalone, installBlock, bindInstall, stopGuide, creditsHTML, verHTML, bindSupport, fitsMe, allRecipes, isMobile, isIOS, PAN, ART, paintBar } from "./core.js";
 import { PANELS } from "./settings.js";
 
 const STEPS = ["hello", "diet", "avoid", "cuisines", "kitchen", "goals", "install"];
 const STEP_IC = { diet: "plate", avoid: "x", cuisines: "globe", kitchen: "hat", goals: "heart", install: "phone" };
+// Every step has its own thing from the kitchen; the first screen and the home screen guide keep the pan.
+const STEP_ART = { diet: "plate", avoid: "board", cuisines: "pot", kitchen: "bowl", goals: "scale", install: "pan" };
 let ob = null, obSeen = -1;
 export function renderOb() {
   stopGuide();
@@ -29,7 +31,7 @@ export function renderOb() {
     head = t("ob_" + k + "_T"); body = `<p class="sub">${t("ob_" + k + "_S")}</p><div id="panel"></div>`; if (n != null) foot = `<p class="count" id="cnt">${t("obCount", { n })}</p>` + foot;
     if (k !== "diet") foot += `<button class="link center" id="ob-skip">${t("skip")}</button>`;
   }
-  app.innerHTML = `<div class="page ob ob-${k}">${ob.i ? `<div class="hhero obhead${obSeen !== ob.i ? " new" : ""}"><div class="obtop"><button class="icon" id="ob-back" aria-label="${t("back")}">${IC.back}</button>${dots}<span style="width:44px"></span></div><h1>${head}</h1>${PAN(IC[STEP_IC[k]])}</div>` : ""}
+  app.innerHTML = `<div class="page ob ob-${k}">${ob.i ? `<div class="hhero obhead${obSeen !== ob.i ? " new" : ""}"><div class="obtop"><button class="icon" id="ob-back" aria-label="${t("back")}">${IC.back}</button>${dots}<span style="width:44px"></span></div><h1>${head}</h1>${ART(STEP_ART[k], IC[STEP_IC[k]])}</div>` : ""}
     <div class="obb">${body}</div><div class="obf">${foot}</div></div>`;
   obSeen = ob.i; paintBar();
   const panel = $("#panel");

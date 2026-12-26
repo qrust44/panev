@@ -108,7 +108,7 @@ function planSection() {
     <details class="how"><summary>${t("pushHowT")}</summary><p class="small">${t("pushHow")}</p></details></section>`;
 }
 function subPage(sub) {
-  const head = title => headHTML(title, IC[{ look: "globe", feats: "sliders", comm: "users", data: "note" }[sub]], "", `<a class="icon" href="#/settings" aria-label="${t("back")}">${IC.back}</a>`);
+  const head = title => headHTML(title, IC[{ look: "globe", feats: "sliders", comm: "users", data: "note" }[sub]], "", `<a class="icon" href="#/settings" aria-label="${t("back")}">${IC.back}</a>`, "salt");
   if (sub === "look") return head(t("lookPageT")) + `
     <section class="setgrp"><h2>${t("language")}</h2><div class="seg wide" role="group" aria-label="${t("language")}"><button data-l="en" aria-pressed="${getLang() === "en"}">English</button><button data-l="cs" aria-pressed="${getLang() === "cs"}">Čeština</button></div></section>
     <section class="setgrp"><h2>${t("units")}</h2><div class="seg wide" role="group" aria-label="${t("units")}">${["metric", "uk", "us"].map(u => `<button data-un="${u}" aria-pressed="${ST.units === u}">${t("u_" + u)}</button>`).join("")}</div><p class="small">${t("u_" + ST.units + "_d")}</p></section>
@@ -134,7 +134,7 @@ export function renderSettings(nav, sub) {
   const page = SUBS.includes(sub) ? sub : "";
   const row = (id, ic, title, val, href) => `<${href ? `a href="${href}"` : "button"} class="srow2" id="${id}">${ic}<span><b>${title}</b>${val ? `<small>${esc(val)}</small>` : ""}</span>${IC.right}</${href ? "a" : "button"}>`;
   const nOn = FEAT_ROWS.flatMap(([f, , s]) => [f, ...(s || [])]), on = nOn.filter(f => ST.feat[f]).length;
-  app.innerHTML = `<div class="page settings${page ? " subpage" : ""}">${page ? subPage(page) : `${headHTML(t("nav_settings"), IC.gear)}
+  app.innerHTML = `<div class="page settings${page ? " subpage" : ""}">${page ? subPage(page) : `${headHTML(t("nav_settings"), IC.gear, "", "", "salt")}
     <section class="setgrp"><h2>${t("prefsT")}</h2><p class="small">${t("prefsS")}</p>
       ${["diet", "avoid", "cuisines", "kitchen", "goals"].map(k => row("pf-" + k, IC[{ diet: "leaf", avoid: "x", cuisines: "globe", kitchen: "clock", goals: "sparkle" }[k]], t("pref_" + k), prefSummary(k))).join("")}
       ${row("pantry", IC.home, t("pantryT"), t("pantryN", { n: (S.get("pantry", null) ?? []).length || 0 }))}</section>

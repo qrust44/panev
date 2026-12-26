@@ -1,6 +1,7 @@
 // Ingredients written in your own words (js/match.js): the matcher itself, then the editor and the recipe page.
 //   python3 -m http.server 8765    then    node tools/match.cjs
 const { chromium, devices } = require("playwright");
+const noLive = async c => require("./nolive.cjs")(await c);
 const BASE = process.env.BASE || "http://localhost:8765/";
 let bad = 0;
 const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if (!c) bad++; };
@@ -15,7 +16,7 @@ const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if (!c) bad++; };
   for (const w of ["zrna", "xyz", "protein", "noodles z obchodu u nás"]) ok(!matchFood(w) || w.startsWith("noodles"), `"${w}" se nehádá`);
 
   // 2. In the app
-  const b = await chromium.launch(), c = await b.newContext({ ...devices["iPhone 13"], locale: "cs-CZ" }), p = await c.newPage();
+  const b = await chromium.launch(), c = await noLive(b.newContext({ ...devices["iPhone 13"], locale: "cs-CZ" })), p = await c.newPage();
   const errs = []; p.on("pageerror", e => errs.push(e.message));
   const wait = ms => p.waitForTimeout(ms), txt = () => p.evaluate(() => document.querySelector("#app").innerText);
   await p.goto(BASE); await wait(3300);

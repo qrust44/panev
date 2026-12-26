@@ -2,6 +2,7 @@
 // tin size, sending the shopping list (link, QR, print), photos, season, print, the typeface, and switching
 // each one off in Settings. Run with the app served on :8765:  node tools/features.cjs
 const { chromium } = require("playwright");
+const noLive = async c => require("./nolive.cjs")(await c);
 const BASE = process.env.BASE || "http://localhost:8765/";
 let fails = 0;
 const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if (!c) fails++; };
@@ -18,8 +19,8 @@ const SPEECH = () => {
 };
 
 async function start(b, lang = "cs") {
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: lang === "cs" ? "cs-CZ" : "en-GB",
-    userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1" });
+  const ctx = await noLive(b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: lang === "cs" ? "cs-CZ" : "en-GB",
+    userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1" }));
   await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin: BASE });
   await ctx.addInitScript(SPEECH);
   const p = await ctx.newPage(); p.errs = [];

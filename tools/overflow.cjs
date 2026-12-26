@@ -1,8 +1,9 @@
 // Checks that no screen scrolls sideways on a small phone (320 px wide).
 const { chromium } = require("playwright");
+const noLive = async c => require("./nolive.cjs")(await c);
 const BASE = process.env.BASE || "http://localhost:8765/";
 (async () => {
-  const b = await chromium.launch(); const p = await (await b.newContext({ viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1, userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel) AppleWebKit/537.36 Chrome/126 Mobile Safari/537.36", locale: "cs-CZ" })).newPage();
+  const b = await chromium.launch(); const p = await (await noLive(b.newContext({ viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1, userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel) AppleWebKit/537.36 Chrome/126 Mobile Safari/537.36", locale: "cs-CZ" }))).newPage();
   let bad = 0;
   await p.goto(BASE); await p.waitForTimeout(3300);
   const check = async n => { const w = await p.evaluate(() => [document.documentElement.scrollWidth, 320]); if (w[0] > w[1]) { bad++; console.log("✗", n, w); } else console.log("✓", n); };

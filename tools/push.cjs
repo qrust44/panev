@@ -2,6 +2,7 @@
 // running timer, Settings, and the notification the service worker shows for a push. The push service and
 // the server are stand-ins here (nothing leaves the machine); tools/push-live.mjs tests the real ones.
 const { chromium } = require("playwright");
+const noLive = async c => require("./nolive.cjs")(await c);
 const BASE = process.env.BASE || "http://localhost:8765/";
 const ANDROID = "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 Chrome/126 Mobile Safari/537.36";
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1";
@@ -9,7 +10,7 @@ let fails = 0; const ok = (c, s) => { console.log((c ? "✓ " : "✗ ") + s); if
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 async function phone(b, ua, opts = {}) {
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, userAgent: ua, locale: "cs-CZ" });
+  const ctx = await noLive(b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, userAgent: ua, locale: "cs-CZ" }));
   if (opts.grant) await ctx.grantPermissions(["notifications"], { origin: new URL(BASE).origin });
   // A stand-in push subscription (headless Chromium has no push service).
   await ctx.addInitScript(() => {

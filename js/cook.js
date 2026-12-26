@@ -1,6 +1,6 @@
 // Cooking mode: one step at a time in big type, the screen stays on, each step's ingredients,
 // timers you start and pause with a tap (they keep running while you go on), and "Enjoy" at the end.
-import { $, app, esc, IC, t, getLang, S, ST, saveST, byId, name, fmtClock, fmtTime, toast, openSheet, closeSheet, go, rates, setRate, cooked, L2, vibrate, goBack, paintBar, isIOS, isAndroid, standalone, feat, PAN } from "./core.js";
+import { $, app, esc, IC, t, getLang, S, ST, saveST, byId, name, fmtClock, fmtTime, toast, openSheet, closeSheet, go, rates, setRate, cooked, L2, vibrate, goBack, paintBar, isIOS, isAndroid, standalone, feat, PAN, ART, stepTool } from "./core.js";
 import { splat } from "./feel.js";
 import { stepText } from "./units.js";
 import { ingLine, stepOf } from "./detail.js";
@@ -94,6 +94,8 @@ function draw() {
   const tm = timerOf(c, r, i);
   const others = Object.entries(c.timers || {}).filter(([j, x]) => +j !== i && (x.run || x.rang)).map(([j]) => [+j, timerOf(c, r, +j)]);
   const ings = (s.ings || []).filter(j => r.ings[j]);
+  // A picture of what the step is done with (a pan, a pot, a board…), found in its own words.
+  const tool = stepTool([].concat(s.t)[0], "cs") || stepTool([].concat(s.t).at(-1), "en");
   app.innerHTML = `<div class="cook" id="cook">
     <header class="ck-top"><button class="icon dk" id="ck-x" aria-label="${t("closeCooking")}">${IC.x}</button>
       <span class="wake">${IC.sun}${t("screenOn")}</span>
@@ -101,7 +103,7 @@ function draw() {
       ${feat("voice") && canSpeak() ? `<button class="icon dk" id="ck-say" aria-label="${t("readAloud")}">${IC.speak}</button>` : ""}
       <button class="icon dk" id="ck-ing" aria-label="${t("ingredients")}">${IC.list}</button></header>
     <div class="ck-prog" aria-hidden="true">${r.steps.map((_, j) => `<i class="${j <= i ? "on" : ""}${j === i ? " now" : ""}"></i>`).join("")}</div>
-    <h1 class="ck-k"><i class="ck-n" aria-hidden="true">${i + 1}</i><span>${t("stepOf", { n: i + 1, m: r.steps.length })} · ${esc(name(r))}</span></h1>
+    <h1 class="ck-k"><i class="ck-n" aria-hidden="true">${i + 1}</i><span>${t("stepOf", { n: i + 1, m: r.steps.length })} · ${esc(name(r))}</span>${tool ? ART(tool, "", "ck-art") : ""}</h1>
     <p class="ck-t" id="ck-t">${esc(stepSay(c, r, i))}</p>
     ${ings.length ? `<div class="ck-ings">${ings.map(j => { const l = ingLine(r.ings[j], k); return `<span><b>${esc(l.amount)}</b> ${esc(l.label)}</span>`; }).join("")}</div>` : ""}
     <div class="sp"></div>
