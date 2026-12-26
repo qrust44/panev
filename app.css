@@ -1243,9 +1243,10 @@ body.feel .srow.done .chk svg{animation:tick .26s cubic-bezier(.2,1.4,.4,1)}
 /* ---------- more of the kitchen (2.1): a cookbook, a laid table, a shopping bag, salt and pepper, a pot… ---------- */
 .art{--cr:#FFE3A3;--ln:#C9B48A}
 .art .a{fill:var(--pan)}.art .ar{fill:none;stroke:var(--panr);stroke-width:3;stroke-linecap:round}
-.art .w{fill:#fff}.art .y{fill:var(--yolk)}.art .c{fill:var(--cr)}.art .hole{fill:var(--hh,var(--mark))}
+.art .w{fill:#fff}.art .y{fill:var(--yolk)}.art .c{fill:var(--cr)}.art .hole{fill:#E4572E}[data-theme=dark] .art .hole,.rod .art .hole,.cook .art .hole{fill:#1F1A17}
 .art .ln{fill:none;stroke:var(--ln);stroke-width:3;stroke-linecap:round}.art .ln.dk{stroke:#1F1A17;opacity:.35}
 .art .wire{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round}
+.art .stick{fill:none;stroke:var(--pan);stroke-width:13;stroke-linecap:round}
 .art .dots{fill:var(--yolk)}
 .art .ai svg{fill:none;stroke:#1F1A17;stroke-width:1.9}.art .ai svg [fill=currentColor]{fill:#1F1A17}
 .art .mv{transform-box:fill-box;transform-origin:50% 100%}
@@ -1272,9 +1273,11 @@ body.feel .srow.done .chk svg{animation:tick .26s cubic-bezier(.2,1.4,.4,1)}
 @keyframes art-lift{from{transform:rotate(0) translateY(0)}to{transform:rotate(9deg) translateY(-8px)}}
 .hhero.tab>.art{width:94px;right:12px;top:calc(var(--safe-t) + 7px)}
 .hhero.tab.sub>.art{width:72px;right:14px;top:calc(var(--safe-t) + 8px)}
-.hhero.obhead>.art{width:142px;right:4px;bottom:10px}
+.hhero.obhead>.art{width:138px;right:14px;bottom:10px}
 .rod>.art{width:128px;right:8px;top:12px}
 .empty>.art{width:128px}
+/* white on a white page needs an outline */
+:root:not([data-theme=dark]) .empty>.art-bag .w{stroke:var(--ln);stroke-width:3}:root:not([data-theme=dark]) .empty>.art .wire{stroke:var(--ln)}
 .empty>.art .rim,.empty>.art-plate>.art-all>.w{stroke:var(--bd);stroke-width:3}
 /* what this step is done with */
 .ck-k{position:relative}.ck-art{flex:none;width:76px;height:76px;margin:-6px 0 -6px auto}

@@ -22,12 +22,12 @@ export const MORE_IC = {
   pizza: P('<path d="M3.5 7c5.5-3 11.5-3 17 0L12 21z"/><path d="M5 9.8c4.7-2.3 9.3-2.3 14 0"/><circle cx="10.2" cy="12" r="1.2"/><circle cx="13.8" cy="13.5" r="1.2"/><path d="M12 17h.01"/>'),
   croissant: P('<path d="M3 16.5C2.5 9.5 6.5 5 12 5s9.5 4.5 9 11.5c-1.5.8-3.5.5-4.5-1-.5-2.2-2-3.5-4.5-3.5s-4 1.3-4.5 3.5c-1 1.5-3 1.8-4.5 1z"/><path d="M9.5 5.5l.7 6.7M14.5 5.5l-.7 6.7M4.5 10l3.8 4M19.5 10l-3.8 4"/>'),
   paella: P('<ellipse cx="12" cy="12.5" rx="7.5" ry="6.5"/><path d="M4.5 11H2v3h2.5M19.5 11H22v3h-2.5M9 11c1.5-1.5 3-1 3.5.5M14.5 10h.01M15.5 13.5h.01M10 15.3h.01M12.8 15h.01M8 13h.01"/>'),
-  olive: P('<path d="M4 5c5-.5 10 1.5 13 6M9 6c-.5 2-2 3-4 3M13 7.5c1-1.8 3-2.5 5-2"/><ellipse cx="10.5" cy="14.5" rx="3.3" ry="4.2" transform="rotate(20 10.5 14.5)"/><ellipse cx="17.5" cy="15.5" rx="2.8" ry="3.7"/><path d="M10 11l-.5-3.5M17 11.8V11"/>'),
+  olive: P('<path d="M3.5 5.5c4.5-1.5 9-.5 12.5 2.2M11.5 5.3c1.3-2.8 5-3.6 8-2.6-.9 3-4.8 4.7-8 2.6zM8.5 5.2v3.7M16 7.7l.4 2.8"/><ellipse cx="8.5" cy="13.7" rx="3.7" ry="4.8"/><ellipse cx="16.8" cy="15.2" rx="3.5" ry="4.7"/>'),
   skewer: P('<path d="M4 20 20 4"/><rect x="5.7" y="12.7" width="5" height="4" rx="1" transform="rotate(-45 8.2 14.7)"/><circle cx="12.2" cy="11.8" r="2.2"/><rect x="13" y="6.7" width="5" height="4" rx="1" transform="rotate(-45 15.5 8.7)"/>'),
   curry: P('<path d="M3 11.5h18c0 4.5-3 7.5-7 7.5h-4c-4 0-7-3-7-7.5zM8 19l-.5 1.8h9L16 19"/><path d="M6.5 11.5c1-2.5 3-3 4.5-1.5 1-2 4-2.2 5 0 1-.6 1.7.3 1.7 1.5M9 6.5c0-1.5 1-1.7 1-3.2M14 6.5c0-1.5 1-1.7 1-3.2"/>'),
   noodles: P('<path d="M3.5 12h17a8.5 8 0 0 1-17 0zM8.5 20.5h7M6 12c0-3 2.5-3 2.5 0M8.5 12c0-3 2.5-3 2.5 0M11 12c0-3 2.5-3 2.5 0M12.5 9 21 3.5M14.5 10 21.5 6"/>'),
   onigiri: P('<path d="M12 4c1.5 0 2.5 1 3.5 2.7l4.7 9.3c1 2-.2 4-2.7 4h-11c-2.5 0-3.7-2-2.7-4l4.7-9.3C9.5 5 10.5 4 12 4z"/><path d="M8.8 20v-5.5h6.4V20M10.5 9.5h.01M13.5 8.5h.01"/>'),
-  bibim: P('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.6"/><path d="M12 9.4V3.5M14.3 13.3l5.1 3M9.7 13.3l-5.1 3"/>'),
+  bibim: P('<circle cx="12" cy="12" r="9.3"/><circle cx="12" cy="12" r="6.5"/><rect x="8.6" y="9" width="3" height="3" rx=".5"/><circle cx="14.4" cy="10.7" r="1.5"/><circle cx="12.3" cy="14.8" r="1.5"/>'),
   pho: P('<path d="M3.5 11.5h17a8.5 8 0 0 1-17 0zM8.5 20h7"/><path d="M6 11.5c1.5-3 4-3 6 0 2-3 4.5-3 6 0M12 7.5c0-2 1-3.5 3.5-4 .3 2-.8 3.7-3.5 4zM9 5.5c.2-1 0-1.7-.5-2.5"/>'),
   taco: P('<path d="M3 18.5C3 11.5 7 7 12 7s9 4.5 9 11.5z"/><path d="M5.2 11.2C4.5 9.5 6 8 7.5 8.5 7.8 6.5 10 6 11 7c1-1.8 3.5-1.5 4 .4 1.7-.6 3.3.8 2.9 2.6 1.3.2 1.7 1.5 1.3 2.6M8 14h.01M12 12h.01M15.5 15h.01M11 16h.01"/>'),
   burger: P('<path d="M4 10.5C4 7 7.5 4.5 12 4.5s8 2.5 8 6zM4 16.5h16c0 2-1.2 3-3 3H7c-1.8 0-3-1-3-3z"/><path d="M3.5 13.5c1.4 0 1.4 1 2.8 1s1.5-1 2.9-1 1.4 1 2.8 1 1.5-1 2.9-1 1.4 1 2.8 1 1.4-1 2.8-1M9 7.5h.01M12.5 7h.01M15.5 8h.01"/>'),
@@ -56,43 +56,42 @@ export const PAN = (icon = "", cls = "") => `<svg class="panart ${cls}" viewBox=
 const spot = (ic, x, y, s = 34) => ic ? `<g class="ai" transform="translate(${x - s / 2} ${y - s / 2})">${ic.replace("<svg ", `<svg width="${s}" height="${s}" `)}</g>` : "";
 const steam = (x, y) => `<g class="pan-steam" fill="none" stroke-width="4" stroke-linecap="round" transform="translate(${x} ${y})"><path d="M0 26c-7-8 7-12 0-21"/><path d="M24 20c-7-8 7-12 0-21"/><path d="M48 26c-7-8 7-12 0-21"/></g>`;
 const TOOLS = {
-  // My recipes: the family cookbook with a ribbon and a wooden spoon.
-  book: ic => `<g transform="rotate(-7 86 92)"><g class="mv up"><path class="y" d="M121 12c9-4 19 2 20 14s-7 20-13 21l3 60h-10l-3-60c-7-3-10-10-9-18s5-14 12-17z"/></g>
-    <path class="c" d="M36 40h92a10 10 0 0 1 10 10v104H44a14 14 0 0 1-14-14V46z"/><path class="ln" d="M44 146h88M44 152h88"/>
-    <path class="a" d="M40 30h86a10 10 0 0 1 10 10v96H44c-8 0-14 5-14 10V40a10 10 0 0 1 10-10z"/><path class="ar" d="M48 34v98"/>
-    <circle class="w" cx="92" cy="80" r="30"/><circle class="y" cx="92" cy="80" r="22"/>${spot(ic, 92, 80, 30)}<path class="y" d="M60 134h16v32l-8-7-8 7z"/></g>`,
+  // My recipes: the family cookbook with a ribbon.
+  book: ic => `<g transform="rotate(-6 86 90)"><path class="c" d="M36 34h94a8 8 0 0 1 8 8v110a8 8 0 0 1-8 8H42a16 16 0 0 1-16-16V44a10 10 0 0 1 10-10z"/><path class="ln" d="M44 143h86M44 151h86"/>
+    <path class="a" d="M38 14h92a8 8 0 0 1 8 8v112H42a16 16 0 0 0-16 11V26a12 12 0 0 1 12-12z"/><path class="ar" d="M46 24v100"/>
+    <circle class="w" cx="92" cy="74" r="31"/><circle class="y" cx="92" cy="74" r="23"/>${spot(ic, 92, 74, 31)}<path class="y" d="M106 134h16v34l-8-7-8 7z"/></g>`,
   // The week's plan: the table is laid.
-  plate: ic => `<circle class="w" cx="86" cy="90" r="56"/><circle class="ln" cx="86" cy="90" r="42" fill="none"/><circle class="y mv pop" cx="86" cy="90" r="29"/>${spot(ic, 86, 90, 38)}
-    <g class="mv fork"><path class="a" d="M5 34a3 3 0 0 1 6 0v20h3V34a3 3 0 0 1 6 0v20h3V34a3 3 0 0 1 6 0v26c0 8-4 12-8 14v66a5 5 0 0 1-10 0V74c-4-2-8-6-8-14z" transform="translate(-6 0)"/></g>
-    <g class="mv knife"><path class="a" d="M152 30c10 6 14 22 14 40 0 10-3 16-6 19v51a5 5 0 0 1-10 0V34c0-3 1-4 2-4z"/></g>`,
-  // Shopping: a paper bag from the shop.
-  bag: ic => `<g class="mv up"><path class="y" d="M40 14c8-8 21-4 24 6l18 64-34 6-17-62c-1-5 4-9 9-14z"/><path class="ln" d="M44 32l14-8M49 48l14-8M53 64l14-8"/></g>
-    <g class="mv up two"><path class="w" d="M84 34h20v14c8 5 11 12 11 20v26H73V68c0-8 3-15 11-20z"/><path class="a" d="M82 24h24v13H82z"/></g>
-    <g class="mv up"><path class="a" d="M122 44c12-6 25 5 23 20l-6 30h-28l-2-30c0-9 5-16 13-20z"/><path class="ar" d="M126 44c0-9 5-14 13-16"/></g>
-    <path class="c" d="M28 78l10 8 11-8 11 8 11-8 11 8 11-8 11 8 11-8 11 8 10-8 6 80a9 9 0 0 1-9 10H31a9 9 0 0 1-9-10z"/><circle class="y" cx="86" cy="126" r="26"/>${spot(ic, 86, 126, 34)}`,
+  plate: ic => `<circle class="w" cx="86" cy="88" r="54"/><circle class="ln" cx="86" cy="88" r="41" fill="none"/><circle class="y mv pop" cx="86" cy="88" r="29"/>${spot(ic, 86, 88, 38)}
+    <g class="mv fork"><path class="a" d="M4 32a2.5 2.5 0 0 1 5 0v22h3.5V32a2.5 2.5 0 0 1 5 0v22H21V32a2.5 2.5 0 0 1 5 0v28c0 8-3 12-7 14v66a4 4 0 0 1-8 0V74c-4-2-7-6-7-14z"/></g>
+    <g class="mv knife"><path class="a" d="M150 30c0-2 2-3 4-1 9 8 13 24 13 41 0 10-3 15-8 18v52a4.5 4.5 0 0 1-9 0z"/></g>`,
+  // Shopping: a paper bag from the shop, everything standing straight and inside it.
+  bag: ic => `<g class="mv up"><path class="y" d="M36 34a15 15 0 0 1 30 0v70H36z"/><path class="ln" d="M44 42l14-7M44 57l14-7M44 72l14-7"/></g>
+    <g class="mv up two"><path class="w" d="M79 32h14v12c7 4 11 10 11 18v42H68V62c0-8 4-14 11-18z"/><rect class="a" x="76" y="18" width="20" height="15" rx="4"/></g>
+    <g class="mv up"><path class="a" d="M106 66c0-13 6-22 15-22s15 9 15 22v38h-30z"/><path class="ar" d="M121 44c0-8 3-13 9-16"/></g>
+    <path class="c" d="M26 80l10 8 10-8 10 8 10-8 10 8 10-8 10 8 10-8 10 8 10-8 10 8 10-8 5 76a10 10 0 0 1-10 10H31a10 10 0 0 1-10-10z"/><circle class="y" cx="86" cy="126" r="26"/>${spot(ic, 86, 126, 34)}`,
   // Settings: season it to taste, the salt cellar and the pepper mill.
   salt: ic => `<g class="mv shake"><path class="a" d="M26 40c0-14 12-24 28-24s28 10 28 24v8H26z"/><path class="w" d="M26 48h56l6 90c1 12-7 20-18 20H38c-11 0-19-8-18-20z"/><circle class="y" cx="54" cy="102" r="26"/>${spot(ic, 54, 102, 34)}<g class="dots"><circle cx="44" cy="31" r="3"/><circle cx="54" cy="27" r="3"/><circle cx="64" cy="31" r="3"/></g></g>
     <circle class="y" cx="128" cy="34" r="12"/><path class="a" d="M108 62c0-12 8-20 20-20s20 8 20 20c0 9-5 13-7 18h-26c-2-5-7-9-7-18zM115 84h26c0 22 13 30 13 58v8a8 8 0 0 1-8 8h-36a8 8 0 0 1-8-8v-8c0-28 13-36 13-58z"/><path class="ar" d="M111 120h34M106 136h44"/>`,
   // A pot with the lid dancing.
-  pot: ic => `${steam(62, 0)}<g class="mv lid"><path class="a" d="M30 62c4-20 26-30 56-30s52 10 56 30z"/><circle class="y" cx="86" cy="28" r="9"/><path class="ar" d="M46 54c6-8 16-12 26-13"/></g>
-    <path class="a" d="M8 82h20v18H14a6 6 0 0 1-6-6zM164 82h-20v18h14a6 6 0 0 0 6-6z"/><path class="a" d="M24 70h124v66a22 22 0 0 1-22 22H46a22 22 0 0 1-22-22z"/><path class="ar" d="M24 82h124"/><circle class="w" cx="86" cy="118" r="30"/><circle class="y" cx="86" cy="118" r="22"/>${spot(ic, 86, 118, 30)}`,
-  // A chopping board and a knife.
-  board: ic => `<path class="c" d="M22 44a14 14 0 0 1 14-14h20l6-16a10 10 0 0 1 10-6h12a10 10 0 0 1 10 6l6 16h20a14 14 0 0 1 14 14v100a14 14 0 0 1-14 14H36a14 14 0 0 1-14-14z"/><circle class="hole" cx="78" cy="25" r="6"/><path class="ln" d="M36 146h84M36 46h30M90 46h30"/>
-    <circle class="y" cx="70" cy="98" r="30"/>${spot(ic, 70, 98, 38)}<g class="mv chop"><path class="w" d="M118 26c18 8 28 32 28 62v14h-28z"/><path class="a" d="M116 100h32v12a6 6 0 0 1-3 5v41a10 10 0 0 1-20 0v-41l-9-7z"/></g>`,
+  pot: ic => `${steam(62, -4)}<g class="mv lid"><path class="a" d="M24 64c3-20 28-30 62-30s59 10 62 30a3 3 0 0 1-3 3H27a3 3 0 0 1-3-3z"/><circle class="y" cx="86" cy="28" r="9"/><path class="ar" d="M44 54c7-7 17-10 28-11"/></g>
+    <rect class="a" x="6" y="84" width="160" height="18" rx="7"/><path class="a" d="M24 71h124v65a22 22 0 0 1-22 22H46a22 22 0 0 1-22-22z"/><path class="ar" d="M32 82h108"/><circle class="w" cx="86" cy="120" r="29"/><circle class="y" cx="86" cy="120" r="22"/>${spot(ic, 86, 120, 30)}`,
+  // A chopping board, and a knife next to it.
+  board: ic => `<path class="c" d="M12 48a12 12 0 0 1 12-12h20l5-14a10 10 0 0 1 9-6h12a10 10 0 0 1 9 6l5 14h20a12 12 0 0 1 12 12v98a12 12 0 0 1-12 12H24a12 12 0 0 1-12-12z"/><circle class="hole" cx="64" cy="29" r="6"/><path class="ln" d="M26 146h76"/>
+    <circle class="y" cx="64" cy="92" r="31"/>${spot(ic, 64, 92, 40)}<g class="mv chop"><path class="w" d="M129 20c0-2 2-3 4-2 17 10 25 32 25 60v18h-29z"/><path class="a" d="M129 96h29v10a6 6 0 0 1-6 6v38a8.5 8.5 0 0 1-17 0v-38a6 6 0 0 1-6-6z"/></g>`,
   // A bowl with a whisk.
-  bowl: ic => `<g class="mv whisk"><path class="a" d="M112 2l12 5-20 48-12-5z"/><path class="wire" d="M98 52c-22 10-34 32-28 46M98 52c-10 14-14 32-8 48M100 53c2 16 2 34-2 46M102 54c14 12 18 32 6 46"/></g>
-    <path class="y" d="M24 84c12-10 30 4 46-2s28-8 44 0 24 0 34 2l-6 16H30z"/><path class="a" d="M12 86h148c0 42-24 66-48 70H60c-24-4-48-28-48-70z"/><path class="ar" d="M24 100h124"/><circle class="w" cx="86" cy="126" r="22"/>${spot(ic, 86, 126, 30)}`,
+  bowl: ic => `<g class="mv whisk"><path class="wire" d="M100 48C74 56 66 78 76 100M100 48c-10 12-13 32-9 52M100 48c4 14 4 34 0 52M100 48c18 8 22 32 10 52"/><path class="stick" d="M102 46l16-38"/></g>
+    <path class="y" d="M22 88c10-12 28 2 44-3s28-8 44 0 26-4 40 3l-4 14H26z"/><path class="a" d="M12 88h148c0 40-22 62-46 70H58c-24-8-46-30-46-70z"/><path class="ar" d="M26 100h120"/><circle class="w" cx="86" cy="128" r="23"/><circle class="y" cx="86" cy="128" r="17"/>${spot(ic, 86, 128, 24)}`,
   // An oven with something in it.
-  oven: ic => `${steam(62, 0)}<rect class="a" x="16" y="34" width="140" height="124" rx="16"/><path class="ar" d="M16 64h140"/><circle class="w" cx="38" cy="49" r="6"/><circle class="w" cx="58" cy="49" r="6"/><circle class="y" cx="134" cy="49" r="7"/>
-    <rect class="y mv glow" x="32" y="76" width="108" height="68" rx="10"/><path class="ln dk" d="M32 126h108"/>${spot(ic, 86, 104, 42)}`,
+  oven: ic => `${steam(62, 0)}<rect class="a" x="16" y="34" width="140" height="124" rx="16"/><path class="ar" d="M26 64h120"/><circle class="w" cx="38" cy="49" r="6"/><circle class="w" cx="58" cy="49" r="6"/><circle class="y" cx="134" cy="49" r="7"/>
+    <rect class="y mv glow" x="32" y="76" width="108" height="68" rx="10"/><path class="ln dk" d="M42 128h88"/>${spot(ic, 86, 104, 42)}`,
   // A kitchen timer: something needs its time.
   timer: ic => `<g class="mv ring"><rect class="y" x="76" y="4" width="20" height="18" rx="6"/><circle class="a" cx="86" cy="92" r="70"/><circle class="w" cx="86" cy="92" r="54"/><path class="ln" d="M86 46v10M86 128v10M40 92h10M122 92h10M53 59l7 7M112 118l7 7M119 59l-7 7M60 118l-7 7"/><circle class="y" cx="86" cy="92" r="30"/>${spot(ic, 86, 92, 38)}</g>`,
   // Kitchen scales.
-  scale: ic => `<g class="mv press"><path class="y" d="M62 26a15 15 0 1 1 28 0zM88 28a12 12 0 1 1 24 0z"/><path class="w" d="M22 28h128c0 18-18 30-40 30H62c-22 0-40-12-40-30z"/><path class="ar" d="M86 58v14"/></g>
-    <path class="a" d="M46 70h80a12 12 0 0 1 12 10l12 66a12 12 0 0 1-12 14H34a12 12 0 0 1-12-14l12-66a12 12 0 0 1 12-10z"/><circle class="w" cx="86" cy="114" r="34"/><circle class="y" cx="86" cy="114" r="25"/>${spot(ic, 86, 114, 32)}`,
+  scale: ic => `<g class="mv press"><circle class="y" cx="72" cy="22" r="15"/><circle class="y" cx="99" cy="25" r="12"/><path class="w" d="M20 30h132c0 17-18 28-42 28H62c-24 0-42-11-42-28z"/><rect class="a" x="76" y="56" width="20" height="18"/></g>
+    <path class="a" d="M46 70h80a12 12 0 0 1 12 10l12 66a12 12 0 0 1-12 14H34a12 12 0 0 1-12-14l12-66a12 12 0 0 1 12-10z"/><circle class="w" cx="86" cy="115" r="34"/><circle class="y" cx="86" cy="115" r="25"/>${spot(ic, 86, 115, 32)}`,
   // Lifted the lid and nothing there.
-  cloche: ic => `<g class="mv lift"><circle class="y" cx="86" cy="18" r="9"/><path class="a" d="M20 92c0-40 30-66 66-66s66 26 66 66z"/><path class="ar" d="M38 78c4-20 16-32 32-37"/></g>
-    <circle class="y" cx="86" cy="112" r="24"/>${spot(ic, 86, 112, 32)}<path class="w rim" d="M8 138h156c-4 12-14 18-26 18H34c-12 0-22-6-26-18z"/>`
+  cloche: ic => `<g class="mv lift"><circle class="y" cx="86" cy="20" r="9"/><path class="a" d="M22 88c0-38 28-62 64-62s64 24 64 62a3 3 0 0 1-3 3H25a3 3 0 0 1-3-3z"/><path class="ar" d="M40 76c4-18 15-29 30-34"/></g>
+    <circle class="y" cx="86" cy="116" r="24"/>${spot(ic, 86, 116, 32)}<path class="w rim" d="M8 138h156c-4 12-14 18-26 18H34c-12 0-22-6-26-18z"/>`
 };
 export const ART = (kind, icon = "", cls = "") => TOOLS[kind] ? `<svg class="panart art art-${kind} ${cls}" viewBox="0 0 172 172" aria-hidden="true"><g class="art-all">${TOOLS[kind](icon)}</g></svg>` : PAN(icon, cls);
 
