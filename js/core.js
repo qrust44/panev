@@ -7,7 +7,7 @@ import { LIB, LIB_BY_ID, prep } from "./recipes.js";
 import * as S from "./store.js";
 import { PHOTOS } from "../data/photos.js";
 
-export const VERSION = "1.20.3";
+export const VERSION = "1.21.0";
 export const $ = s => document.querySelector(s);
 export const app = $("#app");
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -154,7 +154,7 @@ const UNIT_SYS = ["metric", "uk", "us"];
 const guessUnits = () => { const l = (navigator.languages || [navigator.language || ""]).join(","); return /en-US/i.test(l) ? "us" : /en-GB/i.test(l) ? "uk" : "metric"; };
 // Features that can be switched off one by one in Settings → Features. Voice commands start off:
 // in some browsers (Chrome) the speech is recognised on Google's servers.
-export const FEATS = ["searchCats", "people", "shopPick", "macros", "plan", "planFind", "planNote", "dinner", "voice", "voiceAuto", "voiceCmd", "paste", "pan", "listShare", "photos", "libPhotos", "pplPhotos", "season", "print"];
+export const FEATS = ["searchCats", "people", "shopPick", "macros", "plan", "planFind", "planNote", "favGroups", "stepClean", "dinner", "voice", "voiceAuto", "voiceCmd", "paste", "pan", "listShare", "photos", "libPhotos", "pplPhotos", "season", "print"];
 const FEAT_OFF = ["voiceAuto", "voiceCmd", "macros"];
 // When the reminder for the day's planned meal comes (hour of the day).
 export const PLAN_HOURS = [7, 9, 12, 16, 18];
@@ -217,7 +217,16 @@ export function pplList() {
   }
   return pplCache;
 }
-export const allRecipes = () => [...ownList(), ...LIB, ...pplList()];
+// Your own version of a library recipe (an edited copy; `from` = the library id) takes the original's place in
+// every list, so a favourite you adjusted stays one entry. The original is still one tap away from your version.
+export const verOf = r => !!(r?.own && r.from && LIB_BY_ID[r.from]);
+export const versionOf = id => ownList().find(r => r.from === id && LIB_BY_ID[id]) || null;
+export const allRecipes = () => { const own = ownList(), hid = new Set(own.filter(verOf).map(r => r.from)); return [...own, ...(hid.size ? LIB.filter(r => !hid.has(r.id)) : LIB), ...pplList()]; };
+// A favourite (or rating, note) moves to your version when you save it, and back to the original when you delete it.
+export function moveMarks(from, to) {
+  const f = favs(); if (f.includes(from) && !f.includes(to)) S.set("favs", f.map(x => x === from ? to : x));
+  for (const k of ["rates", "notes"]) { const o = S.get(k, {}) || {}; if (o[from] != null && o[to] == null) { const n = { ...o, [to]: o[from] }; delete n[from]; S.set(k, n); } }
+}
 export const byId = id => LIB_BY_ID[id] || ownList().find(r => r.id === id) || (typeof id === "string" && id.startsWith("p-") ? pplList().find(r => r.id === id) : null) || null;
 export const name = r => L2(r.n);
 

@@ -1,14 +1,16 @@
 // Writing your own recipe (or your own copy of one from the library).
-import { $, app, esc, uid, IC, t, getLang, S, FOODS, norm, ST, byId, name, toast, go, goBack, MEALS, CUISINES, L2, clamp, ownRaw, openSheet, closeSheet, foodInDiet, pantry, feat, photoOf } from "./core.js";
+import { $, app, esc, uid, IC, t, getLang, S, FOODS, norm, ST, byId, name, toast, go, goBack, MEALS, CUISINES, L2, clamp, ownRaw, openSheet, closeSheet, foodInDiet, pantry, feat, photoOf, moveMarks } from "./core.js";
 import { makePhoto, pickImage, savePhoto, dropPhoto } from "./photo.js";
 import { AISLES } from "./foods.js";
 import { stepText } from "./units.js";
 import { shareEdit, ORIG } from "./community.js";
 import { offer, withdraw, bigChange, pplOn } from "./people.js";
 import { rank, matchFood } from "./match.js";
+import { navHTML } from "./home.js";
+import { LIB_BY_ID } from "./recipes.js";
 
 const UNIT_OPTS = ["g", "ml", "pc", "tbsp", "tsp", "pinch", "tt"];
-let draft = null, draftKey = null, pending = null;
+let draft = null, draftKey = null, pending = null, marked = new Set();
 // A recipe read from pasted text (js/paste.js) opens here as a draft to check and save.
 export function setDraft(d) { pending = d; draft = null; draftKey = null; }
 
@@ -29,7 +31,7 @@ const blank = () => ({ id: "u-" + uid(), name: "", s: ST.serv || 2, t: 30, d: 1,
 
 export function renderEditor(arg) {
   if (draftKey !== arg || !draft) {
-    draftKey = arg;
+    draftKey = arg; marked = new Set();
     if (arg === "paste") { draft = pending ? { ...blank(), ...pending } : blank(); pending = null; }
     else if (arg === "new") draft = blank();
     else if (arg === "pick") { draft = blank(); draft.ings = []; setTimeout(() => openPicker(arg), 50); }
@@ -59,13 +61,13 @@ export function renderEditor(arg) {
       <button class="icon sm" data-rmi="${i}" aria-label="${t("remove")}">${IC.x}</button></li>`).join("")}</ul>
     <div class="row2"><button class="btn ghost small" id="ed-pick">${IC.check}${t("edPick")}</button><button class="btn ghost small" id="ed-addi">${IC.plus}${t("edAddIng")}</button></div>
     <h2>${t("steps")}</h2>
-    <ol class="edsteps">${d.steps.map((s, i) => `<li data-s="${i}"><span class="n">${i + 1}</span><div><textarea class="st-t" rows="3" maxlength="600" placeholder="${t("edStepPh")}" aria-label="${t("stepN", { n: i + 1 })}">${esc(s.text)}</textarea>
+    <ol class="edsteps">${d.steps.map((s, i) => `<li data-s="${i}"${marked.has(i) ? ' class="mark"' : ""}><span class="n">${i + 1}</span><div><textarea class="st-t" rows="3" maxlength="600" placeholder="${t("edStepPh")}" aria-label="${t("stepN", { n: i + 1 })}">${esc(s.text)}</textarea>
       <label class="tmin">${IC.timer}<span>${t("edTimer")}</span><input class="st-m" type="number" inputmode="numeric" min="0" max="600" value="${s.min}" placeholder="–"> min</label></div>
       <button class="icon sm" data-rms="${i}" aria-label="${t("remove")}">${IC.x}</button></li>`).join("")}</ol>
     <button class="btn ghost small" id="ed-adds">${IC.plus}${t("edAddStep")}</button>
     ${pplOn() ? `<div class="tglrow pubrow"><span><span><b>${t("pubT")}</b><small>${t("pubS")}</small></span></span><button class="tgl" id="ed-pub" role="switch" aria-checked="${pubOf(d)}" aria-label="${t("pubT")}"><i></i></button></div>` : ""}
     <p class="small">${t(pplOn() ? "edPrivatePpl" : "edPrivate")}</p>
-  </div>`;
+  </div>${navHTML("mine")}`;
   bind(arg);
 }
 
@@ -130,8 +132,20 @@ function bind(arg) {
   $("#ed-addi").onclick = () => { readForm(); draft.ings.push({ f: "", name: "", q: "", u: "g" }); renderEditor(arg); app.querySelector(".edings li:last-child .ing-n")?.focus(); };
   $("#ed-pub") && ($("#ed-pub").onclick = e => { draft.pub = !pubOf(draft); e.currentTarget.setAttribute("aria-checked", draft.pub); });
   $("#ed-adds").onclick = () => { readForm(); draft.steps.push({ text: "", min: "" }); renderEditor(arg); app.querySelector(".edsteps li:last-child textarea")?.focus(); };
-  app.querySelectorAll("[data-rmi]").forEach(b => b.onclick = () => { readForm(); draft.ings.splice(+b.dataset.rmi, 1); if (!draft.ings.length) draft.ings.push({ f: "", name: "", q: "", u: "g" }); redraw(); });
-  app.querySelectorAll("[data-rms]").forEach(b => b.onclick = () => { readForm(); draft.steps.splice(+b.dataset.rms, 1); if (!draft.steps.length) draft.steps.push({ text: "", min: "" }); redraw(); });
+  app.querySelectorAll("[data-rmi]").forEach(b => b.onclick = () => {
+    readForm();
+    const [gone] = draft.ings.splice(+b.dataset.rmi, 1); if (!draft.ings.length) draft.ings.push({ f: "", name: "", q: "", u: "g" });
+    // Out of the steps too, where it sits in a list; a step that still names it is marked for you.
+    if (gone?.name && feat("stepClean")) {
+      const prev = draft.steps.map(s => s.text), res = cleanSteps(prev, gone.name, draft.ings.map(g => g.name));
+      res.texts.forEach((x, i) => { draft.steps[i].text = x; });
+      marked = new Set(res.left);
+      const nums = l => l.map(i => i + 1).join(", ");
+      if (res.changed.length || res.left.length) toast(res.changed.length ? t("edStepsOut", { n: nums(res.changed) }) + (res.left.length ? " " + t("edStepsLeft", { n: nums(res.left) }) : "") : t("edStepsLeft", { n: nums(res.left) }), res.changed.length ? () => { prev.forEach((x, i) => { if (draft.steps[i]) draft.steps[i].text = x; }); marked = new Set(); redraw(); } : null);
+    }
+    redraw();
+  });
+  app.querySelectorAll("[data-rms]").forEach(b => b.onclick = () => { readForm(); marked = new Set(); draft.steps.splice(+b.dataset.rms, 1); if (!draft.steps.length) draft.steps.push({ text: "", min: "" }); redraw(); });
   app.querySelectorAll(".ing-u").forEach(sel => sel.onchange = () => { sel.parentElement.querySelector(".ing-q").disabled = sel.value === "tt"; });
   // Ingredients can be written in your own words: Panev recognises them (js/match.js) and says what it counts them as.
   // The suggestions offer the closest foods, Panev's own first, then Sousto's.
@@ -178,6 +192,8 @@ function bind(arg) {
     raw.pub = pub;
     const all = ownRaw().filter(x => x.id !== raw.id);
     S.set("own", [raw, ...all]);
+    // Your adjusted library recipe takes the original's place: in favourites (same spot), with its stars and note.
+    if (raw.from && LIB_BY_ID[raw.from] && !before) moveMarks(raw.from, raw.id);
     if (pplOn()) { if (pub && !raw.gone) offer(raw); else if (!pub && raw.sid && !raw.gone) withdraw(raw.sid); }
     if (d.photo === null) dropPhoto(raw.id); else if (d.photo) savePhoto(raw.id, d.photo);
     draft = null; draftKey = null;
@@ -213,4 +229,48 @@ function openPicker(arg) {
     if (sel.size) { toast(t("edPicked", { n: sel.size })); app.querySelector(".edings li .ing-q")?.focus(); }
   };
   draw();
+}
+
+/* ---------- an ingredient taken out: out of the steps too ---------- */
+// "Osmahni cibuli, česnek a chilli." without chilli → "Osmahni cibuli a česnek." Only where it sits in a list
+// (with "a", "and", "nebo", "or" or a comma); a step where it is the only thing ("Nasekej chilli.") is left for you,
+// and the editor marks it. Works on the step texts in your language; matches word stems, so "česneku" counts.
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const stemOf = w => w.length > 5 ? w.slice(0, -2) : w.length > 3 ? w.slice(0, -1) : w;
+export function cleanSteps(texts, ingName, otherNames = []) {
+  const others = new Set(otherNames.flatMap(x => norm(x).split(/[^a-z0-9]+/)).filter(w => w.length >= 3).map(stemOf));
+  const stems = [...new Set(norm(ingName).split(/[^a-z0-9]+/).filter(w => w.length >= 3).map(stemOf))].filter(s => s.length >= 3 && ![...others].some(o => o.startsWith(s) || s.startsWith(o)));
+  if (!stems.length) return { texts, changed: [], left: [] };
+  const W = `(?:${stems.map(reEsc).join("|")})[a-z]*`, ADJ = `(?:[a-z]+(?:e|ou|y|ych|ymi|eho|em|im|ed)\\s+)?`;
+  const ITEM = `${ADJ}${W}(?:\\s+${W})*`, AND = "(?:a|i|and|nebo|or)", END = "(?=[\\s.,;:!?)]|$)";
+  const pats = [
+    [new RegExp(`,\\s*${ITEM}${END}(?=\\s*,)`), () => ""],                                   // middle of a comma list
+    [new RegExp(`,\\s*${ITEM}${END}(?=\\s+${AND}\\s)`), () => ""],                          // "česnek, chilli a koření"
+    [new RegExp(`\\s+${AND}\\s+${ITEM}${END}`), () => "", true],                              // "… česnek a chilli"
+    [new RegExp(`(^|[\\s(])${ITEM}\\s+${AND}\\s+`), m => m[1]],                                // "chilli a česnek …"
+    [new RegExp(`(^|[\\s(])${ITEM},\\s*`), m => m[1]],                                         // "chilli, česnek …"
+  ];
+  const hit = new RegExp(`(^|[^a-z])${W}`);
+  const changed = [], left = [];
+  const out = texts.map((orig, i) => {
+    let o = orig, did = false;
+    for (let guard = 0; guard < 8; guard++) {
+      const n = norm(o); let done = false;
+      for (const [re, rep, last] of pats) {
+        const m = re.exec(n); if (!m) continue;
+        let a = m.index, b = m.index + m[0].length, r = rep(m), before = o.slice(0, a);
+        // "cibuli, česnek a chilli" → "cibuli a česnek": the comma before a lone last item becomes "a"/"and".
+        if (last) { const c = before.lastIndexOf(", "), seg = before.slice(c + 2); if (c >= 0 && !/[.;:!?]/.test(seg) && seg.trim().split(/\s+/).length <= 2) { const and = /\s(and|or)\s/.test(m[0]) ? " and " : " a "; before = before.slice(0, c) + and + seg; } }
+        o = before + r + o.slice(b);
+        // A sentence that now starts with a small letter gets its capital back.
+        o = o.replace(/(^|[.!?]\s+)(\p{Ll})/u, (x, p, ch) => p + ch.toUpperCase());
+        did = done = true; break;
+      }
+      if (!done) break;
+    }
+    if (did) changed.push(i);
+    if (hit.test(norm(o))) left.push(i);
+    return o;
+  });
+  return { texts: out, changed, left };
 }

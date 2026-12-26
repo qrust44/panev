@@ -23,6 +23,7 @@ Název je vždy **Panev** / panev / PANEV, nikdy „Pánev“. Česky se nesklo�
 - **Na míru:** recepty, které nesedí ke stravě nebo obsahují něco, co vynecháváš, se skryjí. Pod hledáním je vždycky vidět, kolik jich je schovaných, a jedním ťuknutím se dají ukázat. U takového receptu je v detailu upozornění a vynechaná surovina je zvýrazněná. Pořadí „Nejlíp pro tebe“ (`score` v `js/core.js`) bere v úvahu oblíbené kuchyně, čas, zkušenost, cíle, tvoje hodnocení i to, jestli máš suroviny doma. Flexitariánům dává dopředu bezmasá jídla.
 - **Hlavní obrazovka „Co dnes uvaříš?“:**
   - hledání podle názvu i surovin bez ohledu na diakritiku;
+  - druhé ťuknutí na Recepty v dolní liště (když už jsi na hlavní obrazovce) smaže hledání, rychlé volby i filtry a vrátí se nahoru (od 1.21.0);
   - rychlé volby (Pro tebe, Do 30 minut, Z toho, co mám doma, Snídaně, Polévky, Hlavní jídla, Saláty, Sladké, Svačiny, Oblíbené);
   - **Recept dne** (každý den jiný, vybraný z toho, co ti sedí);
   - pásy Rychlovky a Oblíbené klasiky;
@@ -46,6 +47,7 @@ Název je vždy **Panev** / panev / PANEV, nikdy „Pánev“. Česky se nesklo�
   - **sdílení receptu** (tlačítko Sdílet nahoře nebo v menu ⋯), viz „Sdílení receptu“ níže;
   - **Upravit po svém:** u receptu z knihovny tlačítko zkopíruje recept do Mých receptů, kde jde změnit cokoli (množství, suroviny, kroky, minutky). U vlastních receptů úprava a smazání.
 - **Režim vaření:**
+  - křížek nahoře se zeptá: **Ukončit vaření** (zmizí z hlavní obrazovky, minutky se zastaví a smažou i ze serveru, nepočítá se jako uvařené; hláška má Vrátit) nebo **Jen odložit** (počká nahoře na hlavní obrazovce, minutky běží). Lišta „Právě vaříš“ na hlavní obrazovce má vpravo vlastní křížek na ukončení (od 1.21.0);
   - velký text jednoho kroku a jen suroviny k tomu kroku s množstvím;
   - displej nezhasne (Wake Lock);
   - přejíždění prstem mezi kroky, seznam všech surovin;
@@ -58,7 +60,9 @@ Název je vždy **Panev** / panev / PANEV, nikdy „Pánev“. Česky se nesklo�
   - porce jdou měnit přímo v seznamu;
   - seřazeno podle oddělení obchodu: zelenina, pečivo, maso, ryby, mléčné, mražené, trvanlivé, konzervy, světová kuchyně, pečení, ořechy, koření, oleje, nápoje, ostatní;
   - odškrtávání, vlastní položky („pytle na odpadky“), smazání odškrtnutých, „Vrátit“, sdílení jako text (WhatsApp, zpráva…), odkazem, QR kódem nebo tiskem (viz Funkce), počet položek na ikoně v liště.
-- **Moje:** Oblíbené, Moje recepty, Uvařené (s datem).
+- **Moje:** Oblíbené, Moje recepty, Uvařené (s datem). Od 1.21.0 jsou oblíbené **podle chodů** (Hlavní jídla, Polévky, Snídaně, Saláty, Přílohy, Svačiny a dipy, Dezerty, Pečení, Nápoje, každý s ikonou a nadpisem). Čipy nahoře s počtem jídel chod ťuknutím skryjí nebo ukážou (skrytý je přeškrtnutý), volba se pamatuje (`favHide`). Když jsou oblíbená jídla jen z jednoho chodu, je to obyčejný seznam. Přepínač „Oblíbené podle chodů“ v Nastavení → Funkce.
+- **Úprava receptu z knihovny zůstává na svém místě** (od 1.21.0): uložená úprava (kopie s `from` = id původního receptu) nahradí původní recept všude v seznamech, v hledání i v oblíbených. V oblíbených zůstane jedna položka na stejném místě, i s hvězdičkami a poznámkou (`moveMarks` v `js/core.js`). Původní recept je dál k otevření: tvoje úprava má dole odkaz „Původní recept“ a původní recept nahoře upozornění „Tenhle recept máš upravený po svém“ s odkazem. „Upravit“ u původního receptu otevře tvou úpravu, druhá kopie nevznikne. Smazáním úpravy se do oblíbených vrátí původní recept.
+- **Odebraná surovina zmizí i z postupu** (od 1.21.0, `cleanSteps` v `js/editor.js`, přepínač „Odebrat i z postupu“): když v editoru odebereš surovinu, aplikace ji podle kmene slova (takže i „česneku“, „rozpůlenými chilli“) vyškrtne z kroků tam, kde je ve výčtu: „Osmahni cibuli, česnek a chilli.“ → „Osmahni cibuli a česnek.“ Funguje česky i anglicky, bez serveru. Krok, kde je jediná („Nasekej chilli.“), nechá být a orámuje ho, ať ho upravíš sám. Hláška řekne, ze kterých kroků zmizela, a má Vrátit. Slova, která má i jiná surovina v receptu (chilli paprička vs. chilli vločky), se neškrtají.
   - Vlastní editor: suroviny s našeptávačem z tabulky, takže se spočítají kalorie a strava; jde napsat i cokoli jiného.
   - **Suroviny vlastními slovy:** surovinu jde napsat po svém, česky i anglicky, s diakritikou i bez a v jakémkoli tvaru („2 cibule“, „hrášku“, „stroužek česneku“, „onions“, „kuře“, „smetana na šlehání“), a Panev ji sám pozná a započítá do kalorií. Pod políčkem se hned ukáže, za co ji počítá („≈ Hrášek (mražený)“), nebo že ji nezná. Když je množství prázdné a v názvu je číslo („2 cibule“, „200 g špaget“, „1 lžíce oleje“), Panev si ho vezme do množství a jednotky sám, a u surovin počítaných na kusy přepne jednotku na kusy. Našeptávač nabízí nejbližší suroviny. Jak to funguje (`js/match.js`, všechno v telefonu, bez serveru a zdarma): 1. tabulka surovin aplikace Panev podle názvu a hrubého kmene slova (cibule, cibuli, cibulí; hrášek, hrášku; tomatoes); 2. slovník jiných názvů (`ALIAS`: kuře, slehačka, zucchini, špagety, bujón…); 3. když ji Panev nezná, potraviny ze Sousta (`data/sousto-foods.js`, 347 základních potravin zkopírovaných ze sousto.hrot.org příkazem `node tools/sousto-foods.mjs ../sousto`, třeba tvarůžky nebo hummus). Uloží se jen to, co jsi napsal(a), rozpoznání se počítá pokaždé znovu, takže formát receptů, sdílení i staré recepty zůstávají stejné a starší vlastní recepty se začnou počítat samy. Poznaná surovina se započítá do kalorií, porce a podílu ovoce a zeleniny (i do Sousta), ale strava (vegan, bez lepku…) se u receptu s vlastními slovy dál řídí jen tím, co zaškrtneš, protože jde o odhad. V detailu receptu je pod živinami „Poznáno podle názvu: hrách = Žlutý loupaný hrách“ a „Nepočítá se (neznámé): …“. Vlastní položky v nákupním seznamu se podle toho zařadí do správného oddělení.
   - **Poskládat ze surovin** (`#/edit/pick`) a v editoru „Naklikat suroviny“: celá tabulka surovin podle oddělení obchodu s hledáním a volbou „Označit, co mám doma“. Ťukáním se vybere, co do jídla patří, a pak se jen doplní množství a postup.
@@ -431,6 +435,11 @@ Kdo napíše vlastní recept, nebo recept z knihovny hodně předělá, může h
 
 **Fotky od lidí na serveru** (tabulky `photos` a `pjudg` v D1, viz `server/schema.sql`): `POST /v1/photos` (jen JPEG, který začíná `FF D8 FF` a končí `FF D9`, 2 kB až 400 kB, 5 fotek za den z jedné adresy, nová fotka téhož člověka k témuž receptu nahradí starou), `POST /v1/photos/del` (jen autor), `POST /v1/photos/judge` (`1` / `-1` / `0`, jeden hlas na člověka, autor o své fotce nehlasuje), `GET /v1/photos` (seznam bez obrázků: id, recept, hlasy, `ok` = schválená; mezipaměť 5 minut, každá změna ji smaže), `GET /v1/photos/<id>.jpg` (obrázek s `Content-Security-Policy: default-src 'none'` a `nosniff`, uložený na rok, smazaný nebo odmítnutý vrací 404). **Pravidla:** schválená je, když `up ≥ 3` a `up ≥ 2 × dn` (`pApproved`); zmizí, když `dn ≥ 3` a `dn` tvoří aspoň dvě třetiny hlasů (`pRejected`).
 4. **Testy:** `node tools/community.mjs` zkouší `shrink` a `rejected` bez serveru, `node tools/people.cjs` celý postup naostro (tři telefony, nabídnout, uvidět, schválit, odmítnout, vypnout, smazat; zapíše a zase stáhne jeden testovací recept).
+
+## Dolní lišta a suroviny (od 1.21.0)
+
+- **Dolní lišta je vidět pořád**, i v receptu a v editoru; schovaná je jen v režimu vaření (ten má vlastní tlačítka dole) a v úvodním průvodci.
+- **Volitelná surovina, která je jídlo** (feta, šunka, ořechy), zůstává mezi hlavními surovinami, poslední a s označením „(nepovinné)“. Pod nadpisem „Koření a doladění“ je jen koření, olej, bylinky a voda (a volitelné věci, které aplikace nezná), aby sýr nevypadal jako koření.
 
 ## Nastavení (od 1.20.0)
 

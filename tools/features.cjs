@@ -82,7 +82,7 @@ const txt = (p, s) => p.$eval(s, e => e.innerText).catch(() => "");
   ok(/28 cm/.test(await txt(p, ".steps")) && !/24 cm/.test(await txt(p, ".steps")), "the step names the new tin");
   await p.click("#cook"); await p.waitForTimeout(500);
   ok(/28 cm/.test(await txt(p, "#ck-t")), "cooking mode uses the new tin");
-  await p.click("#ck-x"); await p.waitForTimeout(300);
+  await p.click("#ck-x"); await p.waitForTimeout(300); await p.click("#ck-hide"); await p.waitForTimeout(300);
   await p.selectOption("#pan", "q30"); await p.waitForTimeout(250);
   ok(/×/.test(await txt(p, ".msg")), "a rectangle tin: the note says how everything changes");
   const nopan = await p.evaluate(async () => { const pn = await import("/js/pan.js"), r = await import("/js/recipes.js"); return r.LIB.filter(x => pn.panOf(x)).map(x => x.id + ":" + pn.panOf(x).k); });
@@ -235,11 +235,11 @@ const txt = (p, s) => p.$eval(s, e => e.innerText).catch(() => "");
   await p.keyboard.press("Escape"); await p.waitForTimeout(200);
   await p.evaluate(() => window.__hear("blábolení o počasí")); await p.waitForTimeout(200);
   ok(await stepNow() === s0, "anything else is ignored");
-  await p.click("#ck-x"); await p.waitForTimeout(300);
+  await p.click("#ck-x"); await p.waitForTimeout(300); await p.click("#ck-hide"); await p.waitForTimeout(300);
   ok(!(await p.evaluate(() => window.__rec?.on)), "leaving cooking mode stops listening");
   await setFeat(p, "voice", false); await setFeat(p, "voiceCmd", false); await go(p, "cook", 400);
   ok(!(await p.$("#ck-say")) && !(await p.$("#ck-mic")), "voice off: no speaker or microphone");
-  await p.click("#ck-x"); await setFeat(p, "voice", true); await setFeat(p, "voiceAuto", false);
+  await p.click("#ck-x"); await p.waitForTimeout(250); await p.click("#ck-hide"); await setFeat(p, "voice", true); await setFeat(p, "voiceAuto", false);
 
   /* ---------- paste a recipe as text ---------- */
   const parse = await p.evaluate(async () => {

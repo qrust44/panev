@@ -4,7 +4,7 @@ import {
   $, app, esc, IC, t, getLang, S, FOODS, ST, saveST, byId, name, tile, nf, fmtTime, toast, openSheet, closeSheet, go, isFav, toggleFav,
   rates, setRate, notes, cooked, avoidedIngs, dietOK, heatable, L2, clamp, ownRaw, goBack, isIOS, isAndroid, standalone, feat, pantry,
   libPhoto, libPhotos, photoTurn,
-  DIET_IC,
+  DIET_IC, verOf, versionOf, moveMarks,
 } from "./core.js";
 import { PANS, panOf, panRatio, panStep, panNote, panLabel } from "./pan.js";
 import { qty, stepText } from "./units.js";
@@ -14,6 +14,7 @@ import { norm } from "./foods.js";
 import { addToShop, shopKey } from "./shop.js";
 import { openShare } from "./share.js";
 import { LIB_BY_ID } from "./recipes.js";
+import { navHTML } from "./home.js";
 import { judge, myVote, withdraw, offer } from "./people.js";
 import { pphOn, photosFor, imgURL, votePhoto, preparePhoto, sendPhoto, dropMine } from "./pphotos.js";
 
@@ -21,8 +22,11 @@ import { pphOn, photosFor, imgURL, votePhoto, preparePhoto, sendPhoto, dropMine 
 // fresh herbs, anything optional). Order within each group stays as written. One group if nothing is extra.
 const EXTRA_AISLES = ["spice", "oil"];
 function ingGroups(r) {
-  const main = [], extra = [];
-  r.ings.forEach((g, i) => { const f = FOODS[g.f]; (g.opt || (f && (EXTRA_AISLES.includes(f.aisle) || f.kind === "water" || f.kind === "herb")) ? extra : main).push(i); });
+  // Seasoning goes under its own heading. An optional ingredient that is food (feta, ham, nuts) stays with the
+  // main ones, last and marked "optional", so cheese never reads as a spice.
+  const main = [], opt = [], extra = [];
+  r.ings.forEach((g, i) => { const f = FOODS[g.f], seas = f && (EXTRA_AISLES.includes(f.aisle) || f.kind === "water" || f.kind === "herb"); (seas ? extra : g.opt ? (f ? opt : extra) : main).push(i); });
+  main.push(...opt);
   return main.length && extra.length ? [main, extra] : [[...main, ...extra]];
 }
 const serv = {}; // servings chosen per recipe while the app is open
@@ -164,7 +168,7 @@ export function renderDetail(id) {
   let r = byId(id);
   const cm = r?.comm, showOrig = !!cm && origView.has(id);
   if (showOrig) r = r.orig;
-  if (!r) { app.innerHTML = `<div class="page"><header class="top"><button class="icon" id="back" aria-label="${t("back")}">${IC.back}</button></header><div class="empty">${IC.search}<b>${t("notFoundT")}</b><a class="btn small" href="#/">${t("browse")}</a></div></div>`; $("#back").onclick = () => goBack(""); return; }
+  if (!r) { app.innerHTML = `<div class="page"><header class="top"><button class="icon" id="back" aria-label="${t("back")}">${IC.back}</button></header><div class="empty">${IC.search}<b>${t("notFoundT")}</b><a class="btn small" href="#/">${t("browse")}</a></div></div>${navHTML("home")}`; $("#back").onclick = () => goBack(""); return; }
   const pf = panFor(r), n = servOf(r), k = n / r.s * pf.k, avoid = new Set(avoidedIngs(r)), tk = ticked[r.id] || (ticked[r.id] = new Set());
   const fav = isFav(r.id), rt = rates()[r.id] || 0, note = notes()[r.id] || "", cc = (cooked()[r.id] || []).length;
   const warn = [];
@@ -181,6 +185,7 @@ export function renderDetail(id) {
     ${heroPhoto(r)}
     <div class="hero${heroHas(r) ? " withph" : ""}">${tile(r, "hero")}<div><h1>${esc(name(r))}</h1>
       <p class="meta"><span>${IC.clock}${fmtTime(r.t)}</span><span>${IC.flame}${t("diff_" + r.d)}</span>${r.c ? `<span>${IC.globe}${t("c_" + r.c)}</span>` : ""}${feat("macros") ? "" : `<span class="kc">${nf(N.kcal)} kcal</span>`}</p></div></div>
+    ${!r.own && !r.ppl && versionOf(r.id) ? `<p class="msg verhas">${IC.edit}<span>${t("verHas")} <a class="link" href="#/r/${esc(versionOf(r.id).id)}">${t("verOpen")}</a></span></p>` : ""}
     ${r.ppl ? pplNote(r) : r.own && r.sid && feat("people") ? `<p class="pplown${r.gone ? " gone" : ""}">${IC.users}<span>${t(r.gone ? "pplGone" : "pplShared")}</span></p>` : ""}
     ${badges.length ? `<div class="badges">${badges.map(b => `<span class="badge-d">${IC[DIET_IC[b]] || ""}${t("p_" + b)}</span>`).join("")}</div>` : ""}
     ${warn.length ? `<div class="msg warn">${warn.map(w => `<span>${esc(w)}</span>`).join("")}</div>` : ""}
@@ -203,8 +208,8 @@ export function renderDetail(id) {
       ${cc ? `<p class="small">${t("cookedTimes", { n: cc })}</p>` : ""}
       <label class="fld"><span>${t("yourNote")}</span><textarea id="note" rows="2" maxlength="800" placeholder="${t("notePh")}">${esc(note)}</textarea></label>
       ${r.own ? `<button class="btn ghost small" id="adjust">${IC.edit}${t("editRecipe")}</button>` : `<button class="btn ghost small" id="adjust">${IC.edit}${t("adjustMine")}</button><p class="small">${t("adjustMineS")}</p>`}</section>
-    <p class="small center src">${r.ppl ? t("pplRecipe") : r.own ? t("ownRecipe") : t("libRecipe")}</p>
-  </div>`;
+    <p class="small center src">${r.ppl ? t("pplRecipe") : r.own ? (verOf(r) ? `${t("verRecipe")} <a class="link" href="#/r/${esc(r.from)}">${t("verOrig")}</a>` : t("ownRecipe")) : t("libRecipe")}</p>
+  </div>${navHTML("home")}`;
   const re = () => { const y = scrollY; renderDetail(id); scrollTo(0, y); };
   if (r.ppl) {
     const pid = r.ppl.id;
@@ -221,7 +226,8 @@ export function renderDetail(id) {
   app.querySelectorAll("[data-alt]").forEach(b => b.onclick = () => { const p = $("#alt-" + b.dataset.alt), open = p.hidden; p.hidden = !open; b.setAttribute("aria-expanded", open); });
   app.querySelectorAll("[data-tk]").forEach(b => b.onclick = () => { const i = +b.dataset.tk; if (tk.has(i)) tk.delete(i); else tk.add(i); b.setAttribute("aria-pressed", tk.has(i)); b.parentElement.classList.toggle("tk", tk.has(i)); });
   app.querySelectorAll("[data-rt]").forEach(b => b.onclick = () => { const v = +b.dataset.rt; setRate(r.id, v === rt ? 0 : v); re(); });
-  $("#adjust").onclick = $("#adjust2").onclick = () => go("edit/" + (r.own ? r.id : "copy:" + r.id));
+  // A recipe you already adjusted: adjusting it again changes your version, not a second copy.
+  $("#adjust").onclick = $("#adjust2").onclick = () => { const v = !r.own && !r.ppl && versionOf(r.id); go("edit/" + (r.own ? r.id : v ? v.id : "copy:" + r.id)); };
   const nt = $("#note"); nt.onchange = nt.onblur = () => { const all = { ...notes() }; const v = nt.value.trim(); if (v) all[r.id] = v; else delete all[r.id]; S.set("notes", all); };
   $("#cook").onclick = () => startCooking(r, n, pf);
   $("#toshop").onclick = () => feat("shopPick") ? pickShop(r, n, Math.round(n * pf.k * 10) / 10, n / r.s * pf.k, tk) : (() => { const undo = addToShop(r.id, Math.round(n * pf.k * 10) / 10); toast(t("addedShop", { n }), () => { undo(); }); })();
@@ -258,9 +264,12 @@ function moreMenu(r) {
   const c = sh.querySelector("#m-copy"); if (c) c.onclick = () => { closeSheet(true); go("edit/copy:" + r.id); };
   const d = sh.querySelector("#m-del"); if (d) d.onclick = () => {
     if (!d.dataset.armed) { d.dataset.armed = 1; d.textContent = t("deleteQ"); return; }
-    const prev = ownRaw(), ph = S.get("ph:" + r.id, null), mine = prev.find(x => x.id === r.id); S.set("own", prev.filter(x => x.id !== r.id)); S.del("ph:" + r.id); closeSheet(true); go("mine");
+    const prev = ownRaw(), ph = S.get("ph:" + r.id, null), mine = prev.find(x => x.id === r.id), marks = ["favs", "rates", "notes"].map(k => [k, S.get(k, null)]);
+    S.set("own", prev.filter(x => x.id !== r.id)); S.del("ph:" + r.id); closeSheet(true);
+    if (verOf(r) && !versionOf(r.from)) moveMarks(r.id, r.from);
+    go("mine");
     if (mine?.sid && !mine.gone) withdraw(mine.sid);
-    toast(t("deleted"), () => { S.set("own", prev); if (ph) S.set("ph:" + r.id, ph); if (mine?.sid && !mine.gone && mine.pub) offer(mine); go("r/" + r.id); });
+    toast(t("deleted"), () => { S.set("own", prev); for (const [k, v] of marks) if (v != null) S.set(k, v); if (ph) S.set("ph:" + r.id, ph); if (mine?.sid && !mine.gone && mine.pub) offer(mine); go("r/" + r.id); });
   };
 }
 

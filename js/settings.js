@@ -75,10 +75,10 @@ function editPref(k, after) {
 /* ---------- features: each can be switched off ---------- */
 // Grouped by where they show up, so the list reads at a glance. Voice: reading aloud, then (under it) reading every step by itself and spoken commands.
 const FEAT_GROUPS = [
-  ["fg_find", [["libPhotos", "cam"], ["searchCats", "search"], ["season", "leaf"], ["macros", "chart"], ["people", "users"], ["pplPhotos", "users"]]],
+  ["fg_find", [["libPhotos", "cam"], ["searchCats", "search"], ["season", "leaf"], ["macros", "chart"], ["people", "users"], ["pplPhotos", "users"], ["favGroups", "heart"]]],
   ["fg_cook", [["voice", "speak", ["voiceAuto", "voiceCmd"]], ["dinner", "clock"], ["pan", "pan"], ["print", "print"]]],
   ["fg_shop", [["shopPick", "cart"], ["listShare", "qr"]]],
-  ["fg_own", [["paste", "paste"], ["photos", "cam"]]]];
+  ["fg_own", [["paste", "paste"], ["photos", "cam"], ["stepClean", "edit"]]]];
 const FEAT_ROWS = FEAT_GROUPS.flatMap(g => g[1]);
 function featRows() {
   const tg = (f, sub) => {

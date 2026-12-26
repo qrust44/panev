@@ -1,6 +1,6 @@
 // Cooking mode: one step at a time in big type, the screen stays on, each step's ingredients,
 // timers you start and pause with a tap (they keep running while you go on), and "Enjoy" at the end.
-import { $, app, esc, IC, t, getLang, S, ST, saveST, byId, name, fmtClock, fmtTime, toast, openSheet, go, rates, setRate, cooked, L2, vibrate, goBack, paintBar, isIOS, isAndroid, standalone, feat } from "./core.js";
+import { $, app, esc, IC, t, getLang, S, ST, saveST, byId, name, fmtClock, fmtTime, toast, openSheet, closeSheet, go, rates, setRate, cooked, L2, vibrate, goBack, paintBar, isIOS, isAndroid, standalone, feat } from "./core.js";
 import { stepText } from "./units.js";
 import { ingLine, stepOf } from "./detail.js";
 import { canSpeak, canListen, speak, stopSpeak, speaking, listen, stopListen, listening } from "./voice.js";
@@ -69,6 +69,12 @@ export function renderCook() {
   clearInterval(tick);
   tick = setInterval(() => { if (!location.hash.startsWith("#/cook")) return clearInterval(tick); updateClocks(); }, 250);
 }
+// Ending cooking without finishing: nothing is counted as cooked; it can be undone for a few seconds.
+export function stopCooking() {
+  const c = S.get("cook", null); if (!c) return;
+  S.del("cook"); leaveCook(); syncTimers(); clearTimerNotes();
+  toast(t("ckEnded"), () => { S.set("cook", c); syncTimers(); if ((location.hash || "#/") === "#/") go("", true); });
+}
 export function leaveCook() { clearInterval(tick); releaseLock(); stopSpeak(); stopListen(); spokenAt = ""; document.body.classList.remove("cooking", "ring"); paintBar(); document.title = "Panev"; }
 
 function timerOf(c, r, i) {
@@ -117,7 +123,14 @@ function bind(c, r, i) {
   const tpOn = $("#tp-on"), tpNo = $("#tp-no");
   if (tpOn) tpOn.onclick = async () => { tpOn.disabled = true; const res = await pushOn(); toast(t(res === "on" ? "pushOnDone" : res === "denied" ? "pushDenied" : "pushFail")); draw(); };
   if (tpNo) tpNo.onclick = () => { ST.pushAsked = true; saveST(); draw(); };
-  $("#ck-x").onclick = () => goBack("r/" + r.id);
+  // The cross asks: end cooking for good (gone from Home, timers off), or just put it aside and come back.
+  $("#ck-x").onclick = () => {
+    const sh = openSheet(t("ckCloseT"), `<div class="col"><button class="btn" id="ck-end">${IC.x}${t("ckEnd")}</button><button class="btn ghost" id="ck-hide">${t("ckHide")}</button></div><p class="small">${t("ckHideS")}</p>`);
+    // The sheet has its own history entry: step off it first, then back to where cooking started.
+    const leave = () => { const own = history.state?.sheet; closeSheet(true); if (own) { addEventListener("popstate", () => goBack("r/" + r.id), { once: true }); history.back(); } else goBack("r/" + r.id); };
+    sh.querySelector("#ck-hide").onclick = leave;
+    sh.querySelector("#ck-end").onclick = () => { stopCooking(); leave(); };
+  };
   const say = $("#ck-say"); if (say) say.onclick = () => { if (speaking()) stopSpeak(); else speak(stepSay(c, r, i)); };
   const mic = $("#ck-mic"); if (mic) mic.onclick = () => {
     if (listening()) { stopListen(); draw(); return; }

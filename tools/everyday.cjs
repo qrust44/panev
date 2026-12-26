@@ -1,0 +1,106 @@
+// Everyday things from 1.21.0: the bar is on every screen, a second tap on Recipes clears the search, cooking can be
+// ended for good, favourites by course, an adjusted recipe keeps its place in favourites, a removed ingredient leaves
+// the steps too, and an optional food (feta) stays with the main ingredients. Run with the app on :8765.
+const { chromium } = require("playwright");
+const BASE = process.env.BASE || "http://localhost:8765/";
+let fails = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if (!c) fails++; };
+(async () => {
+  const b = await chromium.launch();
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: "cs-CZ", reducedMotion: "reduce",
+    userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1" });
+  const p = await ctx.newPage(), errs = [];
+  p.on("pageerror", e => errs.push(e.message)); p.on("console", m => m.type() === "error" && !/favicon|ERR_|Failed to load resource/.test(m.text()) && errs.push(m.text()));
+  await p.goto(BASE); await p.waitForTimeout(3300);
+  for (let i = 0; i < 9; i++) { const n = await p.$("#ob-next") || await p.$("#ob-skip"); if (!n) break; await n.click(); await p.waitForTimeout(120); }
+  if (await p.$("#ob-later")) await p.click("#ob-later");
+  await p.waitForTimeout(300);
+  const S = (k, v) => p.evaluate(async ([k, v]) => { const s = await import("/js/store.js"); if (v === undefined) return s.get(k, null); s.set(k, v); }, [k, v]);
+
+  /* the bar everywhere */
+  for (const h of ["#/r/svickova", "#/edit/copy:svickova", "#/r/neexistuje"]) { await p.goto(BASE + h); await p.waitForTimeout(350); ok(await p.isVisible(".nav"), "the bottom bar shows on " + h); }
+  await p.goto(BASE + "#/r/svickova"); await p.waitForTimeout(300); await p.evaluate(() => scrollTo(0, 99999)); await p.waitForTimeout(200);
+  { const [last, nav] = await p.evaluate(() => [document.querySelector(".page .src").getBoundingClientRect().bottom, document.querySelector(".nav").getBoundingClientRect().top]); ok(last <= nav, `the end of a recipe isn't hidden behind the bar (${Math.round(last)} ≤ ${Math.round(nav)})`); }
+  await p.click('.nav a[href="#/mine"]'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => location.hash) === "#/mine", "from a recipe, the bar goes straight to My recipes");
+
+  /* a second tap on Recipes clears search and filters */
+  await p.goto(BASE + "#/"); await p.waitForTimeout(300);
+  await p.fill("#q", "polévka"); await p.waitForTimeout(500);
+  await p.evaluate(async () => { const h = await import("/js/home.js"); h.H.F.time = 30; h.H.chip = "quick"; });
+  await p.click('.nav a[href="#/"]'); await p.waitForTimeout(400);
+  const st = await p.evaluate(async () => { const h = await import("/js/home.js"); return { q: h.H.q, chip: h.H.chip, time: h.H.F.time, val: document.querySelector("#q").value }; });
+  ok(!st.q && !st.val && st.chip === "foryou" && !st.time, "a second tap on Recipes clears the search, quick picks and filters " + JSON.stringify(st));
+  ok(!!(await p.$(".rowsec")), "…and the main screen with its rows is back");
+
+  /* cooking: end for good */
+  await p.goto(BASE + "#/r/svickova"); await p.waitForTimeout(300); await p.click("#cook"); await p.waitForTimeout(300);
+  await p.click("#ck-x"); await p.waitForTimeout(300);
+  ok(!!(await p.$("#ck-end")) && !!(await p.$("#ck-hide")), "the cross asks: end cooking, or just put it aside");
+  await p.click("#ck-hide"); await p.waitForTimeout(300); await p.goto(BASE + "#/"); await p.waitForTimeout(400);
+  ok(!!(await p.$(".cookbar")), "put aside: it waits at the top of Home");
+  await p.click("#cook-end"); await p.waitForTimeout(300);
+  ok(!(await p.$(".cookbar")) && !(await S("cook")), "the × on that bar ends cooking: gone from Home");
+  await p.click(".toast button"); await p.waitForTimeout(400);
+  ok(!!(await p.$(".cookbar")), "…and Undo brings it back");
+  await p.goto(BASE + "#/cook"); await p.waitForTimeout(300); await p.click("#ck-x"); await p.waitForTimeout(250); await p.click("#ck-end"); await p.waitForTimeout(300);
+  ok(!(await S("cook")), "End cooking in the cooking screen ends it");
+  await p.goto(BASE + "#/"); await p.waitForTimeout(300); ok(!(await p.$(".cookbar")), "…and Home has no cooking bar");
+  ok(!Object.keys((await S("cooked")) || {}).includes("svickova"), "ending isn't counted as cooked");
+
+  /* favourites by course */
+  await S("favs", ["svickova", "gulasova-polevka", "brownies", "kulajda"]);
+  await p.goto(BASE + "#/mine"); await p.waitForTimeout(400);
+  const heads = await p.$$eval(".fvh", l => l.map(x => x.textContent));
+  ok(heads[0] === "Hlavní jídla" && heads.includes("Polévky") && heads.includes("Pečení"), "favourites come by course, mains first: " + heads.join(", "));
+  await p.click('[data-fg="soup"]'); await p.waitForTimeout(300);
+  ok(!(await p.$$eval(".fvh", l => l.map(x => x.textContent))).includes("Polévky") && (await p.$$eval(".rrow", l => l.length)) === 2, "a tap on Polévky hides the soups");
+  await p.reload(); await p.waitForTimeout(1200); await p.goto(BASE + "#/mine"); await p.waitForTimeout(300);
+  ok(await p.getAttribute('[data-fg="soup"]', "aria-pressed") === "false", "…and it stays hidden after reload");
+  await p.click('[data-fg="soup"]'); await p.waitForTimeout(200);
+  await p.evaluate(async () => { const c = await import("/js/core.js"); c.ST.feat.favGroups = false; c.saveST(); });
+  await p.goto(BASE + "#/"); await p.goto(BASE + "#/mine"); await p.waitForTimeout(300);
+  ok(!(await p.$(".fgchips")) && (await p.$$eval(".rrow", l => l.length)) === 4, "switched off: one plain list");
+  await p.evaluate(async () => { const c = await import("/js/core.js"); c.ST.feat.favGroups = true; c.saveST(); });
+
+  /* an adjusted favourite keeps its place, one entry; a removed ingredient leaves the steps */
+  await p.goto(BASE + "#/r/arrabbiata"); await p.waitForTimeout(300);
+  await S("favs", ["svickova", "arrabbiata", "brownies"]);
+  await p.goto(BASE + "#/edit/copy:arrabbiata"); await p.waitForTimeout(400);
+  const idx = await p.$$eval(".ing-n", l => l.findIndex(x => /chilli/i.test(x.value)));
+  ok(idx >= 0, "the copy has chilli");
+  await p.click(`[data-rmi="${idx}"]`); await p.waitForTimeout(300);
+  const steps = await p.$$eval(".st-t", l => l.map(x => x.value));
+  ok(!steps.some(s => /chilli/i.test(s)) && steps.some(s => /česnek\./.test(s)), "chilli is gone from the steps too: " + steps.find(s => /česnek/.test(s)));
+  ok(/Odebráno i z kroku/.test(await p.innerText(".toast")), "…and a note says so, with Undo");
+  await p.click("#ed-save"); await p.waitForTimeout(500);
+  const favs = await S("favs"), vid = await p.evaluate(() => location.hash.slice(4));
+  ok(favs.length === 3 && favs[1] === vid && !favs.includes("arrabbiata"), "in favourites it's still one entry, in the same place, now your version " + JSON.stringify(favs));
+  ok(await p.getAttribute("#fav", "aria-pressed") === "true", "your version shows the heart filled");
+  await p.goto(BASE + "#/mine"); await p.waitForTimeout(300);
+  ok((await p.$$eval(".rrow", l => l.filter(x => /Arrabbiata/i.test(x.textContent)).length)) === 1, "My recipes → favourites lists it once");
+  ok(await p.evaluate(async id => { const c = await import("/js/core.js"); const a = c.allRecipes(); return !a.some(r => r.id === "arrabbiata") && a.some(r => r.id === id); }, vid), "search and Home show your version in place of the original");
+  await p.goto(BASE + "#/r/arrabbiata"); await p.waitForTimeout(300);
+  ok(!!(await p.$(".verhas")), "the original says you have your own version, with a link");
+  await p.click("#adjust2"); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => location.hash) === "#/edit/" + vid, "adjusting the original again opens your version, no second copy");
+  await p.goto(BASE + "#/r/" + vid); await p.waitForTimeout(300);
+  await p.click("#more"); await p.waitForTimeout(250); await p.click("#m-del"); await p.click("#m-del"); await p.waitForTimeout(300);
+  ok((await S("favs"))[1] === "arrabbiata", "deleting your version puts the original back in favourites");
+
+  /* a step where it's the only thing is marked */
+  await p.goto(BASE + "#/edit/copy:pad-kra-pao"); await p.waitForTimeout(400);
+  { const i = await p.$$eval(".ing-n", l => l.findIndex(x => /chilli/i.test(x.value))); if (i >= 0) { await p.click(`[data-rmi="${i}"]`); await p.waitForTimeout(300); const st2 = await p.$$eval(".st-t", l => l.map(x => x.value)); ok(st2.every(s => !/chilli/i.test(s)) || (await p.$$(".edsteps li.mark")).length > 0, "a step that still names it is marked: " + (await p.$$eval(".edsteps li.mark .st-t", l => l.map(x => x.value).join(" | ")))); } }
+  await p.click("#ed-x"); await p.waitForTimeout(300);
+
+  /* feta: an optional food stays with the main ingredients */
+  const feta = await p.evaluate(async () => { const r = (await import("/js/recipes.js")).LIB.find(r => r.ings.some(g => g.opt && g.f === "feta")); return r?.id; });
+  if (feta) {
+    await p.goto(BASE + "#/r/" + feta); await p.waitForTimeout(300);
+    const where = await p.evaluate(() => { const uls = [...document.querySelectorAll(".ingsec .ings")]; return uls.findIndex(u => /feta/i.test(u.innerText)); });
+    ok(where === 0, `${feta}: optional feta is with the main ingredients, not under seasoning`);
+  } else ok(true, "no recipe with optional feta");
+  await p.goto(BASE + "#/settings/feats"); await p.waitForTimeout(300);
+  ok(!!(await p.$('[data-ft="favGroups"]')) && !!(await p.$('[data-ft="stepClean"]')), "both have a switch in Settings → Features");
+  ok(!errs.length, "no errors " + errs.join(" | "));
+  await b.close(); console.log(fails ? `${fails} FAILED` : "ALL OK"); process.exit(fails ? 1 : 0);
+})();

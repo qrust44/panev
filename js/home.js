@@ -1,7 +1,7 @@
 // Home ("What are you cooking today?"), search and filters, what I have at home, and My recipes.
 import {
   $, app, esc, IC, t, getLang, S, FOODS, norm, ST, saveST, allRecipes, byId, name, fitsMe, dietOK, avoidedIngs, score, todayNum, hash,
-  isFav, toggleFav, rates, cooked, pantry, ownList, tile, LOGO, nf, fmtTime, fmtClock, openSheet, closeSheet, toast, go, MEALS, CUISINES, L2, onSheetClose, foodInDiet, feat, macroHTML, COURSE_IC, DIET_IC, PROP_IC
+  isFav, toggleFav, rates, cooked, pantry, ownList, tile, LOGO, nf, fmtTime, fmtClock, openSheet, closeSheet, toast, go, MEALS, CUISINES, L2, onSheetClose, foodInDiet, feat, macroHTML, COURSE_IC, DIET_IC, PROP_IC, render
 } from "./core.js";
 import { seasonHTML } from "./season.js";
 import { AISLES, STAPLES } from "./foods.js";
@@ -16,6 +16,12 @@ export function navHTML(on) {
 
 /* ---------- state of the home screen (kept while the app is open) ---------- */
 export const H = { q: "", taste: "", when: "", chip: "foryou", F: emptyF(), sort: "foryou", showAll: false, limit: 40 };
+// Tapping "Recipes" in the bar while already on Home starts over: search, quick picks and filters cleared, back to the top.
+export function resetHome() { Object.assign(H, { q: "", taste: "", when: "", chip: "foryou", F: emptyF(), sort: "foryou", showAll: false, limit: 40 }); }
+document.addEventListener("click", e => {
+  const a = e.target.closest?.('.nav a[href="#/"]'); if (!a || (location.hash || "#/") !== "#/") return;
+  e.preventDefault(); resetHome(); document.activeElement?.blur?.(); scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); render();
+});
 function emptyF() { return { meal: [], cuisine: [], time: 0, diff: 0, props: [], inc: [], exc: [], kcal: 0 }; }
 const fCount = F => F.meal.length + F.cuisine.length + (F.time ? 1 : 0) + (F.diff ? 1 : 0) + F.props.length + F.inc.length + F.exc.length + (F.kcal ? 1 : 0);
 const CHIPS = ["foryou", "quick", "pantry", "breakfast", "soup", "main", "salad", "sweet", "snack", "fav"];
@@ -149,7 +155,7 @@ function cookingBar() {
   const r = byId(c.id); if (!r) return "";
   const now = Date.now();
   const run = Object.values(c.timers || {}).filter(x => x.run).map(x => (x.end - now) / 1000).sort((a, b) => a - b)[0];
-  return `<a class="cookbar" href="#/cook">${run != null ? `<span class="tm" data-live="${c.timers ? Object.values(c.timers).filter(x => x.run).map(x => x.end).sort()[0] : ""}">${fmtClock(run)}</span>` : `<span class="tm ic">${IC.pan}</span>`}<span class="tx"><b>${t("cookingNow")}: ${esc(name(r))}</b><small>${t("stepOf", { n: c.step + 1, m: r.steps.length })}</small></span>${IC.right}</a>`;
+  return `<div class="cookwrap"><a class="cookbar" href="#/cook">${run != null ? `<span class="tm" data-live="${c.timers ? Object.values(c.timers).filter(x => x.run).map(x => x.end).sort()[0] : ""}">${fmtClock(run)}</span>` : `<span class="tm ic">${IC.pan}</span>`}<span class="tx"><b>${t("cookingNow")}: ${esc(name(r))}</b><small>${t("stepOf", { n: c.step + 1, m: r.steps.length })}</small></span>${IC.right}</a><button class="cookend" id="cook-end" aria-label="${t("ckEnd")}">${IC.x}</button></div>`;
 }
 
 let liveT = 0;
@@ -194,6 +200,7 @@ export function renderHome(nav) {
     ${body}
   </div>${nav("home")}`;
   bindHome(nav);
+  const ce = $("#cook-end"); if (ce) ce.onclick = async () => { (await import("./cook.js")).stopCooking(); renderHome(nav); };
   // The running timer on the "cooking now" bar keeps ticking.
   const live = app.querySelector("[data-live]");
   if (live && live.dataset.live) liveT = setInterval(() => { if (!live.isConnected) return clearInterval(liveT); live.textContent = fmtClock((+live.dataset.live - Date.now()) / 1000); }, 1000);
@@ -321,13 +328,24 @@ export function openPantry(after) {
 
 /* ---------- My recipes: favourites, your own, cooked ---------- */
 let mineTab = "fav";
+// Favourites by course: mains apart from soups, desserts and the rest, each under its own heading. Chips on top
+// switch a course off (remembered in favHide) so only what you want is listed. One course only: a plain list.
+const COURSE_ORDER = ["main", "soup", "breakfast", "salad", "side", "snack", "dessert", "baking", "drink"];
+function favGroups(list) {
+  const by = {}; for (const r of list) (by[COURSE_ORDER.includes(r.m) ? r.m : "main"] ||= []).push(r);
+  const ks = COURSE_ORDER.filter(k => by[k]);
+  if (!feat("favGroups") || ks.length < 2) return `<ul class="rlist">${list.map(r => rowHTML(r)).join("")}</ul>`;
+  const hide = new Set(S.get("favHide", []) || []), shown = ks.filter(k => !hide.has(k));
+  return `<div class="fgchips" role="group" aria-label="${t("favShow")}">${ks.map(k => `<button class="chip" data-fg="${k}" aria-pressed="${!hide.has(k)}">${IC[COURSE_IC[k]] || ""}${t("mg_" + k)} <i>${by[k].length}</i></button>`).join("")}</div>
+    ${shown.length ? shown.map(k => `<section class="fgrp"><h2 class="fvh">${IC[COURSE_IC[k]] || ""}${t("mg_" + k)}</h2><ul class="rlist">${by[k].map(r => rowHTML(r)).join("")}</ul></section>`).join("") : `<p class="small center">${t("favAllHidden")}</p>`}`;
+}
 export function renderMine(nav) {
   const R = rates(), C = cooked();
   const favList = (S.get("favs", []) || []).map(byId).filter(Boolean);
   const own = ownList();
   const cookedList = Object.entries(C).map(([id, days]) => [byId(id), days]).filter(([r]) => r).sort((a, b) => (b[1].at(-1) || "").localeCompare(a[1].at(-1) || ""));
   let list = "";
-  if (mineTab === "fav") list = favList.length ? `<ul class="rlist">${favList.map(r => rowHTML(r)).join("")}</ul>` : `<div class="empty">${IC.heart}<b>${t("favEmptyT")}</b><p>${t("favEmptyS")}</p></div>`;
+  if (mineTab === "fav") list = favList.length ? favGroups(favList) : `<div class="empty">${IC.heart}<b>${t("favEmptyT")}</b><p>${t("favEmptyS")}</p></div>`;
   if (mineTab === "own") list = `<div class="row2"><a class="btn" href="#/edit/new">${IC.plus}${t("newRecipe")}</a><a class="btn ghost" href="#/edit/pick">${IC.check}${t("fromIngs")}</a></div>${feat("paste") ? `<button class="btn ghost small" id="paste-t">${IC.paste}${t("pasteBtn")}</button>` : ""}<button class="link" id="imp-file">${t("impFile")}</button>${own.length ? `<ul class="rlist">${own.map(r => rowHTML(r)).join("")}</ul>` : `<div class="empty">${IC.edit}<b>${t("ownEmptyT")}</b><p>${t("ownEmptyS")}</p></div>`}`;
   if (mineTab === "cooked") list = cookedList.length ? `<ul class="rlist">${cookedList.map(([r, days]) => rowHTML(r, esc(t("cookedN", { n: days.length }) + " · " + new Date(days.at(-1) + "T12:00").toLocaleDateString(getLang() === "cs" ? "cs-CZ" : "en-GB", { day: "numeric", month: "short" }) + (R[r.id] ? " · ★ " + R[r.id] : "")))).join("")}</ul>` : `<div class="empty">${IC.pan}<b>${t("cookedEmptyT")}</b><p>${t("cookedEmptyS")}</p></div>`;
   app.innerHTML = `<div class="page mine"><header class="top"><h1>${t("nav_mine")}</h1></header>
@@ -335,6 +353,8 @@ export function renderMine(nav) {
     ${list}</div>${nav("mine")}`;
   app.querySelectorAll("[data-mt]").forEach(b => b.onclick = () => { mineTab = b.dataset.mt; renderMine(nav); });
   bindFavs(app, () => { if (mineTab === "fav") renderMine(nav); });
+  // Courses in favourites: a tap hides or shows that course (remembered), a long list stays easy to scan.
+  app.querySelectorAll("[data-fg]").forEach(b => b.onclick = () => { const k = b.dataset.fg, h = new Set(S.get("favHide", []) || []); if (h.has(k)) h.delete(k); else h.add(k); S.set("favHide", [...h]); renderMine(nav); });
   const imf = $("#imp-file"); if (imf) imf.onclick = async () => (await import("./share.js")).pickFile();
   const pt = $("#paste-t"); if (pt) pt.onclick = async () => (await import("./paste.js")).openPaste();
 }

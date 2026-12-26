@@ -91,7 +91,7 @@ const lastPost = async (posts, n) => { for (let i = 0; i < 30 && posts.length < 
     ok(!!unk, "a push for a timer the phone doesn't know still says “Minutka doběhla”");
 
     // 3. leaving the cooking: nothing left on the server
-    n = posts.length; await p.click("#ck-x"); await p.waitForTimeout(300);
+    n = posts.length; await p.click("#ck-x"); await p.waitForTimeout(300); await p.click("#ck-end"); await p.waitForTimeout(300);
     await p.evaluate(async () => { const S = await import("/js/store.js"); S.del("cook"); }); last = await lastPost(posts, n + 1);
     ok(last && last.timers.length === 0, "cooking ended: the server's list is emptied");
 

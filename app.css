@@ -59,7 +59,7 @@ svg{flex:none}
 
 #app{max-width:560px;overflow-x:clip;margin:0 auto;min-height:100svh}
 .page{padding:calc(var(--safe-t) + 12px) 20px calc(var(--safe-b) + 104px);display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-content:start}
-.page.detail,.page.editor,.page.ob{padding-bottom:calc(var(--safe-b) + 40px)}
+.page.ob{padding-bottom:calc(var(--safe-b) + 40px)}
 
 /* buttons: square, typewriter capitals, an arrow where it leads on */
 .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;border:1.5px solid var(--btn);border-radius:2px;background:var(--btn);color:var(--btnt);font-weight:600;font-size:17px;padding:0 18px;text-decoration:none;text-align:center}
@@ -923,3 +923,20 @@ a.srow2{color:inherit;text-decoration:none}
 details.how{margin-top:6px}details.how summary{cursor:pointer;color:var(--markt);font-size:14.5px;font-weight:500;list-style:none}
 details.how summary::-webkit-details-marker{display:none}details.how summary::before{content:"+ "}details.how[open] summary::before{content:"− "}
 details.how p{margin-top:6px}
+/* 1.21.0: vaření jde z hlavní obrazovky úplně ukončit */
+.cookwrap{display:flex;align-items:stretch;background:var(--litina)}
+.cookwrap .cookbar{flex:1;min-width:0}
+.cookend{flex:none;width:48px;border:0;border-left:1px solid rgba(247,241,232,.18);background:none;color:var(--mouka);display:grid;place-items:center}
+.cookend svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+/* 1.21.0: oblíbené podle chodů */
+.fgchips{display:flex;flex-wrap:wrap;gap:6px}
+.fgchips .chip{height:34px;padding:0 10px;font-size:14.5px}
+.fgchips .chip i{font-style:normal;font-family:var(--mono);font-size:13px;opacity:.7}
+.fgchips .chip[aria-pressed=false]{color:var(--mut);border-style:dashed;text-decoration:line-through;text-decoration-thickness:1px}
+.fgrp{display:grid;gap:6px}
+.fvh{display:flex;align-items:center;gap:8px;font-size:19px}
+.fvh svg{width:20px;height:20px;fill:none;stroke:var(--markt);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+:root[data-look=dark] .fvh svg{stroke:currentColor}
+/* krok, který po odebrání suroviny ještě zmiňuje (editor) */
+.edsteps li.mark textarea{outline:2px dashed var(--mark);outline-offset:2px}
+.verhas{display:flex;gap:8px;align-items:flex-start}.verhas svg{flex:none;width:18px;height:18px;margin-top:2px;fill:none;stroke:currentColor;stroke-width:1.8}
