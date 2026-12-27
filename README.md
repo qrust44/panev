@@ -485,3 +485,9 @@ Nasazení serveru: nahrát `server/timers.js` jako modul s vazbou Durable Object
 
 - Snímky obrazovky do `store/`.
 - Hlasování komunity i o krocích postupu a časech (teď jen suroviny).
+
+## Licence
+Vlastní kód, texty a obrázky: [MIT](LICENSE), © Hrot. Cizí části mají dál svou licenci:
+- fotky jídel (`img/r/`): Wikimedia Commons, každá pod licencí a s autorem podle `data/photos.js` (CC0, volné dílo, CC BY, CC BY-SA)
+- písmo ve `fonts/`: SIL OFL
+- `vendor/qrcode.js` (qrcode-generator): MIT, © Kazuhiko Arase
