@@ -71,6 +71,15 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if
     ok((await S("notes")).svickova === "bez tlačítka", "leaving without Save doesn't lose the note");
     await p.goto(BASE + "#/r/svickova"); await p.waitForTimeout(400); await p.fill("#note", ""); await p.click("#note-ok"); await p.waitForTimeout(300);
     ok(!(await S("notes")).svickova && /smazána/.test(await p.innerText(".toast")), "an emptied note is deleted");
+    const long = "Dlouhá poznámka o tom, jak to příště udělat líp a na co si dát pozor. ".repeat(6).trim() + "\nNový řádek", fits = q => p.$$eval(q, l => l.every(e => e.scrollHeight <= e.clientHeight + 1));
+    const h0 = (await (await p.$("#note")).boundingBox()).height; await p.fill("#note", long); await p.waitForTimeout(200);
+    ok(await fits("#note") && (await (await p.$("#note")).boundingBox()).height > h0 + 100, "a long note: the box grows, no line is hidden");
+    await p.setViewportSize({ width: 320, height: 700 }); await p.waitForTimeout(300); ok(await fits("#note"), "…on a narrower screen too"); await p.setViewportSize({ width: 390, height: 844 });
+    await p.click("#note-ok"); await p.click("#note-go"); await p.waitForTimeout(400);
+    ok(!await fits(".ntx") && await p.isVisible('[data-nt="svickova"]') && !await p.isVisible('[data-nt="shakshuka"]'), "in the list a long note is shortened and has a button, a short one hasn't");
+    await p.click('[data-nt="svickova"]'); await p.waitForTimeout(200); ok(await fits(".ntx") && /Nový řádek/.test(await p.innerText(".ntx")) && /Sbalit/.test(await p.innerText('[data-nt="svickova"]')), "the button shows all of it");
+    await p.click('[data-nt="svickova"]'); await p.waitForTimeout(200); ok(!await fits(".ntx"), "…and shortens it again");
+    await p.goto(BASE + "#/edit/copy:svickova"); await p.waitForTimeout(500); ok(await fits(".st-t"), "steps in the editor are shown whole");
     await S("notes", keepN || {}); await S("rates", keepR || {}); await S("cooked", {});
     await p.goto(BASE + "#/mine"); await p.waitForTimeout(300); await p.click('[data-mt="fav"]');
   }

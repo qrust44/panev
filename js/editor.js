@@ -1,5 +1,5 @@
 // Writing your own recipe (or your own copy of one from the library).
-import { $, app, esc, uid, IC, t, getLang, S, FOODS, norm, ST, byId, name, toast, go, goBack, TAB, MEALS, CUISINES, L2, clamp, ownRaw, openSheet, closeSheet, foodInDiet, pantry, feat, photoOf, moveMarks } from "./core.js";
+import { grow, $, app, esc, uid, IC, t, getLang, S, FOODS, norm, ST, byId, name, toast, go, goBack, TAB, MEALS, CUISINES, L2, clamp, ownRaw, openSheet, closeSheet, foodInDiet, pantry, feat, photoOf, moveMarks } from "./core.js";
 import { makePhoto, pickImage, savePhoto, dropPhoto } from "./photo.js";
 import { AISLES } from "./foods.js";
 import { stepText } from "./units.js";
@@ -118,6 +118,7 @@ function bind(arg) {
   // Redraw keeping the scroll. After removing a row the form is already read: reading it again would be off by one.
   const redraw = () => { const y = scrollY; renderEditor(arg); scrollTo(0, y); };
   const re = () => { readForm(); redraw(); };
+  app.querySelectorAll(".st-t").forEach(grow);
   $("#ed-x").onclick = () => { draft = null; draftKey = null; goBack("mine"); };
   const ph = $("#ed-ph"); if (ph) ph.onclick = async () => {
     readForm(); const d0 = draft, f = await pickImage(); if (!f || draft !== d0 || !draft) return;

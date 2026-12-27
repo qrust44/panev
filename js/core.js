@@ -9,7 +9,7 @@ import { PHOTOS } from "../data/photos.js";
 import { MORE_IC, PAN, ART, COURSE_ART, stepTool, CUISINE_IC, AVOID_IC, GOAL_IC, SKILL_IC } from "./art.js";
 export { PAN, ART, COURSE_ART, stepTool, CUISINE_IC, AVOID_IC, GOAL_IC, SKILL_IC };
 
-export const VERSION = "2.2.0";
+export const VERSION = "2.2.1";
 export const $ = s => document.querySelector(s);
 export const app = $("#app");
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -377,6 +377,15 @@ export const route = () => (location.hash.replace(/^#\/?/, "") || "").split("/")
 
 /* ---------- toast ---------- */
 let toastT = 0, toastAt = 0;
+// A text box as tall as what's in it, so no line is ever hidden (also after turning the phone).
+export function grow(el) {
+  if (!el) return;
+  let w = 0;
+  const fit = () => { if (!el.isConnected) return; const y = scrollY; el.style.height = "auto"; el.style.height = el.scrollHeight + el.offsetHeight - el.clientHeight + "px"; if (scrollY !== y) scrollTo(0, y); };
+  el.classList.add("grow"); el.addEventListener("input", fit); fit(); document.fonts?.ready.then(fit);
+  if (window.ResizeObserver) new ResizeObserver(() => { if (el.offsetWidth !== w) { w = el.offsetWidth; fit(); } }).observe(el);
+}
+
 export function toast(msg, undo, label) {
   let el = $(".toast");
   if (!el) { el = document.createElement("div"); el.className = "toast"; el.setAttribute("role", "status"); document.body.appendChild(el); }

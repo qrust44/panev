@@ -1296,4 +1296,8 @@ body.feel .srow.done .chk svg{animation:tick .26s cubic-bezier(.2,1.4,.4,1)}
 
 /* a note and its button (2.2) */
 .ntsave{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.ntsave .btn{min-width:112px}.ntsave [hidden]{display:none}
-.rt small .ntx{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;color:var(--ink);font-size:14.5px;line-height:1.35;white-space:normal}
+.rt small .ntx{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;max-height:4.05em;overflow:hidden;overflow-wrap:anywhere;color:var(--ink);font-size:14.5px;line-height:1.35;white-space:pre-line}
+.rt small .ntx.all{display:block;max-height:none}
+.rrow:has(.ntmore){flex-wrap:wrap}.rrow:has(.ntmore)>a{flex:1 1 0}
+.ntmore{flex:0 0 100%;text-align:left;border:0;background:none;padding:2px 0 12px 67px;margin-top:-4px;min-height:36px;color:var(--markt);font:600 14.5px var(--serif);text-decoration:underline;text-underline-offset:3px}.ntmore[hidden]{display:none}
+textarea.grow{resize:none}

@@ -1,6 +1,7 @@
 // One recipe: servings, ingredients, nutrition per serving, steps, your rating and note,
 // and the buttons: start cooking, shopping list, share, and (when switched on) Sousto.
 import {
+  grow,
   $, app, esc, IC, t, getLang, S, FOODS, ST, saveST, byId, name, tile, nf, fmtTime, toast, openSheet, closeSheet, go, isFav, toggleFav,
   rates, setRate, notes, setNote, cooked, avoidedIngs, dietOK, heatable, L2, clamp, ownRaw, goBack, TAB, isIOS, isAndroid, standalone, feat, pantry,
   libPhoto, libPhotos, photoTurn,
@@ -233,7 +234,7 @@ export function renderDetail(id) {
   const nt = $("#note"), nk = $("#note-ok"), ng = $("#note-go"); let ntT = 0;
   const keep = () => { clearTimeout(ntT); setNote(r.id, nt.value); };
   const ntDraw = done => { nk.innerHTML = done ? IC.check + t("noteSaved") : t("save"); nk.classList.toggle("pap", !done); nk.classList.toggle("ghost", done); ng.hidden = !done; };
-  ntDraw(!!note);
+  ntDraw(!!note); grow(nt);
   nt.oninput = () => { ntDraw(false); clearTimeout(ntT); ntT = setTimeout(keep, 400); };
   nt.onchange = nt.onblur = keep;
   nk.onclick = () => {

@@ -338,6 +338,7 @@ export function openPantry(after) {
 
 /* ---------- My recipes: favourites, with a note (and cooked), your own ---------- */
 let mineTab = "fav";
+const ntOpen = new Set(); // long notes opened in the list
 // Favourites by course: mains apart from soups, desserts and the rest, each under its own heading. Chips on top
 // switch a course off (remembered in favHide) so only what you want is listed. One course only: a plain list.
 const COURSE_ORDER = ["main", "soup", "breakfast", "salad", "side", "snack", "dessert", "baking", "drink"];
@@ -360,13 +361,22 @@ export function renderMine(nav) {
   let list = "";
   if (mineTab === "fav") list = favList.length ? favGroups(favList) : `<div class="empty">${emptyPan(IC.heart)}<b>${t("favEmptyT")}</b><p>${t("favEmptyS")}</p></div>`;
   if (mineTab === "own") list = `<div class="row2"><a class="btn" href="#/edit/new">${IC.plus}${t("newRecipe")}</a><a class="btn ghost" href="#/edit/pick">${IC.check}${t("fromIngs")}</a></div>${feat("paste") ? `<button class="btn ghost small" id="paste-t">${IC.paste}${t("pasteBtn")}</button>` : ""}<button class="link" id="imp-file">${t("impFile")}</button>${own.length ? `<ul class="rlist">${own.map(r => rowHTML(r)).join("")}</ul>` : `<div class="empty">${emptyPan(IC.edit, "bowl")}<b>${t("ownEmptyT")}</b><p>${t("ownEmptyS")}</p></div>`}`;
-  if (mineTab === "noted") list = noted.length || done.length ? `${noted.length ? `<ul class="rlist">${noted.map(r => rowHTML(r, `<span class="ntx">${esc(N[r.id])}</span>${marks(r)}`)).join("")}</ul>` : `<p class="small center">${t("notedNone")}</p>`}
+  if (mineTab === "noted") list = noted.length || done.length ? `${noted.length ? `<ul class="rlist">${noted.map(r => rowHTML(r, `<span class="ntx${ntOpen.has(r.id) ? " all" : ""}">${esc(N[r.id])}</span>${marks(r)}`).replace("</li>", `<button class="ntmore" data-nt="${esc(r.id)}" hidden></button></li>`)).join("")}</ul>` : `<p class="small center">${t("notedNone")}</p>`}
     ${done.length ? `<section class="fgrp"><h2 class="fvh">${IC.flame}${t("cookedT")}</h2><ul class="rlist">${done.map(r => rowHTML(r, marks(r))).join("")}</ul></section>` : ""}` : `<div class="empty">${emptyPan(IC.note, "pot")}<b>${t("notedEmptyT")}</b><p>${t("notedEmptyS")}</p></div>`;
   app.innerHTML = `<div class="page mine">${headHTML(t("nav_mine"), IC.heart, "", "", "book")}
     <div class="seg wide" role="tablist">${["fav", "noted", "own"].map(k => `<button role="tab" data-mt="${k}" aria-selected="${mineTab === k}">${IC[{ fav: "heart", own: "edit", noted: "note" }[k]]}${t("mine_" + k)}</button>`).join("")}</div>
     ${list}</div>${nav("mine")}`;
   app.querySelectorAll("[data-mt]").forEach(b => b.onclick = () => { mineTab = b.dataset.mt; renderMine(nav); });
   bindFavs(app, () => { if (mineTab === "fav") renderMine(nav); });
+  // A long note shows its first three lines and a button for the rest; a note that fits has no button.
+  const nts = [...app.querySelectorAll("[data-nt]")], ntFit = () => nts.forEach(b => {
+    if (!b.isConnected) return;
+    const x = b.parentElement.querySelector(".ntx"), open = ntOpen.has(b.dataset.nt); x.classList.remove("all");
+    b.hidden = x.scrollHeight <= x.clientHeight + 2; x.classList.toggle("all", open);
+    b.setAttribute("aria-expanded", open); b.textContent = t(open ? "noteLess" : "noteMore");
+  });
+  nts.forEach(b => b.onclick = () => { const k = b.dataset.nt; if (ntOpen.has(k)) ntOpen.delete(k); else ntOpen.add(k); ntFit(); });
+  if (nts.length) { ntFit(); document.fonts?.ready.then(ntFit); }
   // Courses in favourites: a tap hides or shows that course (remembered), a long list stays easy to scan.
   app.querySelectorAll("[data-fg]").forEach(b => b.onclick = () => { const k = b.dataset.fg, h = new Set(S.get("favHide", []) || []); if (h.has(k)) h.delete(k); else h.add(k); S.set("favHide", [...h]); renderMine(nav); });
   const imf = $("#imp-file"); if (imf) imf.onclick = async () => (await import("./share.js")).pickFile();
