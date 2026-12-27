@@ -251,7 +251,7 @@ textarea{resize:vertical}
 .mrow svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:square}
 .mrow.danger{color:var(--markt)}
 .toast{position:fixed;left:16px;right:16px;margin:0 auto;width:max-content;bottom:calc(var(--safe-b) + 18px);transform:translateY(160%);background:var(--litina);color:var(--mouka);padding:6px 6px 6px 16px;display:flex;gap:10px;align-items:center;z-index:40;visibility:hidden;transition:transform .3s,visibility 0s .3s;max-width:min(520px,calc(100% - 32px));font-size:16px}
-.toast.nav{bottom:calc(var(--safe-b) + 80px)}
+.toast.bar{bottom:calc(var(--safe-b) + 80px)}
 .toast.on{transform:none;visibility:visible;transition:transform .3s}
 .toast span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .toast button{background:var(--pap);color:var(--litina);border:0;font:600 15px var(--mono);padding:0 12px;min-height:40px;flex:none}
@@ -260,7 +260,7 @@ textarea{resize:vertical}
 .toast.up.on{transform:none}
 /* A hidden toast never takes a tap, and one shown while cooking sits at the top, clear of the step buttons. */
 .toast:not(.on){pointer-events:none}
-.toast.nav:not(.on){transform:translateY(calc(100% + 110px))}
+.toast.bar:not(.on){transform:translateY(calc(100% + 110px))}
 body.cooking .toast{bottom:auto;top:calc(var(--safe-t) + 70px);transform:translateY(-300%)}
 body.cooking .toast.on{transform:none}
 
@@ -1293,3 +1293,7 @@ body.feel .srow.done .chk svg{animation:tick .26s cubic-bezier(.2,1.4,.4,1)}
 .sheet::before{top:21px}.sh-h{padding-top:34px}
 @media(prefers-reduced-motion:reduce){.art *,.art-all{animation:none!important}}
 @media(max-width:360px){.hhero.obhead>.art{width:118px}.hhero.tab>.art{width:84px}}
+
+/* a note and its button (2.2) */
+.ntsave{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.ntsave .btn{min-width:112px}.ntsave [hidden]{display:none}
+.rt small .ntx{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;color:var(--ink);font-size:14.5px;line-height:1.35;white-space:normal}

@@ -29,14 +29,14 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if
     const tap = async k => { await p.click(`.nav a[data-tab="${k}"]`); await p.waitForTimeout(400); }, at = () => p.evaluate(() => location.hash || "#/");
     const mt = () => p.evaluate(() => document.querySelector('[data-mt][aria-selected="true"]')?.dataset.mt), lit = () => p.evaluate(() => document.querySelector(".nav a.on")?.dataset.tab);
     await S("cooked", { svickova: ["2026-12-01"], brownies: ["2026-12-02"] }); await p.goto(BASE + "#/mine"); await p.waitForTimeout(400);
-    await p.click('[data-mt="cooked"]'); await tap("plan"); await tap("mine");
-    ok(await mt() === "cooked", "Mine left on Cooked, back from Plan: still Cooked");
+    await p.click('[data-mt="noted"]'); await tap("plan"); await tap("mine");
+    ok(await mt() === "noted", "Mine left on With a note, back from Plan: still there");
     await tap("mine"); ok(await mt() === "fav", "a second tap on Mine: Favourites");
-    await p.click('[data-mt="cooked"]'); await p.click(".rlist a"); await p.waitForTimeout(400); const rec = await at();
+    await p.click('[data-mt="noted"]'); await p.click(".rlist a"); await p.waitForTimeout(400); const rec = await at();
     ok(rec.startsWith("#/r/") && await lit() === "mine", "a recipe opened from Mine keeps Mine lit");
     await tap("shop"); await tap("mine"); ok(await at() === rec, "the open recipe is still there after a look at the shopping list");
-    await p.click("#back"); await p.waitForTimeout(400); ok(await at() === "#/mine" && await mt() === "cooked", "its back arrow stays in Mine, on Cooked");
-    await p.click(".rlist a"); await p.waitForTimeout(400); await tap("mine"); ok(await at() === "#/mine" && await mt() === "cooked", "a tap on Mine from its recipe: the list");
+    await p.click("#back"); await p.waitForTimeout(400); ok(await at() === "#/mine" && await mt() === "noted", "its back arrow stays in Mine, on With a note");
+    await p.click(".rlist a"); await p.waitForTimeout(400); await tap("mine"); ok(await at() === "#/mine" && await mt() === "noted", "a tap on Mine from its recipe: the list");
     await tap("mine"); ok(await mt() === "fav", "…and another one: Favourites");
     await tap("plan"); const w = () => p.textContent(".wknav b"), now = await w(); await p.click("#wk-n"); const next = await w(); await tap("home"); await tap("plan"); ok(next !== now && await w() === next, "Plan stays on the week you were looking at");
     await tap("plan"); ok(await w() === now, "a tap on Plan again: this week");
@@ -46,6 +46,33 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if
     await tap("home"); await tap("home"); if (await at() !== "#/") await tap("home"); await p.fill("#q", "polévka"); await p.waitForTimeout(500); await p.click(".rlist a"); await p.waitForTimeout(400);
     await tap("home"); ok(await at() === "#/" && await p.inputValue("#q") === "polévka", "a tap on Recipes from a recipe: back to the search");
     await S("cooked", {}); await p.goto(BASE + "#/r/svickova"); await p.waitForTimeout(300);
+  }
+
+  /* a note: its own Save button, and the recipe shows up in Mine under With a note */
+  {
+    const keepN = await S("notes"), keepR = await S("rates");
+    await S("notes", { shakshuka: "Starší poznámka" }); await S("rates", { brownies: 4 }); await S("cooked", { svickova: ["2026-12-01"], brownies: ["2026-12-02"] });
+    await p.goto(BASE + "#/"); await p.goto(BASE + "#/r/svickova"); await p.waitForTimeout(400);
+    ok(await p.$$eval(".card.mine button:not([data-rt])", l => l.length) === 1 && /Uložit/.test(await p.innerText("#note-ok")), "under the note there's one button: Save");
+    await p.fill("#note", "Víc smetany <b>x</b>"); await p.evaluate(() => document.querySelector('[data-rt="5"]').click()); await p.waitForTimeout(300);
+    ok(await p.inputValue("#note") === "Víc smetany <b>x</b>" && (await S("rates")).svickova === 5, "stars given while writing don't lose the note");
+    await p.fill("#note", "Víc smetany <b>y</b>"); await p.click("#note-ok"); await p.waitForTimeout(300);
+    ok((await S("notes")).svickova === "Víc smetany <b>y</b>" && /Uloženo/.test(await p.innerText("#note-ok")) && /S poznámkou/.test(await p.innerText(".toast")), "Save keeps it and says where it is");
+    for (const th of ["light", "dark"]) {
+      const [bg, fg] = await p.evaluate(th => { const h = document.documentElement, was = h.dataset.theme; h.dataset.theme = th; const c = getComputedStyle(document.querySelector(".toast")), r = [c.backgroundColor, c.color]; h.dataset.theme = was; return r.map(x => x.match(/\d+/g).slice(0, 3).reduce((a, b) => a + +b, 0)); }, th);
+      ok(fg - bg > 400, `a message above the bar is light text on dark, ${th} look (${fg} on ${bg})`);
+    }
+    await p.click("#note-go"); await p.waitForTimeout(400);
+    ok(await p.evaluate(() => location.hash) === "#/mine" && (await p.$$("[data-mt]")).length === 3 && await p.getAttribute('[data-mt="noted"]', "aria-selected") === "true", "the link opens Mine on With a note, one of three");
+    const ids = await p.$$eval(".rlist", l => l.map(u => [...u.querySelectorAll("a")].map(a => a.getAttribute("href").slice(4)).join()));
+    ok(ids.join("|") === "svickova,shakshuka|brownies", "newest note first, then cooked and rated without a note " + ids.join("|"));
+    ok(/Víc smetany <b>y<\/b>/.test(await p.innerText(".rlist .ntx")), "the note shows in the list, as plain text");
+    await p.goto(BASE + "#/r/svickova"); await p.waitForTimeout(400); await p.fill("#note", "bez tlačítka"); await p.click("#back"); await p.waitForTimeout(500);
+    ok((await S("notes")).svickova === "bez tlačítka", "leaving without Save doesn't lose the note");
+    await p.goto(BASE + "#/r/svickova"); await p.waitForTimeout(400); await p.fill("#note", ""); await p.click("#note-ok"); await p.waitForTimeout(300);
+    ok(!(await S("notes")).svickova && /smazána/.test(await p.innerText(".toast")), "an emptied note is deleted");
+    await S("notes", keepN || {}); await S("rates", keepR || {}); await S("cooked", {});
+    await p.goto(BASE + "#/mine"); await p.waitForTimeout(300); await p.click('[data-mt="fav"]');
   }
 
   /* an old message never shows up again when a window opens (the support window used to flash the last "Saved") */

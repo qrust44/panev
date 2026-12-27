@@ -1,5 +1,5 @@
 // Home ("What are you cooking today?"), search and filters, what I have at home, and My recipes.
-import {
+import { notes,
   $, app, esc, IC, t, getLang, S, FOODS, norm, ST, saveST, allRecipes, byId, name, fitsMe, dietOK, avoidedIngs, score, todayNum, hash,
   isFav, toggleFav, rates, cooked, pantry, ownList, tile, LOGO, nf, fmtTime, fmtClock, openSheet, closeSheet, toast, go, MEALS, CUISINES, L2, onSheetClose, foodInDiet, feat, macroHTML, COURSE_IC, DIET_IC, PROP_IC, CUISINE_IC, AISLE_IC, PAN, ART, COURSE_ART, headHTML, emptyPan, libPhoto, render, TAB, goTab
 } from "./core.js";
@@ -336,7 +336,7 @@ export function openPantry(after) {
   sh.querySelector("#p-ok").onclick = () => { closeSheet(); after?.(); };
 }
 
-/* ---------- My recipes: favourites, your own, cooked ---------- */
+/* ---------- My recipes: favourites, with a note (and cooked), your own ---------- */
 let mineTab = "fav";
 // Favourites by course: mains apart from soups, desserts and the rest, each under its own heading. Chips on top
 // switch a course off (remembered in favHide) so only what you want is listed. One course only: a plain list.
@@ -353,13 +353,17 @@ export function renderMine(nav) {
   const R = rates(), C = cooked();
   const favList = (S.get("favs", []) || []).map(byId).filter(Boolean);
   const own = ownList();
-  const cookedList = Object.entries(C).map(([id, days]) => [byId(id), days]).filter(([r]) => r).sort((a, b) => (b[1].at(-1) || "").localeCompare(a[1].at(-1) || ""));
+  // With a note first (the newest on top), then what you cooked or rated but wrote nothing about.
+  const N = notes(), noted = Object.keys(N).reverse().map(byId).filter(Boolean);
+  const done = [...new Set([...Object.entries(C).sort((a, b) => b[1].at(-1).localeCompare(a[1].at(-1))).map(x => x[0]), ...Object.keys(R)])].filter(id => !N[id] && (C[id] || R[id] > 0)).map(byId).filter(Boolean);
+  const marks = r => [R[r.id] > 0 ? "★ " + esc(R[r.id]) : "", C[r.id] ? esc(t("cookedN", { n: C[r.id].length }) + " · " + new Date(C[r.id].at(-1) + "T12:00").toLocaleDateString(getLang() === "cs" ? "cs-CZ" : "en-GB", { day: "numeric", month: "short" })) : ""].filter(Boolean).join(" · ");
   let list = "";
   if (mineTab === "fav") list = favList.length ? favGroups(favList) : `<div class="empty">${emptyPan(IC.heart)}<b>${t("favEmptyT")}</b><p>${t("favEmptyS")}</p></div>`;
   if (mineTab === "own") list = `<div class="row2"><a class="btn" href="#/edit/new">${IC.plus}${t("newRecipe")}</a><a class="btn ghost" href="#/edit/pick">${IC.check}${t("fromIngs")}</a></div>${feat("paste") ? `<button class="btn ghost small" id="paste-t">${IC.paste}${t("pasteBtn")}</button>` : ""}<button class="link" id="imp-file">${t("impFile")}</button>${own.length ? `<ul class="rlist">${own.map(r => rowHTML(r)).join("")}</ul>` : `<div class="empty">${emptyPan(IC.edit, "bowl")}<b>${t("ownEmptyT")}</b><p>${t("ownEmptyS")}</p></div>`}`;
-  if (mineTab === "cooked") list = cookedList.length ? `<ul class="rlist">${cookedList.map(([r, days]) => rowHTML(r, esc(t("cookedN", { n: days.length }) + " · " + new Date(days.at(-1) + "T12:00").toLocaleDateString(getLang() === "cs" ? "cs-CZ" : "en-GB", { day: "numeric", month: "short" }) + (R[r.id] ? " · ★ " + R[r.id] : "")))).join("")}</ul>` : `<div class="empty">${emptyPan(IC.flame, "pot")}<b>${t("cookedEmptyT")}</b><p>${t("cookedEmptyS")}</p></div>`;
+  if (mineTab === "noted") list = noted.length || done.length ? `${noted.length ? `<ul class="rlist">${noted.map(r => rowHTML(r, `<span class="ntx">${esc(N[r.id])}</span>${marks(r)}`)).join("")}</ul>` : `<p class="small center">${t("notedNone")}</p>`}
+    ${done.length ? `<section class="fgrp"><h2 class="fvh">${IC.flame}${t("cookedT")}</h2><ul class="rlist">${done.map(r => rowHTML(r, marks(r))).join("")}</ul></section>` : ""}` : `<div class="empty">${emptyPan(IC.note, "pot")}<b>${t("notedEmptyT")}</b><p>${t("notedEmptyS")}</p></div>`;
   app.innerHTML = `<div class="page mine">${headHTML(t("nav_mine"), IC.heart, "", "", "book")}
-    <div class="seg wide" role="tablist">${["fav", "own", "cooked"].map(k => `<button role="tab" data-mt="${k}" aria-selected="${mineTab === k}">${IC[{ fav: "heart", own: "edit", cooked: "flame" }[k]]}${t("mine_" + k)}</button>`).join("")}</div>
+    <div class="seg wide" role="tablist">${["fav", "noted", "own"].map(k => `<button role="tab" data-mt="${k}" aria-selected="${mineTab === k}">${IC[{ fav: "heart", own: "edit", noted: "note" }[k]]}${t("mine_" + k)}</button>`).join("")}</div>
     ${list}</div>${nav("mine")}`;
   app.querySelectorAll("[data-mt]").forEach(b => b.onclick = () => { mineTab = b.dataset.mt; renderMine(nav); });
   bindFavs(app, () => { if (mineTab === "fav") renderMine(nav); });

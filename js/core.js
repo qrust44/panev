@@ -9,7 +9,7 @@ import { PHOTOS } from "../data/photos.js";
 import { MORE_IC, PAN, ART, COURSE_ART, stepTool, CUISINE_IC, AVOID_IC, GOAL_IC, SKILL_IC } from "./art.js";
 export { PAN, ART, COURSE_ART, stepTool, CUISINE_IC, AVOID_IC, GOAL_IC, SKILL_IC };
 
-export const VERSION = "2.1.1";
+export const VERSION = "2.2.0";
 export const $ = s => document.querySelector(s);
 export const app = $("#app");
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -187,7 +187,9 @@ export const isFav = id => favs().includes(id);
 export function toggleFav(id) { const f = favs(); S.set("favs", f.includes(id) ? f.filter(x => x !== id) : [id, ...f]); return !f.includes(id); }
 export const rates = () => S.get("rates", {});
 export const setRate = (id, v) => { const r = { ...rates() }; if (v) r[id] = v; else delete r[id]; S.set("rates", r); };
-export const notes = () => S.get("notes", {});
+export const notes = () => { const o = S.get("notes", {}), n = {}; if (o && typeof o === "object") for (const [k, v] of Object.entries(o)) if (typeof v === "string" && v.trim()) n[k] = v; return n; };
+// The newest note goes last (Mine → With a note lists them from the end).
+export const setNote = (id, v) => { const n = notes(), x = String(v).trim(); if (x === (n[id] || "")) return; delete n[id]; if (x) n[id] = x; S.set("notes", n); };
 export function cooked() {
   const c = S.get("cooked", {}), o = {};
   if (c && typeof c === "object") for (const [k, v] of Object.entries(c)) { const d = Array.isArray(v) ? v.filter(x => typeof x === "string" && !isNaN(Date.parse(x))) : []; if (d.length) o[k] = d; }
@@ -379,7 +381,7 @@ export function toast(msg, undo, label) {
   let el = $(".toast");
   if (!el) { el = document.createElement("div"); el.className = "toast"; el.setAttribute("role", "status"); document.body.appendChild(el); }
   const shown = el.classList.contains("on"); toastAt = performance.now();
-  el.className = "toast" + (undo ? "" : " solo") + (sheetEl ? " up" : "") + (document.querySelector(".nav") && !sheetEl ? " nav" : "");
+  el.className = "toast" + (undo ? "" : " solo") + (sheetEl ? " up" : "") + (document.querySelector(".nav") && !sheetEl ? " bar" : "");
   el.innerHTML = `<span>${esc(msg)}</span>${undo ? `<button type="button">${esc(label || t("undo"))}</button>` : ""}`;
   if (undo) { let used = false; el.querySelector("button").onclick = () => { if (used) return; used = true; undo(); el.classList.remove("on"); }; }
   // A new one starts from its own edge, not from where the last one was hidden.

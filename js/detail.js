@@ -2,7 +2,7 @@
 // and the buttons: start cooking, shopping list, share, and (when switched on) Sousto.
 import {
   $, app, esc, IC, t, getLang, S, FOODS, ST, saveST, byId, name, tile, nf, fmtTime, toast, openSheet, closeSheet, go, isFav, toggleFav,
-  rates, setRate, notes, cooked, avoidedIngs, dietOK, heatable, L2, clamp, ownRaw, goBack, TAB, isIOS, isAndroid, standalone, feat, pantry,
+  rates, setRate, notes, setNote, cooked, avoidedIngs, dietOK, heatable, L2, clamp, ownRaw, goBack, TAB, isIOS, isAndroid, standalone, feat, pantry,
   libPhoto, libPhotos, photoTurn,
   DIET_IC, verOf, versionOf, moveMarks, PAN, ART, CUISINE_IC, MEALS
 } from "./core.js";
@@ -14,7 +14,7 @@ import { norm } from "./foods.js";
 import { addToShop, shopKey } from "./shop.js";
 import { openShare } from "./share.js";
 import { LIB_BY_ID } from "./recipes.js";
-import { navHTML } from "./home.js";
+import { navHTML, setMineTab } from "./home.js";
 import { splat } from "./feel.js";
 import { judge, myVote, withdraw, offer } from "./people.js";
 import { pphOn, photosFor, imgURL, votePhoto, preparePhoto, sendPhoto, dropMine } from "./pphotos.js";
@@ -208,10 +208,10 @@ export function renderDetail(id) {
     <section class="card mine"><h2>${IC.star}${t("yourRating")}</h2><div class="stars" role="radiogroup" aria-label="${t("yourRating")}">${[1, 2, 3, 4, 5].map(v => `<button role="radio" aria-checked="${rt === v}" data-rt="${v}" aria-label="${v}/5" class="${v <= rt ? "on" : ""}">${v <= rt ? IC.starOn : IC.star}</button>`).join("")}</div>
       ${cc ? `<p class="small">${t("cookedTimes", { n: cc })}</p>` : ""}
       <label class="fld"><span>${t("yourNote")}</span><textarea id="note" rows="2" maxlength="800" placeholder="${t("notePh")}">${esc(note)}</textarea></label>
-      ${r.own ? `<button class="btn ghost small" id="adjust">${IC.edit}${t("editRecipe")}</button>` : `<button class="btn ghost small" id="adjust">${IC.edit}${t("adjustMine")}</button><p class="small">${t("adjustMineS")}</p>`}</section>
+      <div class="ntsave"><button class="btn pap small" id="note-ok"></button><a class="link" id="note-go" href="#/mine">${t("noteWhere")}</a></div></section>
     <p class="small center src">${r.ppl ? t("pplRecipe") : r.own ? (verOf(r) ? `${t("verRecipe")} <a class="link" href="#/r/${esc(r.from)}">${t("verOrig")}</a>` : t("ownRecipe")) : t("libRecipe")}</p>
   </div>${navHTML(TAB.cur)}`;
-  const re = () => { const y = scrollY; renderDetail(id); scrollTo(0, y); };
+  const re = () => { const y = scrollY; keep(); renderDetail(id); scrollTo(0, y); };
   if (r.ppl) {
     const pid = r.ppl.id;
     $("#pp-ok").onclick = () => { const on = myVote(pid) === 1; judge(pid, on ? 0 : 1); if (!on) toast(t("pplThanks")); re(); };
@@ -228,8 +228,19 @@ export function renderDetail(id) {
   app.querySelectorAll("[data-tk]").forEach(b => b.onclick = () => { const i = +b.dataset.tk; if (tk.has(i)) tk.delete(i); else tk.add(i); b.setAttribute("aria-pressed", tk.has(i)); b.parentElement.classList.toggle("tk", tk.has(i)); });
   app.querySelectorAll("[data-rt]").forEach(b => b.onclick = () => { const v = +b.dataset.rt; setRate(r.id, v === rt ? 0 : v); re(); });
   // A recipe you already adjusted: adjusting it again changes your version, not a second copy.
-  $("#adjust").onclick = $("#adjust2").onclick = () => { const v = !r.own && !r.ppl && versionOf(r.id); go("edit/" + (r.own ? r.id : v ? v.id : "copy:" + r.id)); };
-  const nt = $("#note"); nt.onchange = nt.onblur = () => { const all = { ...notes() }; const v = nt.value.trim(); if (v) all[r.id] = v; else delete all[r.id]; S.set("notes", all); };
+  $("#adjust2").onclick = () => { const v = !r.own && !r.ppl && versionOf(r.id); go("edit/" + (r.own ? r.id : v ? v.id : "copy:" + r.id)); };
+  // What you type is kept even if you leave without the button; the button confirms it and says where to find it.
+  const nt = $("#note"), nk = $("#note-ok"), ng = $("#note-go"); let ntT = 0;
+  const keep = () => { clearTimeout(ntT); setNote(r.id, nt.value); };
+  const ntDraw = done => { nk.innerHTML = done ? IC.check + t("noteSaved") : t("save"); nk.classList.toggle("pap", !done); nk.classList.toggle("ghost", done); ng.hidden = !done; };
+  ntDraw(!!note);
+  nt.oninput = () => { ntDraw(false); clearTimeout(ntT); ntT = setTimeout(keep, 400); };
+  nt.onchange = nt.onblur = keep;
+  nk.onclick = () => {
+    const had = !!note, v = nt.value.trim(); keep(); nt.blur();
+    if (v) { ntDraw(true); toast(t("noteDone")); } else if (had) { toast(t("noteGone")); re(); } else if (rates()[r.id]) toast(t("rateDone")); else nt.focus();
+  };
+  ng.onclick = () => { keep(); setMineTab("noted"); };
   $("#cook").onclick = () => startCooking(r, n, pf);
   $("#toshop").onclick = () => feat("shopPick") ? pickShop(r, n, Math.round(n * pf.k * 10) / 10, n / r.s * pf.k, tk) : (() => { const undo = addToShop(r.id, Math.round(n * pf.k * 10) / 10); toast(t("addedShop", { n }), () => { undo(); }); })();
   const pn = $("#pan"); if (pn) pn.onchange = () => { if (pn.value) panSel[r.id] = pn.value; else delete panSel[r.id]; re(); };

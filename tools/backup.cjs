@@ -25,7 +25,7 @@ const variants = {
     await p.goto(BASE + "#/settings/data"); await p.waitForTimeout(300); await p.setInputFiles("#imp", f); await p.waitForTimeout(700);
     const empty = [];
     for (const h of ["#/", "#/r/svickova", "#/mine", "#/shop", "#/settings", "#/settings/feats", "#/settings/look", "#/settings/comm", "#/settings/data", "#/edit/new", "#/edit/pick"]) { await p.goto(BASE + h); await p.waitForTimeout(250); if ((await p.evaluate(() => document.querySelector("#app")?.innerText.length || 0)) < 30) empty.push(h); }
-    for (const tab of ["fav", "own", "cooked"]) { await p.goto(BASE + "#/mine"); await p.waitForTimeout(200); const t = await p.$(`[data-mt=${tab}]`); if (t) { await t.click(); await p.waitForTimeout(200); } }
+    for (const tab of ["fav", "noted", "own"]) { await p.goto(BASE + "#/mine"); await p.waitForTimeout(200); const t = await p.$(`[data-mt=${tab}]`); if (t) { await t.click(); await p.waitForTimeout(200); } }
     await p.reload(); await p.waitForTimeout(3500); const afterReload = await p.evaluate(() => document.querySelector("#app")?.innerText.length || 0);
     const x = await p.evaluate(() => window.__x || 0);
     const bad = errs.size || empty.length || x || afterReload < 30; if (bad) fails++;

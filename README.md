@@ -42,7 +42,7 @@ Název je vždy **Panev** / panev / PANEV, nikdy „Pánev“. Česky se nesklo�
   - u surovin, které se špatně shánějí (tamarind, doubanjiang, kala namak, pecorino, citronová tráva, mirin, kombu, šafrán, sečuánský pepř…), nenápadné „náhrada“: ťuknutím se ukáže, čím je nahradit (`js/subs.js`, 52 surovin, kontroluje `tools/check-recipes.mjs`);
   - když recept upravila komunita, nad surovinami je řádek „Upraveno komunitou · kuchařů: N“ se seznamem změn a odkazem „Zobrazit původní“;
   - postup s minutkami a tip; kdo má rád pálivé, dostane u pálivých a „pálivitelných“ jídel radu, jak přitlačit;
-  - tvoje hodnocení 1–5 hvězdiček a poznámka, oblíbené;
+  - tvoje hodnocení 1–5 hvězdiček a poznámka s tlačítkem **Uložit** (od 2.2.0): recept s poznámkou se objeví v Moje → S poznámkou, odkaz „Všechny poznámky“ tam vede rovnou. Rozepsaná poznámka se neztratí ani bez tlačítka, prázdná uložená se smaže. Úprava receptu je nahoře u surovin a v nabídce ⋯; oblíbené;
   - u surovin se nezaškrtnuté políčko ukazuje prázdné, fajfka se objeví až po klepnutí;
   - **sdílení receptu** (tlačítko Sdílet nahoře nebo v menu ⋯), viz „Sdílení receptu“ níže;
   - **Upravit po svém:** u receptu z knihovny tlačítko zkopíruje recept do Mých receptů, kde jde změnit cokoli (množství, suroviny, kroky, minutky). U vlastních receptů úprava a smazání.
@@ -54,13 +54,13 @@ Název je vždy **Panev** / panev / PANEV, nikdy „Pánev“. Česky se nesklo�
   - **minutky** (jediné místo, kde je žlutá): ťuknutí spustí a zastaví, +1 min. Běží i v jiných krocích (ty jsou vidět dole) a i když je aplikace v pozadí: ukládá se čas konce. Na konci pípnutí, vibrace a hláška, i když jsi zrovna jinde v aplikaci.
   - **Minutky na zamčeném telefonu** (nepovinné): pod první spuštěnou minutkou se jednou objeví dotaz „Má minutka zazvonit i se zamčeným telefonem?“ (Zapnout / Teď ne), jde to zapnout i vypnout v Nastavení → Minutky. Pak minutka zazvoní upozorněním i se zamčeným displejem nebo v jiné aplikaci, viz „Minutky na zamčeném telefonu“ níže.
   - Na hlavní obrazovce je tmavý pruh „Právě vaříš“ s živou minutkou.
-  - Na konci „Dobrou chuť!“, hodnocení a (se Soustem) odeslání do Sousta. Recept se zapíše do „Uvařené“.
+  - Na konci „Dobrou chuť!“, hodnocení a (se Soustem) odeslání do Sousta. Recept se zapíše do Moje → S poznámkou, část „Uvařené a hodnocené“.
 - **Nákupní seznam:**
   - suroviny ze všech receptů se sečtou (stejné jednotky dohromady, jinak na gramy);
   - porce jdou měnit přímo v seznamu;
   - seřazeno podle oddělení obchodu: zelenina, pečivo, maso, ryby, mléčné, mražené, trvanlivé, konzervy, světová kuchyně, pečení, ořechy, koření, oleje, nápoje, ostatní;
   - odškrtávání, vlastní položky („pytle na odpadky“), smazání odškrtnutých, „Vrátit“, sdílení jako text (WhatsApp, zpráva…), odkazem, QR kódem nebo tiskem (viz Funkce), počet položek na ikoně v liště.
-- **Moje:** Oblíbené, Moje recepty, Uvařené (s datem). Od 1.21.0 jsou oblíbené **podle chodů** (Hlavní jídla, Polévky, Snídaně, Saláty, Přílohy, Svačiny a dipy, Dezerty, Pečení, Nápoje, každý s ikonou a nadpisem). Čipy nahoře s počtem jídel chod ťuknutím skryjí nebo ukážou (skrytý je přeškrtnutý), volba se pamatuje (`favHide`). Když jsou oblíbená jídla jen z jednoho chodu, je to obyčejný seznam. Přepínač „Oblíbené podle chodů“ v Nastavení → Funkce.
+- **Moje:** Oblíbené, S poznámkou, Moje recepty. **S poznámkou** (od 2.2.0, nahradila záložku Uvařené): nahoře recepty s poznámkou, nejnovější první, i s textem poznámky, hvězdičkami a datem vaření; pod nimi „Uvařené a hodnocené“, tedy to, co jsi uvařil(a) nebo ohodnotil(a) a nic k tomu nenapsal(a). Od 1.21.0 jsou oblíbené **podle chodů** (Hlavní jídla, Polévky, Snídaně, Saláty, Přílohy, Svačiny a dipy, Dezerty, Pečení, Nápoje, každý s ikonou a nadpisem). Čipy nahoře s počtem jídel chod ťuknutím skryjí nebo ukážou (skrytý je přeškrtnutý), volba se pamatuje (`favHide`). Když jsou oblíbená jídla jen z jednoho chodu, je to obyčejný seznam. Přepínač „Oblíbené podle chodů“ v Nastavení → Funkce.
 - **Úprava receptu z knihovny zůstává na svém místě** (od 1.21.0): uložená úprava (kopie s `from` = id původního receptu) nahradí původní recept všude v seznamech, v hledání i v oblíbených. V oblíbených zůstane jedna položka na stejném místě, i s hvězdičkami a poznámkou (`moveMarks` v `js/core.js`). Původní recept je dál k otevření: tvoje úprava má dole odkaz „Původní recept“ a původní recept nahoře upozornění „Tenhle recept máš upravený po svém“ s odkazem. „Upravit“ u původního receptu otevře tvou úpravu, druhá kopie nevznikne. Smazáním úpravy se do oblíbených vrátí původní recept.
 - **Odebraná surovina zmizí i z postupu** (od 1.21.0, `cleanSteps` v `js/editor.js`, přepínač „Odebrat i z postupu“): když v editoru odebereš surovinu, aplikace ji podle kmene slova (takže i „česneku“, „rozpůlenými chilli“) vyškrtne z kroků tam, kde je ve výčtu: „Osmahni cibuli, česnek a chilli.“ → „Osmahni cibuli a česnek.“ Funguje česky i anglicky, bez serveru. Krok, kde je jediná („Nasekej chilli.“), nechá být a orámuje ho, ať ho upravíš sám. Hláška řekne, ze kterých kroků zmizela, a má Vrátit. Slova, která má i jiná surovina v receptu (chilli paprička vs. chilli vločky), se neškrtají.
   - Vlastní editor: suroviny s našeptávačem z tabulky, takže se spočítají kalorie a strava; jde napsat i cokoli jiného.
@@ -306,7 +306,7 @@ Cokoli dalšího je jen odstín těchhle čtyř: Paprika tmavá `#B5401C` (malý
 - **záhlaví:** Moje kuchařka se stužkou, Plán prostřený talíř, Nákup papírová taška, Nastavení slánka a mlýnek („dochuť si to“);
 - **zakládání:** jak jíš talíř, co vynecháváš prkénko s nožem, kuchyně hrnec, tvoje kuchyně mísa s metlou, na čem ti záleží váha;
 - **vaření:** u každého kroku obrázek toho, čím se dělá (pánev, hrnec, trouba, prkénko, mísa, minutník, talíř). Pozná se z prvního pokynu v textu (`stepTool`: „Osmahni…“ pánev, „Nakrájej…“ prkénko, „Troubu rozehřej…“ trouba); když to není jasné, není tam nic;
-- **prázdné stránky:** nic nenalezeno je poklop s prázdným talířem, vlastní recepty mísa, uvařené hrnec;
+- **prázdné stránky:** nic nenalezeno je poklop s prázdným talířem, vlastní recepty mísa, S poznámkou hrnec;
 - **Recept dne bez fotky** podle chodu (`COURSE_ART`), **postup nákupu** je váleček a **okna** mají nahoře kostkovaný ubrus.
 
 **Barvy druhů jídel** (`.m-soup`, `.m-main`… v `app.css`): recept bez fotky má barevnou dlaždici s piktogramem a každý chod má všude stejnou dvojici barev (polévka bílá na Paprice, hlavní jídlo žlutá na Litině, snídaně Litina na Žloutku…). Stejnou barvu má i záhlaví receptu bez fotky.
@@ -446,7 +446,7 @@ Kdo napíše vlastní recept, nebo recept z knihovny hodně předělá, může h
 
 - **Dolní lišta je vidět pořád**, i v receptu a v editoru; schovaná je jen v režimu vaření (ten má vlastní tlačítka dole) a v úvodním průvodci.
 - **Všechny záložky se chovají stejně** (od 2.1.0, `TAB` a `goTab` v `js/core.js`, `startOver` v `js/home.js`):
-  - přijdeš z jiné záložky → jsi tam, kde jsi ji nechal (Uvařené, otevřený recept, příští týden, podstránka nastavení), i na stejném místě stránky;
+  - přijdeš z jiné záložky → jsi tam, kde jsi ji nechal (S poznámkou, otevřený recept, příští týden, podstránka nastavení), i na stejném místě stránky;
   - ťukneš na záložku, ve které už jsi → z receptu nebo podstránky na její první obrazovku, a tam začne znovu: Recepty smažou hledání, Moje skočí na Oblíbené, Plán na tento týden, a všechno se vrátí nahoru;
   - recept a editor patří k záložce, ze které jsi je otevřel (ta svítí), a šipka zpět zůstane v ní. Vaření, sdílený recept a sdílený seznam si záložka nepamatuje.
 - **Volitelná surovina, která je jídlo** (feta, šunka, ořechy), zůstává mezi hlavními surovinami, poslední a s označením „(nepovinné)“. Pod nadpisem „Koření a doladění“ je jen koření, olej, bylinky a voda (a volitelné věci, které aplikace nezná), aby sýr nevypadal jako koření.

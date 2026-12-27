@@ -105,7 +105,8 @@ const txt = (p, s) => p.$eval(s, e => e.innerText).catch(() => "");
   ok(/Svíčková/.test(await txt(p, ".pday.today")), "a recipe put on today shows on today");
   await p.click("#pl-fill"); await p.waitForTimeout(300);
   const filled = await p.$$eval(".pday:not(.past) .plist li", l => l.length);
-  ok(filled >= 2, `suggesting fills the empty days from today on (${filled} dishes)`);
+  const daysLeft = (await p.$$(".pday:not(.past)")).length; // on a Sunday only today is left
+  ok(filled >= Math.min(2, daysLeft), `suggesting fills the empty days from today on (${filled} dishes)`);
   const ids = await p.evaluate(async () => Object.values((await import("/js/plan.js")).planData()).flat().map(x => x.id));
   ok(new Set(ids).size === ids.length, "no dish twice in the week");
   await p.click("[data-ps][data-d='1']"); await p.waitForTimeout(200);
