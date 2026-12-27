@@ -1,4 +1,5 @@
 // Checks the recipe library: run `node tools/check-recipes.mjs` from the project folder.
+import { readFileSync } from "node:fs";
 import { LIB } from "../js/recipes.js";
 import { FOODS } from "../js/foods.js";
 import { SUBS } from "../js/subs.js";
@@ -29,6 +30,9 @@ for (const r of LIB) {
 }
 const n = LIB.length, cnt = d => LIB.filter(r => r.fits[d]).length;
 for (const [id, v] of Object.entries(SUBS)) if (!FOODS[id] || v.length !== 2 || !v[0] || !v[1]) { bad++; console.log("✗ subs.js", id); }
+// hrot.org writes the number of recipes from version.json (facts.recipes): it has to match the library
+const vj = JSON.parse(readFileSync(new URL("../version.json", import.meta.url), "utf8"));
+if (vj.facts?.recipes !== n) { bad++; console.log(`✗ version.json: facts.recipes is ${vj.facts?.recipes}, the library has ${n} recipes`); }
 console.log(`${n} recipes, ${bad} problems`);
 console.log("diets:", ["omni", "pesc", "veg", "vegan", "lowcarb", "keto", "paleo", "carni", "fruit"].map(d => d + " " + cnt(d)).join(", "));
 const by = k => Object.entries(LIB.reduce((a, r) => (a[r[k]] = (a[r[k]] || 0) + 1, a), {})).map(x => x.join(" ")).join(", ");

@@ -4,5 +4,8 @@
   "state": "live",
   "updated": "2026-12-26",
   "url": "https://panev.hrot.org/",
-  "code": "https://github.com/qrust44/panev"
+  "code": "https://github.com/qrust44/panev",
+  "facts": {
+    "recipes": 827
+  }
 }
