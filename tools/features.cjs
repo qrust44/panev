@@ -175,7 +175,8 @@ const txt = (p, s) => p.$eval(s, e => e.innerText).catch(() => "");
   ok(!(await p.$("#pa-l [data-pick]")), "…and the add search is the plain one again");
   await p.keyboard.press("Escape"); await setFeat(p, "planFind", true); await p.click("#wk-p").catch(() => {}); await go(p, "plan");
   // A broken plan from a backup doesn't break the screen.
-  await p.evaluate(async () => (await import("/js/store.js")).set("plan", { "2026-12-23": [{ id: "<img src=x onerror=alert(1)>", serv: "x" }, null, { id: "svickova", serv: 1e9 }], "nonsense": 5, "2026-12-24": "x" }));
+  // Today and tomorrow, whenever the test runs (a fixed date falls out of the plan's window a week later).
+  await p.evaluate(async () => { const st = await import("/js/store.js"), d = k => st.dayKey(new Date(Date.now() + k * 864e5)); st.set("plan", { [d(0)]: [{ id: "<img src=x onerror=alert(1)>", serv: "x" }, null, { id: "svickova", serv: 1e9 }], "nonsense": 5, [d(1)]: "x" }); });
   await go(p, "plan");
   ok(p.errs.length === 0 && /Svíčková/.test(await txt(p, ".page")), "a damaged plan is cleaned up, the screen still works " + p.errs.join(" | "));
   await setFeat(p, "plan", false); await go(p, "plan");

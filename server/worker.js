@@ -102,17 +102,29 @@ const cors = req => {
 };
 const json = (req, body, status = 200, extra = {}) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8", ...cors(req), ...extra } });
 
+// One person = one address. Phones and homes on IPv6 get a whole /64 block (billions of addresses), so the
+// block is the person there; otherwise a new address per vote would count as a new person.
+export function netOf(ip) {
+  if (!ip.includes(":")) return ip;
+  const [a, b = ""] = ip.split("::"), L = a ? a.split(":") : [], R = b ? b.split(":") : [];
+  const all = ip.includes("::") ? [...L, ...Array(Math.max(0, 8 - L.length - R.length)).fill("0"), ...R] : L;
+  return all.slice(0, 4).map(x => (parseInt(x, 16) || 0).toString(16)).join(":") + "::/64";
+}
 async function ipHash(req, env) {
-  const ip = req.headers.get("CF-Connecting-IP") || "";
-  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode((env.SALT || "panev") + "|" + ip));
+  if (!env.SALT) throw new Error("SALT is not set");
+  const ip = netOf(req.headers.get("CF-Connecting-IP") || "");
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(env.SALT + "|" + ip));
   return [...new Uint8Array(d)].slice(0, 12).map(b => b.toString(16).padStart(2, "0")).join("");
 }
+
+// The most anyone can add in one go, per unit. The app also checks an addition against the recipe itself.
+export const ADD_MAX = { g: 1500, ml: 1500, pc: 12, tbsp: 8, tsp: 8, pinch: 4, tt: 1 };
 
 async function postEdits(req, env) {
   if ((+req.headers.get("Content-Length") || 0) > 4000) return json(req, { error: "too big" }, 413);
   let b; try { b = await req.json(); } catch (_) { return json(req, { error: "bad json" }, 400); }
   const r = b?.r, w = b?.w, c = Array.isArray(b?.c) ? [...new Set(b.c)] : null;
-  if (!RE_ID.test(r || "") || !RE_W.test(w || "") || !c || c.length > 40 || !c.every(x => typeof x === "string" && RE_CH.test(x))) return json(req, { error: "bad input" }, 400);
+  if (!RE_ID.test(r || "") || !RE_W.test(w || "") || !c || c.length > 40 || !c.every(x => typeof x === "string" && RE_CH.test(x) && (x[0] !== "+" || +x.split(":")[1] <= ADD_MAX[x.split(":")[2]]))) return json(req, { error: "bad input" }, 400);
   const ip = await ipHash(req, env), now = Date.now();
   const recent = await env.DB.prepare("SELECT COUNT(DISTINCT rid) n FROM votes WHERE ip = ? AND ts > ?").bind(ip, now - 864e5).first();
   if (recent && recent.n > 60) return json(req, { error: "slow down" }, 429);

@@ -1,6 +1,6 @@
 // Checks the community server's counting (server/worker.js, aggregate) without a server:
 //   node tools/community.mjs
-import { aggregate, FAMILIES, shrink, rejected } from "../server/worker.js";
+import { aggregate, FAMILIES, shrink, rejected, netOf, ADD_MAX } from "../server/worker.js";
 import { FOODS } from "../js/foods.js";
 let fails = 0;
 const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if (!c) fails++; };
@@ -27,5 +27,10 @@ const kept = shrink({ n: "<b>x</b>", s: 999, m: "evil", i: [{ f: "egg", q: 2, u:
 ok(kept.s === 40 && kept.m === "main" && kept.n[0] === "<b>x</b>" && kept.i.length === 2 && kept.i[0].f === "egg", "shrink keeps shape (unknown food ids dropped, text kept as text for the app to escape)");
 ok(kept.i[1].name.length === 80 && kept.i[1].q === 0 && kept.i[1].u === "g" && kept.st[0][0].length === 2000 && kept.st[0][2] === 1440 && !kept.from && !("extra" in kept), "shrink cuts sizes and drops the unknown");
 ok(shrink({ n: "", i: [{ f: "egg" }], st: [["a"]] }) === null && shrink({ n: "x", i: [], st: [["a"]] }) === null && shrink(null) === null, "shrink refuses an empty recipe");
+
+// One person per address, and an IPv6 /64 block is one address (a phone gets billions of them).
+ok(netOf("2a00:1028:83a0:9ab0:5c3:fe1:aa:1") === netOf("2a00:1028:83a0:9ab0::7") && netOf("2a00:1028:83a0:9ab1::7") !== netOf("2a00:1028:83a0:9ab0::7"), "IPv6: the same /64 is one person, the next block is another");
+ok(netOf("192.0.2.7") === "192.0.2.7", "IPv4 stays as it is");
+ok(ADD_MAX.g === 1500 && ADD_MAX.pc === 12 && ADD_MAX.pinch === 4, "server caps on how much one addition can be");
 console.log(fails ? fails + " FAILED" : "ALL OK");
 process.exit(fails ? 1 : 0);

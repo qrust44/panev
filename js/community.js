@@ -3,13 +3,15 @@
 // When enough people change a library recipe the same way, the change comes back to everyone, and the recipe
 // says so, with the original one tap away. Both directions can be switched off in Settings.
 // The server is a small Cloudflare Worker, see server/ and the README.
-import { LIB, LIB_BY_ID, prep } from "./recipes.js";
+import { LIB, LIB_BY_ID, prep, grams } from "./recipes.js";
 import { FOODS } from "./foods.js";
 import { ST, S, uid } from "./core.js";
 
 export const API = "https://panev-community.hrot.workers.dev";
 const RATIOS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3];
 const UNITS = ["g", "ml", "pc", "tbsp", "tsp", "pinch", "tt"];
+// The same caps as ADD_MAX in server/worker.js.
+const ADD_MAX = { g: 1500, ml: 1500, pc: 12, tbsp: 8, tsp: 8, pinch: 4, tt: 1 };
 const DAY = 864e5;
 // The library as written, before any community changes (for diffs and "show the original").
 export const ORIG = Object.fromEntries(LIB.map(r => [r.id, r]));
@@ -32,7 +34,8 @@ export function diff(base, copy) {
   }
   for (const c of copy.ings) {
     if (!c.f || c.opt || inBase.has(c.f) || !FOODS[c.f] || !(c.q > 0) || !UNITS.includes(c.u)) continue;
-    const q = Math.min(9999, Math.round(c.q * k * 100) / 100);
+    const q = Math.round(c.q * k * 100) / 100;
+    if (q > ADD_MAX[c.u]) continue; // the server would refuse the whole edit for it
     out.push("+" + c.f + ":" + q + ":" + c.u);
   }
   return [...new Set(out)].slice(0, 40);
@@ -48,6 +51,10 @@ export function shareEdit(fromId, copy) {
 
 // Apply the agreed changes to the library. Removed ingredients become optional (the steps still mention them),
 // amounts are scaled, additions go to the end.
+// An addition has to make sense for this recipe: a spice at most about 1.5 % of the dish (at least 5 g),
+// anything else at most a third of it. More than that is a joke or a mistake, so it isn't applied.
+export const sane = (f, g, tot) => g <= (FOODS[f].aisle === "spice" ? Math.max(5, tot * 0.015) : tot * 0.35);
+
 export function applyCommunity() {
   const data = ST.community === false ? null : S.get("comm", null);
   for (let i = 0; i < LIB.length; i++) {
@@ -56,13 +63,13 @@ export function applyCommunity() {
     if (cm?.c?.length) {
       try {
         const ings = o.ings.map(g => ({ ...g }));
-        const done = [];
+        const done = [], tot = o.ings.reduce((a, g) => a + grams(g), 0) || 500;
         for (const ch of cm.c) {
           const [op, f] = [ch[0], ch.slice(1).split(":")[0]], p = ch.split(":");
           if (!FOODS[f]) continue;
           if (op === "-") { const hit = ings.filter(g => g.f === f && !g.opt); hit.forEach(g => { g.opt = true; g.comm = "-"; }); if (hit.length) done.push(ch); }
           else if (op === "~") { const x = +p[1]; const hit = ings.filter(g => g.f === f && g.q > 0); hit.forEach(g => { g.q = Math.round(g.q * x * 100) / 100; g.comm = "~"; }); if (hit.length && x > 0) done.push(ch); }
-          else if (op === "+" && !ings.some(g => g.f === f) && +p[1] > 0 && UNITS.includes(p[2])) { ings.push({ f, q: +p[1], u: p[2], opt: false, comm: "+" }); done.push(ch); }
+          else if (op === "+" && !ings.some(g => g.f === f) && +p[1] > 0 && UNITS.includes(p[2]) && sane(f, grams({ f, q: +p[1], u: p[2] }), tot)) { ings.push({ f, q: +p[1], u: p[2], opt: false, comm: "+" }); done.push(ch); }
         }
         if (done.length) r = { ...prep({ ...o, i: ings }), no: o.no, comm: { n: cm.n, c: done }, orig: o };
       } catch (_) { r = o; }

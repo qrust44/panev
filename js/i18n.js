@@ -393,7 +393,7 @@ export const STR = {
 };
 
 let lang = "en";
-export const setLang = l => { lang = STR[l] ? l : "en"; document.documentElement.lang = lang; try { localStorage.setItem("panev:lang", lang); } catch (_) {} };
+export const setLang = l => { lang = STR[l] ? l : "en"; document.documentElement.lang = lang; head(lang); try { localStorage.setItem("panev:lang", lang); } catch (_) {} };
 export const getLang = () => lang;
 // A list of texts is plural forms: Czech one / few / many, English one / other, chosen by {n}.
 export const t = (k, v) => {
@@ -406,3 +406,13 @@ export const t = (k, v) => {
   return s;
 };
 export const detectLang = () => (navigator.languages || [navigator.language || "en"]).some(l => /^(cs|sk)\b/i.test(l)) ? "cs" : "en";
+
+// The tab title and the page description follow the language (index.html has the English ones for search engines).
+function head(l) {
+  const HEAD = { cs: ["Panev – recepty a vaření krok po kroku", "Panev je bezplatná a soukromá aplikace s recepty v telefonu. Stovky receptů pro každý způsob stravování, které můžeš upravit, přidat a sdílet, vaření krok po kroku s minutkami, nákupní seznam a výživa na porci. Bez účtu, funguje i offline."] };
+  const d = document.querySelector('meta[name="description"]');
+  if (!head.en) head.en = [document.title, d?.content || ""];
+  const [t, x] = HEAD[l] || head.en;
+  if (!document.title.startsWith("⏰")) document.title = t;
+  if (d) d.content = x;
+}
