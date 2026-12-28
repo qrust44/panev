@@ -1,6 +1,6 @@
 // The week's meals: recipes put on days, the whole week to the shopping list in one tap, a suggestion for
 // the empty days, dinner on time for a day, and the plan printed. Kept on this phone ("plan": {day: [{id, serv}]}).
-import { $, app, esc, IC, t, getLang, S, ST, byId, name, allRecipes, fitsMe, score, todayNum, cooked, isFav, favs, pantry, toast, openSheet, closeSheet, tile, nf, fmtTime, feat, norm, macroHTML, headHTML } from "./core.js";
+import { $, app, esc, IC, t, getLang, S, ST, byId, name, allRecipes, fitsMe, score, todayNum, cooked, isFav, favs, pantry, toast, openSheet, closeSheet, tile, nf, fmtTime, feat, norm, macroHTML, headHTML , PLAN } from "./core.js";
 import { dayKey } from "./store.js";
 import { addToShop } from "./shop.js";
 import { matchQ } from "./home.js";
@@ -52,15 +52,14 @@ export function pickDay(id, serv, after) {
   });
 }
 
-let wk = 0;
-export const thisWeek = () => { wk = 0; };
+export const thisWeek = () => { PLAN.wk = 0; };
 export function renderPlan(navHTML) {
-  const p = planData(), days = daysOf(wk), today = dayKey(new Date());
+  const p = planData(), days = daysOf(PLAN.wk), today = dayKey(new Date());
   const week = days.flatMap(d => p[dayKey(d)] || []);
   const label = `${dayShort(days[0])} – ${dayShort(days[6])}`;
   app.innerHTML = `<div class="page plan">
     ${headHTML(t("nav_plan"), IC.cal, feat("print") && week.length ? `<button class="icon" id="pl-print" aria-label="${t("printPlan")}">${IC.print}</button>` : "", "", "plate")}
-    <div class="wknav"><button class="icon" id="wk-p" aria-label="${t("weekPrev")}">${IC.back}</button><b>${wk === 0 ? t("thisWeek") : wk === 1 ? t("nextWeek") : wk === -1 ? t("lastWeek") : ""} <small>${esc(label)}</small></b><button class="icon" id="wk-n" aria-label="${t("weekNext")}">${IC.right}</button></div>
+    <div class="wknav"><button class="icon" id="wk-p" aria-label="${t("weekPrev")}">${IC.back}</button><b>${PLAN.wk === 0 ? t("thisWeek") : PLAN.wk === 1 ? t("nextWeek") : PLAN.wk === -1 ? t("lastWeek") : ""} <small>${esc(label)}</small></b><button class="icon" id="wk-n" aria-label="${t("weekNext")}">${IC.right}</button></div>
     ${week.length ? `<div class="row2"><button class="btn" id="pl-shop">${IC.cart}${t("planShop")}</button></div>` : `<p class="small">${t("planEmpty")}</p>`}
     ${feat("planFind") ? `<button class="btn ghost small" id="pl-find">${IC.search}${t("planFindB")}</button>` : ""}
     <button class="btn ghost small" id="pl-fill">${IC.sparkle}${t("planFill")}</button>
@@ -73,8 +72,8 @@ export function renderPlan(navHTML) {
         <button class="addday" data-add="${k}">${IC.plus}${t("planAdd")}</button></section>`; }).join("")}
   </div>${navHTML("plan")}`;
   const re = () => { const y = scrollY; renderPlan(navHTML); scrollTo(0, y); };
-  $("#wk-p").onclick = () => { wk = Math.max(-8, wk - 1); renderPlan(navHTML); };
-  $("#wk-n").onclick = () => { wk = Math.min(8, wk + 1); renderPlan(navHTML); };
+  $("#wk-p").onclick = () => { PLAN.wk = Math.max(-8, PLAN.wk - 1); renderPlan(navHTML); };
+  $("#wk-n").onclick = () => { PLAN.wk = Math.min(8, PLAN.wk + 1); renderPlan(navHTML); };
   app.querySelectorAll("[data-add]").forEach(b => b.onclick = () => addSheet(b.dataset.add, re));
   app.querySelectorAll("[data-prm]").forEach(b => b.onclick = () => {
     const [k, i] = b.dataset.prm.split("|"), q = planData(), prev = JSON.parse(JSON.stringify(q));

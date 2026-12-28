@@ -2,12 +2,11 @@
 import { notes,
   $, app, esc, IC, t, getLang, S, FOODS, norm, ST, saveST, allRecipes, byId, name, fitsMe, dietOK, avoidedIngs, score, todayNum, hash,
   isFav, toggleFav, rates, cooked, pantry, ownList, tile, LOGO, nf, fmtTime, fmtClock, openSheet, closeSheet, toast, go, MEALS, CUISINES, L2, onSheetClose, foodInDiet, feat, macroHTML, COURSE_IC, DIET_IC, PROP_IC, CUISINE_IC, AISLE_IC, PAN, ART, COURSE_ART, headHTML, emptyPan, libPhoto, render, TAB, goTab
-} from "./core.js";
+, PLAN } from "./core.js";
 import { seasonHTML } from "./season.js";
 import { AISLES, STAPLES } from "./foods.js";
 import { shopCount } from "./shop.js";
 import { splat } from "./feel.js";
-import { thisWeek } from "./plan.js";
 
 export function navHTML(on) {
   const n = shopCount();
@@ -21,7 +20,7 @@ export const H = { q: "", taste: "", when: "", chip: "foryou", F: emptyF(), sort
 export function resetHome() { Object.assign(H, { q: "", taste: "", when: "", chip: "foryou", F: emptyF(), sort: "foryou", showAll: false, limit: 40 }); }
 // The bar works the same in every tab. From another tab: back to where you left this one. A tap on the tab you're in:
 // from a recipe or a sub-page to its first screen, and there it starts over (search cleared, favourites, this week) at the top.
-const startOver = { home: resetHome, mine: () => { mineTab = "fav"; }, plan: () => thisWeek() };
+const startOver = { home: resetHome, mine: () => { mineTab = "fav"; }, plan: () => { PLAN.wk = 0; } };
 document.addEventListener("click", e => {
   const a = e.target.closest?.(".nav a[data-tab]"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
   e.preventDefault(); const k = a.dataset.tab;
@@ -193,7 +192,15 @@ export function renderHome(nav) {
   } else {
     const have = new Set(pantry());
     const extra = H.chip === "pantry" ? r => { const c = coverage(r, have); return c.miss.length ? esc(t("missing") + ": " + c.miss.slice(0, 3).map(g => L2([FOODS[g.f].cs, FOODS[g.f].en]).toLowerCase()).join(", ") + (c.miss.length > 3 ? "…" : "")) : `<em class="ok">${t("haveAll")}</em>`; } : null;
-    body = `${H.chip === "pantry" ? `<div class="pantryhint"><span>${t("pantryHint", { n: pantry().length })}</span><button class="btn small ghost" id="pantry">${t("pantryEdit")}</button></div>` : ""}
+    // From what I have: what you can cook straight away first, then what needs one more thing, then the rest.
+    if (H.chip === "pantry" && list.length) {
+      const grp = [[], [], []];
+      for (const r of list) grp[Math.min(2, coverage(r, have).miss.length)].push(r);
+      const mine = pantry().filter(id => FOODS[id] && !STAPLES.includes(id)).slice(0, 10).map(id => L2([FOODS[id].cs, FOODS[id].en]).toLowerCase());
+      const sec = (k, l, more) => l.length ? `<section class="pgrp pg${k}"><div class="lhead"><h2>${t("pantryG" + k)} <small>${l.length}</small></h2>${k ? "" : sortBtn()}</div>${more ? listHTML(l, extra) : `<ul class="rlist">${l.slice(0, 40).map(r => rowHTML(r, extra(r))).join("")}</ul>`}</section>` : "";
+      body = `<div class="pantryhint"><span>${t("pantryHint", { n: pantry().length })}${mine.length ? `<small class="pmine">${esc(mine.join(", "))}${pantry().length > mine.length ? "…" : ""}</small>` : ""}</span><button class="btn small ghost" id="pantry">${t("pantryEdit")}</button></div>
+        ${grp[0].length ? "" : `<p class="small pnone">${t("pantryNoneNow")}</p>`}${sec(0, grp[0])}${sec(1, grp[1])}${sec(2, grp[2], true)}`;
+    } else body = `${H.chip === "pantry" ? `<div class="pantryhint"><span>${t("pantryHint", { n: pantry().length })}</span><button class="btn small ghost" id="pantry">${t("pantryEdit")}</button></div>` : ""}
       <section><div class="lhead"><h2>${t("found", { n: list.length })}</h2>${sortBtn()}</div>${listHTML(list, extra)}</section>`;
   }
   const hiddenNote = hidden && !H.showAll && H.chip !== "fav" ? `<div class="hidnote"><span>${t("hiddenN", { n: hidden })}</span><button class="link" id="showall">${t("showAnyway")}</button></div>` : H.showAll ? `<div class="hidnote"><span>${t("showingAll")}</span><button class="link" id="showall">${t("showFit")}</button></div>` : "";

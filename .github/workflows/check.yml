@@ -41,3 +41,4 @@ jobs:
           node tools/overflow.cjs
           node tools/backup.cjs
           node tools/share.cjs
+          node tools/pantry.cjs

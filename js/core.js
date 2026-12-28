@@ -9,7 +9,7 @@ import { PHOTOS } from "../data/photos.js";
 import { MORE_IC, PAN, ART, COURSE_ART, stepTool, CUISINE_IC, AVOID_IC, GOAL_IC, SKILL_IC } from "./art.js";
 export { PAN, ART, COURSE_ART, stepTool, CUISINE_IC, AVOID_IC, GOAL_IC, SKILL_IC };
 
-export const VERSION = "2.2.2";
+export const VERSION = "2.3.0";
 export const $ = s => document.querySelector(s);
 export const app = $("#app");
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -350,6 +350,8 @@ export function go(path, replace) {
 }
 // The five tabs of the bottom bar. A recipe or the editor belongs to the tab it was opened from. Each tab remembers
 // where you left it (screen and scroll), so coming back from another tab lands there; the bar itself is in home.js.
+// The plan's week (0 = this week). Here so the tab bar can start it over without loading the plan.
+export const PLAN = { wk: 0 };
 export const TAB = { cur: "home", root: { home: "#/", mine: "#/mine", plan: "#/plan", shop: "#/shop", settings: "#/settings" } };
 const tabFor = (h, cur) => { const v = h.replace(/^#\/?/, "").split("/")[0]; return v in TAB.root ? v : ["r", "edit", "cook", "import", "list"].includes(v) ? cur : "home"; };
 const left = {};

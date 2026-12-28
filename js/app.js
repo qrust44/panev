@@ -9,14 +9,17 @@ import { renderHome, renderMine, navHTML, setMineTab } from "./home.js";
 import { renderDetail } from "./detail.js";
 import { renderCook, leaveCook, checkTimers } from "./cook.js";
 import { renderShop, renderListImport } from "./shop.js";
-import { renderPlan } from "./plan.js";
 import { renderSettings } from "./settings.js";
 import { renderOb, renderDesk, showDesk } from "./onboard.js";
-import { renderEditor } from "./editor.js";
 import { renderImport } from "./share.js";
 import { initFeel, beforeScreen, afterScreen } from "./feel.js";
 
 let lastView = "";
+// The plan (with its search) and the editor load the first time they're needed, and quietly a few seconds
+// after the start, so the first screen comes sooner. The offline copy (sw.js) has them either way.
+const LZ = {};
+const loadLZ = m => LZ[m] ? Promise.resolve(LZ[m]) : import(`./${m}.js`).then(x => (LZ[m] = x));
+const lazy = (m, f) => { if (LZ[m]) return f(LZ[m]); loadLZ(m).then(() => render(), () => {}); app.innerHTML = `<div class="page lazy" aria-busy="true"></div>`; };
 function render() {
   const h = location.hash || "#/", [v0, a0] = route(), view0 = v0 + "/" + (a0 || "");
   const changed = ST.onboarded && !showDesk() && view0 !== lastView;
@@ -44,10 +47,10 @@ function draw() {
   if (v === "cook") return renderCook();
   if (v === "mine") return renderMine(navHTML);
   if (v === "shop") return renderShop(navHTML);
-  if (v === "plan" && feat("plan")) return renderPlan(navHTML);
+  if (v === "plan" && feat("plan")) return lazy("plan", m => m.renderPlan(navHTML));
   if (v === "list" && a) return renderListImport(a);
   if (v === "settings") return renderSettings(navHTML, a);
-  if (v === "edit" && a) return renderEditor(dec(a));
+  if (v === "edit" && a) return lazy("editor", m => m.renderEditor(dec(a)));
   if (v === "import" && a) return renderImport(a);
   return renderHome(navHTML);
 }
@@ -78,6 +81,7 @@ addEventListener("hashchange", () => { if (!/^#recipe=/.test(location.hash)) ren
   }
   // Community changes to library recipes: fetched quietly, shown from the next screen on.
   setTimeout(() => syncCommunity(), 4000);
+  setTimeout(() => ["plan", "editor"].forEach(m => loadLZ(m).catch(() => {})), 3000);
   // Recipes from people: fetched quietly. Only Home is redrawn when something new came (its "From people" row),
   // and not while you type there; any other screen picks them up the next time it is drawn.
   // Plan reminders: the list for the server is refreshed when the app opens and comes back to the screen.

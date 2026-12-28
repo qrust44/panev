@@ -25,6 +25,8 @@ Název je vždy **Panev** / panev / PANEV, nikdy „Pánev“. Česky se nesklo�
   - hledání podle názvu i surovin bez ohledu na diakritiku;
   - druhé ťuknutí na Recepty v dolní liště (když už jsi na hlavní obrazovce) smaže hledání, rychlé volby i filtry a vrátí se nahoru (od 1.21.0; od 2.1.0 to funguje stejně ve všech záložkách, viz „Dolní lišta a suroviny“);
   - rychlé volby (Pro tebe, Do 30 minut, Z toho, co mám doma, Snídaně, Polévky, Hlavní jídla, Saláty, Sladké, Svačiny, Oblíbené);
+  - **Z toho, co mám doma** dělí recepty do skupin: *Uvaříš hned* (máš všechno, koření a sůl se počítají jako doma), *Chybí jen jedna věc* a *Chybí víc věcí*; nahoře je, co máš doma, s tlačítkem Upravit;
+  - plán týdne (`js/plan.js` s hledáním `js/find.js`) a editor (`js/editor.js`) se načtou, až když jsou potřeba (a potichu tři vteřiny po startu), takže první obrazovka je tu dřív; offline kopie je má vždycky;
   - **Recept dne** (každý den jiný, vybraný z toho, co ti sedí);
   - pásy Rychlovky a Oblíbené klasiky;
   - seznam Pro tebe s řazením.

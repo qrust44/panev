@@ -1301,3 +1301,11 @@ body.feel .srow.done .chk svg{animation:tick .26s cubic-bezier(.2,1.4,.4,1)}
 .rrow:has(.ntmore){flex-wrap:wrap}.rrow:has(.ntmore)>a{flex:1 1 0}
 .ntmore{flex:0 0 100%;text-align:left;border:0;background:none;padding:2px 0 12px 67px;margin-top:-4px;min-height:36px;color:var(--markt);font:600 14.5px var(--serif);text-decoration:underline;text-underline-offset:3px}.ntmore[hidden]{display:none}
 textarea.grow{resize:none}
+
+/* From what I have: what you can cook now, what needs one more thing, the rest */
+.pantryhint span{display:grid;gap:2px}
+.pantryhint .pmine{font-size:13px;font-style:normal;color:var(--mut)}
+.pgrp .lhead h2{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.pgrp .lhead h2 small{font-size:13px;font-weight:700;color:var(--mut);background:var(--soft, rgba(0,0,0,.06));border-radius:99px;padding:1px 9px}
+.pnone{margin:6px 0 0}
+.page.lazy{min-height:60vh}
